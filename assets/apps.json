@@ -282,20 +282,6 @@
         "folder": "Altre funzioni"
     },
     {
-        "id": "promemoria",
-        "label": "Promemoria",
-        "icon": "fa-solid fa-stopwatch",
-        "defaultColor": "#ffc107",
-        "conditions": [
-            "tutti"
-        ],
-        "isModule": true,
-        "moduleId": "promemoria",
-        "moduleName": "promemoria",
-        "splitModule": true,
-        "folder": "Altre funzioni"
-    },
-    {
         "id": "controllo_turni",
         "label": "Analisi Turni",
         "icon": "fa-solid fa-file-code",

@@ -399,19 +399,5 @@
         "moduleId": "vademecum",
         "moduleName": "vademecum",
         "splitModule": false
-    },
-    {
-        "id": "navigatore",
-        "label": "Navigatore",
-        "icon": "fa-solid fa-map-location-dot",
-        "defaultColor": "#0066cc",
-        "conditions": [
-            "admin"
-        ],
-        "excludeConditions": [],
-        "isModule": true,
-        "moduleId": "navigatore",
-        "moduleName": "navigatore",
-        "splitModule": false
     }
 ]

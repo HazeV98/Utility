@@ -14,7 +14,7 @@ let isWizardOpen = false;
 let calcolatoreDaWizard = false;
 
 const TURNI_ESCLUSI_FISSI = ["RI", "RIPOSO", "AL", "FER", "FEP", "FES", "FERIE", "PRT", "MAL", "MALATTIA", "KMAL", "KNOP", "AVIS", "KINF"];
-const DATA_INIZIO_NUOVI_TURNI = "2026-03-02";
+const DATA_INIZIO_NUOVI_TURNI = "2026-03-02"; // solo per i calendari non ancora migrati (con history)
 
 let unsubBuoni = null;
 
@@ -42,6 +42,23 @@ function isGiornoRiposoBase(curr, cfg) {
     if (cfg.depositoAttivo === 'disp_det') return (((curr - ref) % 6 + 6) % 6 === 0);
     let pos = ((curr - ref + 6) % 15 + 15) % 15;
     return (pos === 6 || pos === 13 || pos === 14);
+}
+
+// Configurazione di riposo valida in un giorno: con i segmenti (nuovo sistema) quello in vigore, altrimenti come prima
+function cfgRiposoPerGiorno(state, dStr) {
+    const segs = state.cfgSegmenti;
+    if (Array.isArray(segs) && segs.length > 0) {
+        const curr = stringToNum(dStr);
+        let scelto = null, primo = null;
+        for (const sg of segs) {
+            const n = stringToNum(sg.da);
+            if (!primo || n < stringToNum(primo.da)) primo = sg;
+            if (n <= curr && (!scelto || n >= stringToNum(scelto.da))) scelto = sg;
+        }
+        const sg = scelto || primo;
+        return { riposoStart: sg.riposoStart, depositoAttivo: sg.depositoAttivo || state.depositoAttivo };
+    }
+    return (state.history && stringToNum(dStr) < stringToNum(DATA_INIZIO_NUOVI_TURNI)) ? state.history : state;
 }
 
 function getFerieGiorno(dStr, state) {
@@ -94,7 +111,7 @@ function isBuonoMaturato(dStr, state, esclusiArray, ignoraUso = false) {
         return true;
     }
 
-    let cfg = (state.history && stringToNum(dStr) < stringToNum(DATA_INIZIO_NUOVI_TURNI)) ? state.history : state;
+    let cfg = cfgRiposoPerGiorno(state, dStr);
     if (isGiornoRiposoBase(stringToNum(dStr), cfg)) {
         if (isSospeso) return true;
         return false;

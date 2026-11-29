@@ -13,7 +13,7 @@
 
 import {
     API_URL, TURNI_SENZA_CORSE, dateToLocalISO, stringToNum, esc, getLineStyle,
-    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni
+    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni, assicuraRotazioniPerCfg
 } from "./turni-core.js"; // logica turni condivisa con calendario e dashboard: va importato sempre con questo stesso percorso
 
 // Nei giorni con varianti di servizio gli orari dei turni possono non valere: come la dashboard,
@@ -697,7 +697,7 @@ export function avviaMotoreGPS(db, auth, userDataPrivate) {
     // ---------------------------------------------------------------- turno del giorno
     async function initCaches() {
         if (datiTurni && !datiTurni.incompleto) return;
-        try { datiTurni = await caricaDatiTurni(); }
+        try { datiTurni = await caricaDatiTurni({ lazy: true }); } // le versioni delle rotazioni si scaricano per il giorno richiesto
         catch (e) { console.error("GPS: errore cache turni", e); }
     }
 
@@ -718,6 +718,7 @@ export function avviaMotoreGPS(db, auth, userDataPrivate) {
         try { overrideGPS = JSON.parse(localStorage.getItem('gps_turno_manuale')); } catch (e) { }
         const manualeGPS = overrideGPS && overrideGPS.data === dStr && overrideGPS.codice ? String(overrideGPS.codice).trim().toUpperCase() : null;
         const manuale = !!manualeGPS || !!(state.variazioni && state.variazioni[dStr]);
+        try { await assicuraRotazioniPerCfg(datiTurni, state, dStr, dStr); } catch (e) { console.error("GPS: errore rotazioni", e); }
         let codice = manualeGPS || turnoEffettivo(dStr, state, datiTurni, userDataPrivate && userDataPrivate.mansione);
         // ferie previste dalla rotazione ferie (come nel calendario): senza variazione manuale il turno diventa FEP
         if (!manuale && datiTurni && !["RI", "AL"].includes(String(codice).toUpperCase())) {

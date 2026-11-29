@@ -1,6 +1,6 @@
 import {
     API_URL, DATA_INIZIO_NUOVI_TURNI, dateToLocalISO, creaDataSicura, convertiTurnoPerMansione,
-    calcolaTurnoBase as calcolaTurnoCore, ferieDelGiorno, caricaDatiTurni
+    calcolaTurnoBase as calcolaTurnoCore, ferieDelGiorno, caricaDatiTurni, assicuraRotazioniPerCfg
 } from "./turni-core.js"; // logica turni condivisa con calendario e gps: va importato sempre con questo stesso percorso
 import { creaVistaTurno } from "./turno-view.js"; // visualizzazione turno (riepilogo, timeline, corse, immagine)
 
@@ -190,14 +190,15 @@ export function avviaMotoreDashboard(db, auth, userDataPrivate) {
         if (datiTurni) return;
         try {
             // un solo scaricamento condiviso con calendario e gps (vedi turni-core.js)
-            datiTurni = await caricaDatiTurni();
-            globalRotCache = datiTurni.rot; globalVariantiCache = datiTurni.varianti;
+            // solo indice e metadati: le versioni delle rotazioni si scaricano per il giorno mostrato (vedi aggiornaVistaDashboard)
+            datiTurni = await caricaDatiTurni({ lazy: true });
+            globalVariantiCache = datiTurni.varianti;
         } catch (e) { console.error("Errore cache", e); }
     }
 
 
     function calcolaTurnoBase(dStr, cfgData) {
-        return calcolaTurnoCore(dStr, cfgData, { rot: globalRotCache, disp: datiTurni && datiTurni.disp });
+        return calcolaTurnoCore(dStr, cfgData, { rot: datiTurni && datiTurni.rot, disp: datiTurni && datiTurni.disp });
     }
 
     function caricaPromemoriaDashboard(dStr) {
@@ -250,6 +251,7 @@ export function avviaMotoreDashboard(db, auth, userDataPrivate) {
 
         let state = JSON.parse(localStorage.getItem('myTurniApp')) || {};
         
+        try { await assicuraRotazioniPerCfg(datiTurni, state, dStr, dStr); } catch (e) { console.error("Errore rotazioni", e); }
         let mioTurnoBase = calcolaTurnoBase(dStr, state);
         let mioTurnoConvertito = convertiTurnoPerMansione(mioTurnoBase, userDataPrivate?.mansione);
         let mioTurnoOggi = state.variazioni && state.variazioni[dStr] ? state.variazioni[dStr] : mioTurnoConvertito;

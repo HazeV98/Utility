@@ -1,4 +1,5 @@
 import { doc, getDoc, collection, getDocs, updateDoc, setDoc, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { caricaDatiTurni as caricaDatiTurniCore, assicuraRotazioniPerCfg as assicuraRotazioniPerCfgCore, haSegmenti as haSegmentiCore, cfgBasePerGiorno as cfgBasePerGiornoCore, cachePerData as cachePerDataCore, DATA_INIZIO_NUOVI_TURNI as DATA_INIZIO_LEGACY_CORE } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 // =====================================================================
 // MODULO ROTAZIONI (unico file): interfaccia (initUIRotazioni) + motore (avviaMotoreRotazioni)
@@ -517,6 +518,7 @@ export function avviaMotoreRotazioni(db, auth) {
     let globalImgDir = "";
     let globalRotPatternCache = {}; // cache dei file rotazioni_YYYY-MM-DD.json (pattern posizionali, come in varianti.js)
     let globalRotPatternCacheLoaded = false;
+    let datiRotTurni = null; // dati condivisi di turni-core.js: le versioni delle rotazioni si scaricano per il mese/utente che serve
     let pzInstance = null;
     let currentImagePath = "";
 
@@ -716,17 +718,9 @@ export function avviaMotoreRotazioni(db, auth) {
                     .catch(e => console.error("Errore info turni"));
             }
 
-            // File pattern posizionali delle rotazioni (rotazioni_YYYY-MM-DD.json in root), usati per ricalcolare i turni dal calendario personale
-            let rotPatternFiles = rootFiles.filter(f => f.match(/^rotazioni_\d{4}-\d{2}-\d{2}\.json$/));
-            const rotPatternPromises = rotPatternFiles.map(f => {
-                const dateMatch = f.match(/\d{4}-\d{2}-\d{2}/);
-                if (!dateMatch) return Promise.resolve();
-                return fetch(f + `?t=${new Date().getTime()}`)
-                    .then(r => r.json())
-                    .then(d => { globalRotPatternCache[dateMatch[0]] = d; })
-                    .catch(() => {});
-            });
-            await Promise.all(rotPatternPromises);
+            // Rotazioni posizionali (cartella rotazioni_turni, vedi turni-core.js): solo indice e metadati,
+            // le versioni si scaricano per ogni utente in costruisciRotazioniMancantiRot
+            datiRotTurni = await caricaDatiTurniCore({ lazy: true });
             globalRotPatternCacheLoaded = true;
         } catch (e) { console.error("Errore mappa"); }
     }
@@ -780,10 +774,13 @@ export function avviaMotoreRotazioni(db, auth) {
     // Ricostruisce il turno "teorico" (calcolato) per una data, identico alla logica di varianti.js,
     // ma basato sulla cache locale globalRotPatternCache. Non tiene conto di variazioni/cambi manuali.
     function calcolaTurnoBaseRot(dStr, cfgData, info) {
-        if (!cfgData || !cfgData.depositoAttivo || !cfgData.riposoStart) return null;
+        const conSegmenti = haSegmentiCore(cfgData);
+        if (!cfgData || !cfgData.depositoAttivo || (!cfgData.riposoStart && !conSegmenti)) return null;
         let curr = stringToNumUTC(dStr);
-        let isPastUpdate = (cfgData.history && curr < stringToNumUTC(DATA_INIZIO_NUOVI_TURNI_ROT));
-        let cfgBase = isPastUpdate ? cfgData.history : cfgData;
+        // nuovo sistema: segmento in vigore nel giorno; calendari non ancora migrati: history come prima
+        let cfgBase;
+        if (conSegmenti) cfgBase = cfgBasePerGiornoCore(cfgData, dStr);
+        else cfgBase = (cfgData.history && curr < stringToNumUTC(DATA_INIZIO_LEGACY_CORE)) ? cfgData.history : cfgData;
 
         if (isGiornoRiposoBaseRot(curr, cfgBase)) {
             let titoloRiposo = 'RI';
@@ -798,7 +795,7 @@ export function avviaMotoreRotazioni(db, auth) {
         if (cfgBase.depositoAttivo.startsWith('disp_')) return "Disp";
 
         if (cfgBase.rotazioneStart) {
-            let activeCfg = (cfgData.futureConfig && curr >= stringToNumUTC(cfgData.futureConfig.dataInizio))
+            let activeCfg = (!conSegmenti && cfgData.futureConfig && curr >= stringToNumUTC(cfgData.futureConfig.dataInizio))
                 ? { start: cfgData.futureConfig.dataInizio, idx: cfgData.futureConfig.turnoIndex, tcPattern: cfgData.futureConfig.tcPattern }
                 : { start: cfgBase.rotazioneStart, idx: cfgBase.turnoIndex, tcPattern: cfgBase.tcPattern };
 
@@ -811,11 +808,16 @@ export function avviaMotoreRotazioni(db, auth) {
             let offset = [1, 3, 5, 8, 10, 12].includes(startPos) ? 1 : 0;
 
             let rotList = [];
-            if (globalRotPatternCache) {
-                const dateChiavi = Object.keys(globalRotPatternCache).sort();
-                let rotCorrente = dateChiavi.length > 0 ? globalRotPatternCache[dateChiavi[0]] : null;
+            const cacheRot = datiRotTurni ? datiRotTurni.rot : globalRotPatternCache; // si aggiorna a ogni versione scaricata
+            if (conSegmenti) {
+                // la lista e' quella della versione che il segmento usa (stessa versione dell'indice del turno)
+                const rotV = cachePerDataCore(cacheRot, cfgBase.rotVersione || cfgBase.da || dStr);
+                if (rotV && rotV[cfgBase.depositoAttivo]) rotList = rotV[cfgBase.depositoAttivo];
+            } else if (cacheRot) {
+                const dateChiavi = Object.keys(cacheRot).sort();
+                let rotCorrente = dateChiavi.length > 0 ? cacheRot[dateChiavi[0]] : null;
                 for (let i = dateChiavi.length - 1; i >= 0; i--) {
-                    if (curr >= stringToNumUTC(dateChiavi[i])) { rotCorrente = globalRotPatternCache[dateChiavi[i]]; break; }
+                    if (curr >= stringToNumUTC(dateChiavi[i])) { rotCorrente = cacheRot[dateChiavi[i]]; break; }
                 }
                 if (rotCorrente && rotCorrente[cfgBase.depositoAttivo]) {
                     rotList = rotCorrente[cfgBase.depositoAttivo];
@@ -856,6 +858,7 @@ export function avviaMotoreRotazioni(db, auth) {
                     }
                     let L_exp = expandedRotList.length;
                     let baseExpIdx = originalToExpanded[activeCfg.idx];
+                    if (baseExpIdx === undefined) return null; // indice fuori dalla lista: configurazione da rifare
                     let blockStartIdx = baseExpIdx - (baseExpIdx % 2);
                     let idxExp = (blockStartIdx + w + offset) % L_exp;
                     if (idxExp < 0) idxExp += L_exp;
@@ -936,6 +939,8 @@ export function avviaMotoreRotazioni(db, auth) {
                     const mansione = uSnap.exists() ? (uSnap.data().mansione || '') : '';
                     const isMarinaio = /marinaio|timoniere/i.test(mansione);
 
+                    // scarica (se servono) le versioni della rotazione di questo utente per il mese
+                    try { await assicuraRotazioniPerCfgCore(datiRotTurni, cfgData, `${y}-${String(m).padStart(2, '0')}-01`, `${y}-${String(m).padStart(2, '0')}-${String(giorniMese).padStart(2, '0')}`); } catch (e) { console.error("Errore rotazioni utente", e); }
                     const turniBase = {};   // codice grezzo, non convertito per mansione -> usato per l'accoppiamento armo
                     const turniDisplay = {}; // codice convertito secondo la propria mansione -> usato per la visualizzazione
                     let haAlmenoUnGiornoValido = false;

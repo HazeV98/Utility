@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/fireba
 import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteField, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
 import {
-    DATA_INIZIO_NUOVI_TURNI, dateToLocalISO, stringToNum, creaDataSicura, convertiTurnoPerMansione,
+    dateToLocalISO, haSegmenti, trovaSegmento, cfgBasePerGiorno, versioneInVigore, aggiornamentiPendenti, creaSegmento, aggiungiSegmento, versioniNecessarie, versioniMancanti, caricaVersioniRotazione, stringToNum, creaDataSicura, convertiTurnoPerMansione,
     isGiornoRiposoBase, trovaChiaveEsatta, cachePerData, calcolaTurnoBase, ferieDelGiorno, caricaDatiTurni
 } from "./turni-core.js"; // logica turni condivisa con dashboard e gps: va importato sempre con questo stesso percorso
 import { apriTurno } from "./turno-view.js"; // finestra con tutti i dati del turno (condivisa con dashboard e turni)
@@ -47,37 +47,9 @@ window.syncToCloud = async (dati) => {
 // --- VARIABILI GLOBALI ---
 let ROT_FERIE_INV = [];
 let ROT_FERIE_EST = [];
-const VERSIONE_TURNI = "1.1.4"; 
 let VERSIONE_FERIE = "1.0.0"; 
 const AVVISO_VARIANTI = true;
 
-const RESET_DOPO_AGGIORNAMENTO = {
-        rot_fnove: true,
-        spez_fnove: true,
-        rot_proma: true,
-        spez_proma: true,
-        ris_proma: true,
-        rot_szaccaria: true,
-        spez_szaccaria: true,
-        rot_lido: true,
-        spez_lido: true,
-        rot_linea14: true,
-        rot_linea14_mb: true,
-        rot_linea13: true,
-        rot_17sn: true,
-        rot_17tr: true,
-        rot_linea12: true,
-        tc_spez_fnove: true,
-        tc_spez_szaccaria: true,
-        tc_spez_lido: true,
-        tc_rot_17sn: true,
-        tc_rot_17tr: true,
-        tfg_proma: true,
-        tfg_lido: true,
-        m115: true,
-        m116: true,
-        notti: true
-    };
 
 let state = JSON.parse(localStorage.getItem('myTurniApp')) || { 
     version: "0", 
@@ -111,6 +83,12 @@ if (!state.condivisioni) state.condivisioni = [];
 if (!state.condivisioniRifiutate) state.condivisioniRifiutate = [];
 
 let selectedDate, tempRotDate, calendar;
+let rotazioniMeta = {};          // elenco di tutte le versioni di ogni rotazione (indice): { rot_fnove: [{ valida_dal }] }
+let datiTurni = null;            // dati condivisi di turni-core (rot si arricchisce man mano che si scaricano le versioni)
+const rotazioniFallite = new Set(); // 'rotazione|data' non scaricate: il controllo automatico non riprova in ciclo
+let datiRotazioniOk = false;     // true se le rotazioni sono state scaricate
+let aggiornamentoInCorso = null; // versione di rotazione che l'utente sta configurando ({ valida_dal, versione })
+let modaleWelcomeModo = 'nuovo'; // 'nuovo' = scelta rotazione, 'riconfigura' = riconfigurazione una tantum
 let calendarCollega = null;
 let stateCollega = null;
 let currentImagePath = "";
@@ -449,13 +427,18 @@ async function apriCalendarioCollega(uid) {
                 eventContent: function(arg) { return { html: arg.event.title }; },
                 eventClick: (info) => apriDettaglioGiornoCollega(info.event.startStr),
                 events: function(info, successCallback) {
-                    const backupState = state;
-                    state = stateCollega;
-                    let risultato = [];
-                    try { risultato = calcolaTurni(info.start, info.end); }
-                    catch(e) { console.error("Errore calcolo turni collega:", e); }
-                    finally { state = backupState; }
-                    successCallback(risultato);
+                    const calcola = () => {
+                        const backupState = state;
+                        state = stateCollega;
+                        let risultato = [];
+                        try { risultato = calcolaTurni(info.start, info.end); }
+                        catch(e) { console.error("Errore calcolo turni collega:", e); }
+                        finally { state = backupState; }
+                        successCallback(risultato);
+                    };
+                    assicuraRotazioniPeriodo(info.start, info.end, stateCollega)
+                        .catch(e => console.error("Errore caricamento rotazioni collega", e))
+                        .then(calcola);
                 }
             });
             calendarCollega.render();
@@ -469,6 +452,10 @@ async function apriCalendarioCollega(uid) {
 }
 
 async function apriDettaglioGiornoCollega(date) {
+    { // le rotazioni del collega vanno scaricate PRIMA di scambiare lo stato
+        const g0 = creaDataSicura(date); const g1 = new Date(g0); g1.setDate(g1.getDate() + 1);
+        try { await assicuraRotazioniPeriodo(g0, g1, stateCollega); } catch(e) { console.error(e); }
+    }
     const backupState = state;
     state = stateCollega;
     try {
@@ -780,6 +767,7 @@ async function elaboraPdfBibbia(event) {
         // Ottimizzazione: calcoliamo i turni solo per il mese interessato dal PDF
         let dStart = new Date(anno, mese - 1, 1);
         let dEnd = new Date(anno, mese, 1);
+        try { await assicuraRotazioniPeriodo(dStart, dEnd); } catch(e) { console.error(e); }
         let turniAttuali = calcolaTurni(dStart, dEnd);
         
         window.pendingPdfChanges = [];
@@ -966,7 +954,7 @@ function chiudiPdfTipo2Modal() {
     document.getElementById('pdfTipo2Modal').style.display = 'none';
 }
 
-function generaPdfTipo2() {
+async function generaPdfTipo2() {
     let mese = document.getElementById('pdfTipo2Mese').value;
     let anno = document.getElementById('pdfTipo2Anno').value;
     let meseNome = new Date(anno, parseInt(mese)-1, 1).toLocaleDateString('it-IT', { month: 'long' });
@@ -992,6 +980,7 @@ function generaPdfTipo2() {
     // Ottimizzazione: Calcoliamo solo il mese di interesse
     let dStart = new Date(anno, parseInt(mese)-1, 1);
     let dEnd = new Date(anno, parseInt(mese), 1);
+    try { await assicuraRotazioniPeriodo(dStart, dEnd); } catch(e) { console.error(e); }
     const turni = calcolaTurni(dStart, dEnd);
     
     const dateChiavi = Object.keys(state.dbCache || {}).sort();
@@ -1087,6 +1076,7 @@ function confermaCambioBibbia() {
     delete state.futureConfig;
     delete state.baseDataFutura;
     delete state.tcPattern;
+    state.cfgSegmenti = null;
     state.setupStep = 0;
     
     let boost = new Date().getTime() + 5000;
@@ -1138,6 +1128,8 @@ function salvaStatoInProfilo(id, nome) {
         tcPattern: state.tcPattern,
         history: state.history,
         futureConfig: state.futureConfig,
+        cfgSegmenti: state.cfgSegmenti || null,
+        cfgPrecedente: state.cfgPrecedente || null,
         baseDataFutura: state.baseDataFutura,
         variazioni: state.variazioni || {},
         note: state.note || {},
@@ -1171,6 +1163,8 @@ function cambiaProfilo(idSelezionato) {
     state.turnoIndex = nuovoProfilo.turnoIndex;
     state.tcPattern = nuovoProfilo.tcPattern;
     state.history = nuovoProfilo.history;
+    state.cfgSegmenti = nuovoProfilo.cfgSegmenti || null;
+    state.cfgPrecedente = nuovoProfilo.cfgPrecedente || null;
     state.futureConfig = nuovoProfilo.futureConfig;
     state.baseDataFutura = nuovoProfilo.baseDataFutura;
     state.variazioni = nuovoProfilo.variazioni || {};
@@ -1212,6 +1206,8 @@ function avviaNuovoProfilo() {
     state.rotazioneStart = null;
     state.turnoIndex = null;
     state.history = null;
+    state.cfgSegmenti = null;
+    state.cfgPrecedente = null;
     state.futureConfig = null;
     state.variazioni = {};
     state.note = {};
@@ -1264,6 +1260,8 @@ function eliminaProfilo(id) {
             state.turnoIndex = fallback.turnoIndex;
             state.tcPattern = fallback.tcPattern;
             state.history = fallback.history;
+            state.cfgSegmenti = fallback.cfgSegmenti || null;
+            state.cfgPrecedente = fallback.cfgPrecedente || null;
             state.futureConfig = fallback.futureConfig;
             state.variazioni = fallback.variazioni || {};
             state.note = fallback.note || {};
@@ -1381,8 +1379,31 @@ function salvaERicarica(timestampManuale = null) {
     }
 }
 
+// Scarica (se non ci sono gia') le versioni della rotazione di cfg che servono per mostrare il periodo [dStart, dEnd].
+// Le versioni piu' vecchie o piu' nuove di quelle che servono non vengono scaricate.
+async function assicuraRotazioniPeriodo(dStart, dEnd, cfg = state) {
+    if (!datiTurni || !cfg || !cfg.depositoAttivo) return;
+    const aStr = (x) => (typeof x === 'string') ? x : dateToLocalISO(x);
+    const key = cfg.depositoAttivo;
+    const necessarie = versioniNecessarie(cfg, rotazioniMeta, aStr(dStart), aStr(dEnd));
+    if (versioniMancanti(datiTurni, key, necessarie).length === 0) return;
+    await caricaVersioniRotazione(datiTurni, key, necessarie);
+    versioniMancanti(datiTurni, key, necessarie).forEach(d => rotazioniFallite.add(key + '|' + d));
+    state.rotCache = datiTurni.rot;
+    if (stateCollega) stateCollega.rotCache = datiTurni.rot;
+}
+
+// Scarica la versione della rotazione in vigore in un giorno (serve per mostrare l'elenco dei turni tra cui scegliere)
+async function assicuraVersioneInVigore(dStr) {
+    if (!datiTurni || !state.depositoAttivo) return;
+    const v = versioneInVigore(rotazioniMeta, state.depositoAttivo, dStr);
+    if (!v) return;
+    await caricaVersioniRotazione(datiTurni, state.depositoAttivo, [v]);
+    state.rotCache = datiTurni.rot;
+}
+
 function getRotazionePerData(dateStr) {
-    return cachePerData(state.rotCache, dateStr);
+    return cachePerData(datiTurni ? datiTurni.rot : state.rotCache, dateStr);
 }
 
 function getDispPerData(dateStr) {
@@ -1431,7 +1452,9 @@ function scaricaPDF() {
 async function caricaDatiEsterniDinamici() {
     try {
         // un solo scaricamento condiviso con dashboard e gps (vedi turni-core.js)
-        const dati = await caricaDatiTurni();
+        // lazy: solo indice e metadati; le versioni delle rotazioni si scaricano quando servono per il periodo mostrato
+        const dati = await caricaDatiTurni({ lazy: true });
+        datiTurni = dati;
 
         if (dati.ferie.versione) VERSIONE_FERIE = dati.ferie.versione;
         ROT_FERIE_INV = dati.ferie.inv;
@@ -1440,6 +1463,8 @@ async function caricaDatiEsterniDinamici() {
 
         state.dbCache = dati.db;
         state.rotCache = dati.rot;
+        rotazioniMeta = dati.meta || {};
+        datiRotazioniOk = !dati.incompleto && Object.keys(rotazioniMeta).length > 0;
         state.dispCache = dati.disp;
     } catch (e) { console.error("Errore caricamento dinamico", e); }
 }
@@ -1506,36 +1531,15 @@ async function inizializzaApp() {
         } else {
             document.getElementById('welcomeModal').style.display = 'block'; 
         }
-    } else if (state.version !== VERSIONE_TURNI) {
-        const deveResettare = RESET_DOPO_AGGIORNAMENTO[state.depositoAttivo] !== false;
-        if (state.depositoAttivo.startsWith('disp_') || !deveResettare) {
-            state.version = VERSIONE_TURNI; 
-            let boost = new Date().getTime() + 5000;
-            salvaLocal(boost); 
-            aggiornaUI(); 
-            inizializzaCalendario();
-        } else {
-            const dataLimiteObj = new Date(DATA_INIZIO_NUOVI_TURNI); 
-            const dataMenoUnoObj = new Date(dataLimiteObj);
-            dataMenoUnoObj.setDate(dataMenoUnoObj.getDate() - 1);
-            
-            document.getElementById('welcomeTitle').innerText = "Aggiornamento Turni";
-            document.getElementById('welcomeDesc').innerText = `Il calendario rimarrà invariato fino al ${formattaData(dataMenoUnoObj.toISOString().split('T')[0])}. Dal ${formattaData(DATA_INIZIO_NUOVI_TURNI)} inizierà la nuova rotazione.`;
-            document.getElementById('depotSelectMain').style.display = 'none';
-            document.getElementById('btnConfRot').disabled = false;
-            document.getElementById('btnConfRot').style.background = 'var(--turno)';
-            document.getElementById('btnConfRot').innerText = "Avvia Aggiornamento";
-            
-            const btnSalta = document.querySelector('button[onclick="saltaConfigurazione()"]');
-            if (btnSalta) btnSalta.style.display = 'none';
-            
-            document.getElementById('welcomeModal').style.display = 'block';
-        }
+    } else if (configDaRifare()) {
+        mostraModaleRiconfigurazione();
     } else {
+        sincronizzaCampiLegacy();
         aggiornaUI(); 
         controllaEmptyState(); 
         inizializzaCalendario(); 
         checkGuida();
+        controllaAggiornamentoRotazione();
         
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('oggi') === 'true') {
@@ -1570,33 +1574,28 @@ function confermaRotazione() {
     if (selMan) {
         state.mansione = selMan;
     }
+
+    // riconfigurazione una tantum dei turni (modale mostrato da mostraModaleRiconfigurazione)
+    if (modaleWelcomeModo === 'riconfigura') {
+        document.getElementById('welcomeModal').style.display = 'none';
+        avviaRiconfigurazioneCompleta();
+        return;
+    }
+
     if (!state.depositoAttivo) { 
         state.depositoAttivo = document.getElementById('depotSelectMain').value; 
         state.setupStep = 1; 
         state.setupSkipped = false;
-    } else if (state.version !== VERSIONE_TURNI) { 
-        state.history = { 
-            riposoStart: state.riposoStart, 
-            rotazioneStart: state.rotazioneStart,
-            depositoAttivo: state.depositoAttivo,
-            turnoIndex: state.turnoIndex, 
-            tcPattern: state.tcPattern 
-        }; 
     }
     
-    state.version = VERSIONE_TURNI; 
     document.getElementById('welcomeModal').style.display = 'none';
     
-    if (!state.riposoStart || state.setupStep < 3) { 
-        aggiornaUI(); 
-        controllaEmptyState();
-        inizializzaCalendario(); 
-        checkGuida(); 
-        let boost = new Date().getTime() + 5000;
-        salvaLocal(boost); 
-    } else { 
-        avviaRiconfigurazioneAggiornamento(); 
-    }
+    aggiornaUI(); 
+    controllaEmptyState();
+    inizializzaCalendario(); 
+    checkGuida(); 
+    let boost = new Date().getTime() + 5000;
+    salvaLocal(boost); 
 }
 
 function tornaAllaRotazione() { 
@@ -2063,6 +2062,7 @@ function procediConfigurazione() {
 }
 
 function impostaTcPattern(pattern) {
+    if (!datiRotazioniOk) { alert("Dati delle rotazioni non disponibili: controlla la connessione e riprova."); return; }
     state.tcPattern = pattern; 
     state.turnoIndex = 0; 
     
@@ -2070,24 +2070,29 @@ function impostaTcPattern(pattern) {
     d.setDate(d.getDate() + 1); 
     state.rotazioneStart = dateToLocalISO(d);
     
-    let dataFutura = trovaDataCambioProssimo(state.rotazioneStart); 
-    if (dataFutura) { 
-        state.futureConfig = { 
-            dataInizio: dataFutura, 
-            turnoIndex: 0, 
-            tcPattern: pattern 
-        }; 
-    }
+    state.cfgSegmenti = [ creaSegmento({
+        da: state.rotazioneStart,
+        riposoStart: state.riposoStart,
+        rotazioneStart: state.rotazioneStart,
+        turnoIndex: 0,
+        tcPattern: pattern,
+        depositoAttivo: state.depositoAttivo,
+        rotVersione: versioneInVigore(rotazioniMeta, state.depositoAttivo, state.rotazioneStart)
+    }) ];
+    state.history = null;
+    state.futureConfig = null;
+    state.baseDataFutura = null;
     
     state.setupStep = 3; 
     salvaERicarica(); 
 }
 
-function avviaSelezioneTurnoIniziale() {
+async function avviaSelezioneTurnoIniziale() {
     state.setupStep = 2; 
     let d = creaDataSicura(selectedDate); 
     d.setDate(d.getDate() + 1); 
     tempRotDate = dateToLocalISO(d);
+    try { await assicuraVersioneInVigore(tempRotDate); } catch(e) { console.error(e); }
     
     document.getElementById('btnConfirmDate').style.display = "none"; 
     document.getElementById('btnCloseStep').style.display = "none"; 
@@ -2099,20 +2104,12 @@ function avviaSelezioneTurnoIniziale() {
     document.getElementById('stepModal').style.display = 'block';
 }
 
-function avviaRiconfigurazioneAggiornamento() {
-    if (state.depositoAttivo.startsWith('tc_')) { 
-        state.futureConfig = { 
-            dataInizio: DATA_INIZIO_NUOVI_TURNI, 
-            turnoIndex: 0, 
-            tcPattern: state.history.tcPattern 
-        }; 
-        state.setupStep = 4; 
-        salvaERicarica(); 
-        return; 
-    }
-    
-    let d = creaDataSicura(DATA_INIZIO_NUOVI_TURNI); 
-    let dStr = dateToLocalISO(d); 
+// Nuova versione della rotazione dell'utente: chiede solo il turno del primo giorno di lavoro dalla data di validita'.
+// Aggiunge un segmento a state.cfgSegmenti: i segmenti precedenti (e quindi i giorni passati) non cambiano.
+async function avviaAggiornamentoRotazione(p) {
+    aggiornamentoInCorso = p;
+    let d = creaDataSicura(p.valida_dal); 
+    let dStr = dateToLocalISO(d);
     
     while(isGiornoRiposo(dStr)) { 
         d.setDate(d.getDate() + 1); 
@@ -2120,25 +2117,124 @@ function avviaRiconfigurazioneAggiornamento() {
     }
     
     tempRotDate = dStr; 
+    try { await assicuraVersioneInVigore(tempRotDate); } catch(e) { console.error(e); }
     document.getElementById('stepTitle').innerText = "Nuova Rotazione"; 
     document.getElementById('stepDateDisplay').innerText = ""; 
+    document.getElementById('btnConfirmDate').style.display = "none"; 
+    document.getElementById('btnBackStep').style.display = "none"; 
     document.getElementById('btnCloseStep').style.display = "none"; 
-    document.getElementById('stepDesc').innerHTML = `Dal <strong>${formattaData(DATA_INIZIO_NUOVI_TURNI)}</strong> entra in vigore una nuova rotazione.<br>Che turno avrai il <strong style="color: var(--turno);">${formattaData(tempRotDate)}</strong>?`;
+    document.getElementById('stepDesc').innerHTML = `Dal <strong>${formattaData(p.valida_dal)}</strong> entra in vigore una nuova rotazione.<br>Che turno avrai il <strong style="color: var(--turno);">${formattaData(tempRotDate)}</strong>?`;
     document.getElementById('stepActionArea').innerHTML = `<select id="tSel"><option value="" disabled selected>Seleziona turno...</option>${getOptionsTurni()}</select>`;
     document.getElementById('btnConfirmFinal').style.display = "block"; 
     document.getElementById('stepModal').style.display = 'block';
 }
 
+// Il calendario ha ancora la configurazione vecchia (history/futureConfig, senza segmenti): va rifatta una volta
+function configDaRifare() {
+    if (!state.depositoAttivo || state.depositoAttivo.startsWith('disp_')) return false;
+    if (haSegmenti(state)) return false;
+    return !!(state.riposoStart && state.setupStep >= 3);
+}
+
+function mostraModaleRiconfigurazione() {
+    modaleWelcomeModo = 'riconfigura';
+    document.getElementById('welcomeTitle').innerText = "Aggiornamento Turni";
+    document.getElementById('welcomeDesc').innerText = "Abbiamo rinnovato la gestione delle rotazioni per evitare turni sfalsati. Devi rifare una sola volta la configurazione: scegli un tuo riposo singolo e il turno del giorno dopo. Variazioni, note, ferie e tutti gli altri dati restano come sono.";
+    document.getElementById('depotSelectMain').style.display = 'none';
+    document.getElementById('btnConfRot').disabled = false;
+    document.getElementById('btnConfRot').style.background = 'var(--turno)';
+    document.getElementById('btnConfRot').style.color = '#fff';
+    document.getElementById('btnConfRot').innerText = "Avvia Configurazione";
+    
+    const btnSalta = document.querySelector('button[onclick="saltaConfigurazione()"]');
+    if (btnSalta) btnSalta.style.display = 'none';
+    
+    document.getElementById('welcomeModal').style.display = 'block';
+}
+
+// Azzera SOLO la configurazione dei turni (riposo, ancora della rotazione, indice, segmenti) e riparte dal "Passo 2".
+// Variazioni, note, colori, ferie, straordinari, buoni pasto, profili e mansione non vengono toccati.
+// La configurazione vecchia resta salvata in state.cfgPrecedente.
+function avviaRiconfigurazioneCompleta() {
+    if (!datiRotazioniOk) { 
+        alert("Dati delle rotazioni non disponibili: controlla la connessione e riprova.");
+        mostraModaleRiconfigurazione();
+        return; 
+    }
+    if (!state.cfgPrecedente) {
+        state.cfgPrecedente = {
+            riposoStart: state.riposoStart || null,
+            rotazioneStart: state.rotazioneStart || null,
+            turnoIndex: (state.turnoIndex === undefined) ? null : state.turnoIndex,
+            tcPattern: state.tcPattern || null,
+            history: state.history || null,
+            futureConfig: state.futureConfig || null,
+            salvatoIl: new Date().toISOString()
+        };
+    }
+    state.riposoStart = null;
+    state.rotazioneStart = null;
+    state.turnoIndex = null;
+    state.tcPattern = null;
+    state.history = null;
+    state.futureConfig = null;
+    state.baseDataFutura = null;
+    state.cfgSegmenti = null;
+    state.setupStep = 1;
+    state.setupSkipped = false;
+    modaleWelcomeModo = 'nuovo';
+    salvaERicarica();
+}
+
+// I campi "vecchi" (riposoStart, rotazioneStart, turnoIndex, tcPattern) restano allineati al segmento in vigore oggi,
+// cosi' il codice che li legge direttamente continua a funzionare. history/futureConfig non servono piu'.
+function sincronizzaCampiLegacy() {
+    if (!haSegmenti(state)) return;
+    const s = trovaSegmento(state, dateToLocalISO(new Date()));
+    state.riposoStart = s.riposoStart;
+    state.rotazioneStart = s.rotazioneStart;
+    state.turnoIndex = s.turnoIndex;
+    state.tcPattern = s.tcPattern;
+    state.history = null;
+    state.futureConfig = null;
+    state.baseDataFutura = null;
+}
+
+// C'e' una nuova versione della MIA rotazione (in vigore o in arrivo entro 30 giorni) che non ho ancora configurato?
+// Le altre rotazioni non c'entrano: un file nuovo di un'altra rotazione non chiede nulla.
+function controllaAggiornamentoRotazione() {
+    if (!haSegmenti(state) || !datiRotazioniOk || aggiornamentoInCorso) return;
+    const pend = aggiornamentiPendenti(state, rotazioniMeta, dateToLocalISO(new Date()));
+    if (pend.length === 0) return;
+
+    if (state.depositoAttivo.startsWith('tc_')) {
+        // i turni "tc_" non hanno un turno da scegliere: stessa posizione nel ciclo, nuova lista
+        let segmenti = state.cfgSegmenti;
+        pend.forEach(p => {
+            const prec = trovaSegmento({ cfgSegmenti: segmenti }, p.valida_dal);
+            segmenti = aggiungiSegmento(segmenti, creaSegmento({
+                da: p.valida_dal, riposoStart: prec.riposoStart, rotazioneStart: prec.rotazioneStart, turnoIndex: 0,
+                tcPattern: prec.tcPattern, depositoAttivo: state.depositoAttivo, rotVersione: p.valida_dal
+            }));
+        });
+        state.cfgSegmenti = segmenti;
+        sincronizzaCampiLegacy();
+        salvaLocal();
+        if (calendar) calendar.refetchEvents();
+        return;
+    }
+    avviaAggiornamentoRotazione(pend[0]);
+}
 
 function isGiornoRiposo(dStr) { 
     if (state.variazioni[dStr] === "RI" || state.variazioni[dStr] === "RIPOSO" || state.variazioni[dStr] === "AL") return true; 
-    let cfg = (state.history && stringToNum(dStr) < stringToNum(DATA_INIZIO_NUOVI_TURNI)) ? state.history : state; 
-    return isGiornoRiposoBase(stringToNum(dStr), cfg); 
+    return isGiornoRiposoBase(stringToNum(dStr), cfgBasePerGiorno(state, dStr)); 
 }
 
-function attivaRotazioneFinale() {
+async function attivaRotazioneFinale() {
     const valStr = document.getElementById('tSel').value; 
     if (!valStr) return;
+    try { await assicuraVersioneInVigore(tempRotDate); } catch(e) { console.error(e); }
     
     let isSkipDay = false;
     
@@ -2167,6 +2263,7 @@ function attivaRotazioneFinale() {
         }
         
         tempRotDate = dStr; 
+        try { await assicuraVersioneInVigore(tempRotDate); } catch(e) { console.error(e); }
         document.getElementById('stepDateDisplay').innerText = ""; 
         document.getElementById('stepDesc').innerHTML = `Che turno avrai il <strong style="color: var(--turno);">${formattaData(tempRotDate)}</strong>?`;
         document.getElementById('stepActionArea').innerHTML = `<select id="tSel"><option value="" disabled selected>Seleziona turno...</option>${getOptionsTurni()}</select>`; 
@@ -2175,37 +2272,42 @@ function attivaRotazioneFinale() {
     
     const val = parseInt(valStr); 
     if(isNaN(val)) return;
-    
-    if (state.setupStep === 2) {
-        state.turnoIndex = val; 
-        state.rotazioneStart = tempRotDate; 
-        let dataFutura = trovaDataCambioProssimo(tempRotDate);
-        
-        if (dataFutura) {
-            state.setupStep = 4; 
-            state.baseDataFutura = dataFutura;
-            let dFut = creaDataSicura(dataFutura); 
-            let dFutStr = dateToLocalISO(dFut); 
-            
-            while(isGiornoRiposo(dFutStr)) { 
-                dFut.setDate(dFut.getDate() + 1); 
-                dFutStr = dateToLocalISO(dFut); 
-            }
-            
-            tempRotDate = dFutStr; 
-            document.getElementById('stepTitle').innerText = "Passo 4 (Cambio Turni)"; 
-            document.getElementById('stepDateDisplay').innerText = ""; 
-            document.getElementById('stepDesc').innerHTML = `Dal <strong>${formattaData(state.baseDataFutura)}</strong> entra in vigore una nuova rotazione. Che turno avrai il <strong style="color: var(--turno);">${formattaData(tempRotDate)}</strong>?`;
-            document.getElementById('stepActionArea').innerHTML = `<select id="tSel"><option value="" disabled selected>Seleziona turno...</option>${getOptionsTurni()}</select>`; 
-            return;
-        }
-    } else if (state.setupStep === 4) { 
-        state.futureConfig = { dataInizio: tempRotDate, turnoIndex: val }; 
-    } else if (state.setupStep === 3) { 
-        state.turnoIndex = val; 
-        state.rotazioneStart = tempRotDate; 
+
+    if (!datiRotazioniOk) { 
+        alert("Dati delle rotazioni non disponibili: controlla la connessione e riprova."); 
+        return; 
     }
     
+    if (aggiornamentoInCorso) {
+        // nuova versione della rotazione: si aggiunge un segmento, quelli precedenti restano com'erano
+        const p = aggiornamentoInCorso;
+        const prec = trovaSegmento(state, p.valida_dal);
+        state.cfgSegmenti = aggiungiSegmento(state.cfgSegmenti, creaSegmento({
+            da: p.valida_dal,
+            riposoStart: prec.riposoStart,
+            rotazioneStart: tempRotDate,
+            turnoIndex: val,
+            tcPattern: prec.tcPattern,
+            depositoAttivo: state.depositoAttivo,
+            rotVersione: p.valida_dal
+        }));
+        aggiornamentoInCorso = null;
+    } else {
+        // prima configurazione (nuovo utente, riconfigurazione o cambio bibbia)
+        state.turnoIndex = val; 
+        state.rotazioneStart = tempRotDate; 
+        state.cfgSegmenti = [ creaSegmento({
+            da: tempRotDate,
+            riposoStart: state.riposoStart,
+            rotazioneStart: tempRotDate,
+            turnoIndex: val,
+            tcPattern: state.tcPattern,
+            depositoAttivo: state.depositoAttivo,
+            rotVersione: versioneInVigore(rotazioniMeta, state.depositoAttivo, tempRotDate)
+        }) ];
+    }
+    
+    sincronizzaCampiLegacy();
     state.setupStep = 3; 
     salvaERicarica(); 
 }
@@ -2225,16 +2327,29 @@ function calcolaTurni(vistaStartObj = null, vistaEndObj = null) {
     start.setHours(12, 0, 0, 0);
     end.setHours(12, 0, 0, 0);
     
+    // rete di sicurezza: se per il periodo mancano versioni di rotazione non scaricate (chiamate non passate da
+    // assicuraRotazioniPeriodo) le scarica e ridisegna il calendario appena arrivano
+    if (datiTurni && state.depositoAttivo) {
+        const mancanti = versioniMancanti(datiTurni, state.depositoAttivo, versioniNecessarie(state, rotazioniMeta, dateToLocalISO(start), dateToLocalISO(end)))
+            .filter(d => !rotazioniFallite.has(state.depositoAttivo + '|' + d));
+        if (mancanti.length > 0) {
+            assicuraRotazioniPeriodo(new Date(start), new Date(end), state).then(() => { if (calendar) calendar.refetchEvents(); });
+        }
+    }
+    
     let today = new Date(); 
     today.setHours(12, 0, 0, 0); 
     let todayNum = stringToNum(dateToLocalISO(today)); 
     
     // Calcoliamo i limiti solo per evitare rendering infiniti, ma usiamo il ciclo While tra Start e End
     let limitTurniNum = todayNum + 365; 
-    if (state.rotazioneStart) { 
-        let distDaOggi = Math.abs(todayNum - stringToNum(state.rotazioneStart)); 
-        limitTurniNum = todayNum + distDaOggi + 365; 
-    }
+    // l'orizzonte si estende fino a un anno oltre la distanza di oggi dall'ancora di ogni segmento
+    const ancoreRotazione = haSegmenti(state) ? state.cfgSegmenti.map(sg => sg.rotazioneStart) : [state.rotazioneStart];
+    ancoreRotazione.forEach(anc => {
+        if (!anc) return;
+        let distDaOggi = Math.abs(todayNum - stringToNum(anc));
+        if (todayNum + distDaOggi + 365 > limitTurniNum) limitTurniNum = todayNum + distDaOggi + 365;
+    });
     if (state.futureConfig && state.futureConfig.dataInizio) { 
         let distFutura = Math.abs(todayNum - stringToNum(state.futureConfig.dataInizio)); 
         if (todayNum + distFutura + 365 > limitTurniNum) limitTurniNum = todayNum + distFutura + 365; 
@@ -2255,8 +2370,7 @@ function calcolaTurni(vistaStartObj = null, vistaEndObj = null) {
         }
         
         let customColor = (state.colori && state.colori[dStr]) ? state.colori[dStr] : null;
-        let isPastUpdate = (state.history && curr < stringToNum(DATA_INIZIO_NUOVI_TURNI)); 
-        let cfgBase = isPastUpdate ? state.history : state;
+        let cfgBase = cfgBasePerGiorno(state, dStr);
         
         if (!customColor && state.coloriRotazione) {
             let isManualManual = (state.variazioni[dStr] === "RI" || state.variazioni[dStr] === "RIPOSO" || state.variazioni[dStr] === "AL");
@@ -2318,7 +2432,7 @@ function calcolaTurni(vistaStartObj = null, vistaEndObj = null) {
             
         } else if (curr < limitTurniNum) {
             // il calcolo vero e proprio sta in turni-core.js (uguale per calendario, dashboard e gps)
-            let t = calcolaTurnoBase(dStr, state, { rot: state.rotCache, disp: state.dispCache });
+            let t = calcolaTurnoBase(dStr, state, { rot: datiTurni ? datiTurni.rot : state.rotCache, disp: state.dispCache });
             if (t === "N/D") t = "";
 
             if (t && t !== "DISP") {
@@ -2364,8 +2478,7 @@ function calcolaTurni(vistaStartObj = null, vistaEndObj = null) {
             }
             
             let customColor = (state.colori && state.colori[dStr]) ? state.colori[dStr] : null;
-            let isPastUpdateMod = (state.history && currMod < stringToNum(DATA_INIZIO_NUOVI_TURNI)); 
-            let cfgBaseMod = isPastUpdateMod ? state.history : state;
+            let cfgBaseMod = cfgBasePerGiorno(state, dStr);
             
             if (!customColor && state.coloriRotazione) {
                 let isManualManual = (state.variazioni[dStr] === "RI" || state.variazioni[dStr] === "RIPOSO" || state.variazioni[dStr] === "AL");
@@ -2709,7 +2822,7 @@ function chiudiIcsModal() {
     document.getElementById('icsModal').style.display = 'none'; 
 }
 
-function esportaICS() {
+async function esportaICS() {
     const startDate = document.getElementById('icsStartDate').value; 
     const endDate = document.getElementById('icsEndDate').value;
     
@@ -2720,6 +2833,7 @@ function esportaICS() {
     let dStart = creaDataSicura(startDate);
     let dEnd = creaDataSicura(endDate);
     dEnd.setDate(dEnd.getDate() + 1);
+    try { await assicuraRotazioniPeriodo(dStart, dEnd); } catch(e) { console.error(e); }
     const turni = calcolaTurni(dStart, dEnd); 
     
     const turniFiltrati = turni.filter(t => t.start >= startDate && t.start <= endDate); 
@@ -2807,7 +2921,9 @@ function inizializzaCalendario() {
         eventClick: (info) => gestisciInterazione(info.event.startStr),
         // Ottimizzazione Lazy Loading
         events: function(info, successCallback, failureCallback) {
-            successCallback(calcolaTurni(info.start, info.end));
+            assicuraRotazioniPeriodo(info.start, info.end)
+                .catch(e => console.error("Errore caricamento rotazioni", e))
+                .then(() => successCallback(calcolaTurni(info.start, info.end)));
         }
     });
     calendar.render();

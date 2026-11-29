@@ -1,4 +1,5 @@
 import { doc, getDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { caricaDatiTurni as caricaDatiTurniCore, assicuraRotazioniPerCfg as assicuraRotazioniPerCfgCore, calcolaTurnoBase as calcolaTurnoBaseCore } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 // ==========================================
 // 1. INIEZIONE UI (Gestita dal LazyLoader)
@@ -118,6 +119,7 @@ export function initUIVarianti() {
 export function avviaMotoreVarianti(db, auth, userDataPrivate) {
     const currentUser = auth.currentUser;
     let globalRotCache = null;
+    let datiRotCore = null; // dati condivisi di turni-core.js (le versioni delle rotazioni si scaricano per il giorno scelto)
     let globalDbCache = null;
     const DATA_INIZIO_NUOVI_TURNI = "2026-06-01"; 
     
@@ -270,89 +272,8 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
 
     // Ricostruisce il turno originale per qualsiasi utente
     function calcolaTurnoBase(dStr, cfgData) {
-        if (!cfgData || !cfgData.depositoAttivo || !cfgData.riposoStart) return "N/D";
-        let curr = stringToNum(dStr);
-        let isPastUpdate = (cfgData.history && curr < stringToNum(DATA_INIZIO_NUOVI_TURNI)); 
-        let cfgBase = isPastUpdate ? cfgData.history : cfgData;
-        
-        if (isGiornoRiposoBase(curr, cfgBase)) {
-            let tituloRiposo = 'RI'; 
-            if (cfgBase.riposoStart && cfgBase.depositoAttivo !== 'disp_det') { 
-                let ref = stringToNum(cfgBase.riposoStart); 
-                let pos = ((curr - ref + 6) % 15 + 15) % 15; 
-                if (pos === 13) tituloRiposo = 'AL'; 
-            }
-            return tituloRiposo;
-        }
-
-        if (cfgBase.depositoAttivo.startsWith('disp_')) return "DISP";
-
-        if (cfgBase.rotazioneStart) {
-            let activeCfg = (cfgData.futureConfig && curr >= stringToNum(cfgData.futureConfig.dataInizio)) 
-                ? { start: cfgData.futureConfig.dataInizio, idx: cfgData.futureConfig.turnoIndex, tcPattern: cfgData.futureConfig.tcPattern } 
-                : { start: cfgBase.rotazioneStart, idx: cfgBase.turnoIndex, tcPattern: cfgBase.tcPattern };
-            
-            let refRot = stringToNum(activeCfg.start), w = 0; 
-            if (curr >= refRot) { for (let j = refRot; j < curr; j++) { if (!isGiornoRiposoBase(j, cfgBase)) w++; } } 
-            else { for (let j = refRot; j > curr; j--) { if (!isGiornoRiposoBase(j, cfgBase)) w--; } }
-            
-            let refRip = stringToNum(cfgBase.riposoStart); 
-            let startPos = ((refRot - refRip + 6) % 15 + 15) % 15; 
-            let offset = [1, 3, 5, 8, 10, 12].includes(startPos) ? 1 : 0;
-            
-            let rotList = [];
-            if (globalRotCache) {
-                const dateChiavi = Object.keys(globalRotCache).sort();
-                let rotCorrente = dateChiavi.length > 0 ? globalRotCache[dateChiavi[0]] : null; 
-                for (let i = dateChiavi.length - 1; i >= 0; i--) { 
-                    if (curr >= stringToNum(dateChiavi[i])) { rotCorrente = globalRotCache[dateChiavi[i]]; break; } 
-                }
-                if (rotCorrente && rotCorrente[cfgBase.depositoAttivo]) {
-                    rotList = rotCorrente[cfgBase.depositoAttivo];
-                }
-            }
-
-            if (rotList.length > 0) {
-                if (cfgBase.depositoAttivo.startsWith('tc_')) {
-                    let currPos = ((curr - refRip + 6) % 15 + 15) % 15; 
-                    let isBlock2 = (currPos >= 7 && currPos <= 12); 
-                    let k = isBlock2 ? (currPos - 7) : currPos; 
-                    let patternDopoSingolo = activeCfg.tcPattern || cfgBase.tcPattern || 'doppio'; 
-                    let isAlternato = (patternDopoSingolo === 'disp') ? isBlock2 : !isBlock2;
-                    let idx = Math.floor(k / 2); 
-                    if (idx >= rotList.length) idx = rotList.length - 1; 
-                    let t = rotList[idx].toUpperCase();
-                    if (isAlternato) { 
-                        let dispOnEven = (cfgBase.depositoAttivo === 'tc_spez_lido'); 
-                        if (dispOnEven && k % 2 === 0) t = "DISP"; 
-                        if (!dispOnEven && k % 2 !== 0) t = "DISP"; 
-                    }
-                    return t;
-                } else {
-                    let expandedRotList = []; 
-                    let originalToExpanded = [];
-                    for (let j = 0; j < rotList.length; j++) { 
-                        originalToExpanded[j] = expandedRotList.length; 
-                        let currentTurn = rotList[j].toUpperCase(); 
-                        if (currentTurn.includes('+')) { 
-                            let parts = currentTurn.split('+'); 
-                            expandedRotList.push(parts[0].trim()); 
-                            if (parts.length > 1) { expandedRotList.push(parts[1].trim()); } 
-                        } else { 
-                            expandedRotList.push(currentTurn); 
-                            expandedRotList.push(currentTurn); 
-                        } 
-                    }
-                    let L_exp = expandedRotList.length; 
-                    let baseExpIdx = originalToExpanded[activeCfg.idx]; 
-                    let blockStartIdx = baseExpIdx - (baseExpIdx % 2); 
-                    let idxExp = (blockStartIdx + w + offset) % L_exp; 
-                    if (idxExp < 0) idxExp += L_exp; 
-                    return expandedRotList[idxExp];
-                }
-            }
-        }
-        return "N/D";
+        // stessa logica del calendario (turni-core.js): segmenti per i calendari migrati, history/futureConfig per gli altri
+        return calcolaTurnoBaseCore(dStr, cfgData, { rot: datiRotCore ? datiRotCore.rot : {}, disp: {} });
     }
 
     // Identifica le sigle complementari per accoppiare gli equipaggi
@@ -396,15 +317,15 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
                 for (let file of albero) {
                     const dateMatch = file.match(/\d{4}-\d{2}-\d{2}/);
                     if (!dateMatch) continue;
-                    if (file.startsWith("rotazioni_")) {
-                        fetchPromises.push(fetch(file + "?v=" + Date.now()).then(r => r.json()).then(d => globalRotCache[dateMatch[0]] = d).catch(()=>{}));
-                    } else if (file.startsWith("info_turni_")) {
+                    if (file.startsWith("info_turni_")) {
                         fetchPromises.push(fetch(file + "?v=" + Date.now()).then(r => r.json()).then(d => globalDbCache[dateMatch[0]] = d).catch(()=>{}));
                     }
                 }
                 await Promise.all(fetchPromises);
             }
         } catch (e) { console.error("Errore download mappe", e); }
+        // rotazioni: solo indice e metadati, le versioni si scaricano per il giorno scelto
+        try { datiRotCore = await caricaDatiTurniCore({ lazy: true }); } catch (e) { console.error("Errore caricamento rotazioni", e); }
     }
 
     function mostraVista(idVista) {
@@ -559,6 +480,7 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
         try {
             let state = JSON.parse(localStorage.getItem('myTurniApp')) || {};
             
+            try { await assicuraRotazioniPerCfgCore(datiRotCore, state, dataScelta, dataScelta); } catch (e) { console.error(e); }
             let mioTurnoBase = calcolaTurnoBase(dataScelta, state);
             let mioTurnoConvertito = convertiTurnoPerMansione(mioTurnoBase, userDataPrivate.mansione);
             let mioTurnoOggi = state.variazioni && state.variazioni[dataScelta] ? state.variazioni[dataScelta] : mioTurnoConvertito;
@@ -593,6 +515,8 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
             });
 
             const risultati = await Promise.all(promises);
+            // scarica le versioni delle rotazioni di tutti gli utenti per il giorno scelto (una volta sola per rotazione)
+            await Promise.all(risultati.map(r => assicuraRotazioniPerCfgCore(datiRotCore, r.calData, dataScelta, dataScelta).catch(() => {})));
 
             risultati.forEach((res) => {
                 const userData = res.userData;

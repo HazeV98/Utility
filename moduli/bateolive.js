@@ -8,7 +8,7 @@
 
 import {
     TURNI_SENZA_CORSE, dateToLocalISO, stringToNum, esc,
-    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni
+    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni, assicuraRotazioniPerCfg
 } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js"; // stessa versione del calendario: così le istanze sono compatibili
@@ -3925,7 +3925,7 @@ const navEl = (id) => document.getElementById(id);
 // ---------------------------------------------------------------- turno del giorno e percorso
 async function initCaches() {
     if (datiTurni && !datiTurni.incompleto) return;
-    try { datiTurni = await caricaDatiTurni(); }
+    try { datiTurni = await caricaDatiTurni({ lazy: true }); } // le versioni delle rotazioni si scaricano per il giorno richiesto
     catch (e) { console.error("GPS: errore cache turni", e); }
 }
 
@@ -4030,6 +4030,7 @@ async function turnoDelGiorno(dStr, forzato = null) {
         state = await caricaStatoTurni();
         const mansione = mansioneDaStato(state) || userMansione || await mansioneDalProfilo();
         manuale = !!(state.variazioni && state.variazioni[dStr]);
+        try { await assicuraRotazioniPerCfg(datiTurni, state, dStr, dStr); } catch (e) { console.error("GPS: errore rotazioni", e); }
         codice = turnoEffettivo(dStr, state, datiTurni, mansione);
     }
     // ferie previste dalla rotazione ferie (come nel calendario): senza variazione manuale il turno diventa FEP

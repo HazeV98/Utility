@@ -1,0 +1,71 @@
+AGGIORNAMENTO TURNI - NUOVO SISTEMA A SEGMENTI
+==============================================
+
+CONTENUTO DELLO ZIP (copia tutto nella radice del repository, dove ci sono turni-core.js e calendario.js)
+  turni-core.js                      sostituisce quello esistente
+  calendario.js                      sostituisce quello esistente
+  rotazioni_turni/                   cartella nuova: un file per ogni rotazione e per ogni data di validita'
+      <rotazione>/<AAAA_MM_GG>.json  es. rot_linea12/2026_12_01.json
+      indice.json                    elenco dei file (generato dallo script)
+  strumenti/migra_rotazioni.cjs      converte i vecchi rotazioni_AAAA-MM-GG.json nella nuova struttura
+  strumenti/genera_indice_rotazioni.cjs   rigenera indice.json
+
+  moduli/                            versioni aggiornate degli altri moduli (sostituiscono quelli esistenti):
+      rotazioni.js    caricava da solo i vecchi rotazioni_*.json e calcolava con history: ora usa turni-core.js e i segmenti
+      dashboard.js, gps.js, bateolive.js   scaricano solo le versioni del giorno mostrato ({ lazy: true })
+      buoni_pasto.js  il riposo di ogni giorno viene dal segmento in vigore
+      varianti.js, varianti_admin.js   avevano una copia del calcolo e caricavano i vecchi rotazioni_*.json: ora usano turni-core.js
+  (statistiche.js non serve modificarlo: legge solo variazioni, straordinari, ecc.)
+
+PRIMA DI PUBBLICARE (una volta sola)
+  1. Copia i file nella radice del repo.
+  2. Dalla radice del repo lancia:   node strumenti/migra_rotazioni.cjs
+     Serve per includere anche i vecchi file (es. quello di ottobre) che non erano nello zip: i file gia'
+     presenti non vengono sovrascritti, aggiunge solo quelli mancanti e rigenera indice.json.
+  3. Pubblica. Gli utenti vedono "Aggiornamento Turni" e rifanno la configurazione (riposo singolo + turno).
+     Variazioni, note, ferie, straordinari, buoni pasto, colori e profili NON vengono toccati.
+     La configurazione precedente resta salvata in state.cfgPrecedente (copia di sicurezza).
+  4. I vecchi rotazioni_AAAA-MM-GG.json nella radice possono restare: se indice.json esiste vengono ignorati.
+     Se indice.json manca l'app torna da sola al vecchio formato, senza errori.
+
+COME SI AGGIUNGE UNA NUOVA VERSIONE DI UNA ROTAZIONE (es. dal 1 gennaio cambia solo rot_linea12)
+  1. Crea rotazioni_turni/rot_linea12/2027_01_01.json con questo formato:
+       { "rotazione": "rot_linea12", "valida_dal": "2027-01-01", "versione": "3", "turni": [ ... ] }
+  2. node strumenti/genera_indice_rotazioni.cjs
+  3. Pubblica. Nient'altro: non esistono piu' VERSIONE_TURNI, DATA_INIZIO_NUOVI_TURNI e la mappa RESET_DOPO_AGGIORNAMENTO.
+  - Chiedono l'aggiornamento SOLO gli utenti di rot_linea12, e solo da 30 giorni prima della data di validita'.
+  - Le altre rotazioni non vengono toccate. Una rotazione invariata non ha bisogno di nessun file.
+  - Per chiedere comunque il turno agli utenti di una rotazione che non cambia: crea un nuovo file con la
+    nuova data (anche con gli stessi turni).
+  - Le rotazioni "tc_" si aggiornano da sole, senza domande.
+  - Per correggere un errore in un file senza far rifare nulla agli utenti, modifica il file esistente
+    (stessa data): non serve cambiare altro.
+
+COME FUNZIONA
+  Ogni utente ha state.cfgSegmenti: un segmento per ogni versione di rotazione che ha configurato.
+  Un aggiornamento aggiunge un segmento e non modifica i precedenti, quindi i giorni passati non si sfalsano
+  piu' e non c'e' uno storico a un solo livello che possa essere sovrascritto.
+  Per ogni giorno si usa il segmento in vigore e la lista dei turni della versione che quel segmento usa.
+
+CARICAMENTO SOLO DEL NECESSARIO
+  All'avvio il calendario scarica solo rotazioni_turni/indice.json. Le versioni delle rotazioni si scaricano
+  quando servono per il periodo mostrato:
+  - mese in vista: la versione che usa la configurazione dell'utente in quei giorni (una, due al cambio versione);
+  - se l'utente torna indietro fino a un periodo che usa una versione piu' vecchia, quella versione si scarica
+    in quel momento (una sola volta per sessione);
+  - una versione nuova non ancora configurata dall'utente non si scarica finche' non conferma l'aggiornamento;
+  - export ICS, PDF e calendari dei colleghi scaricano le versioni del periodo/della rotazione che servono.
+  Se un download fallisce il calendario non si blocca: al passaggio successivo riprova.
+  Per questo si possono tenere in rotazioni_turni anche tutte le versioni vecchie: non pesano sull'avvio.
+  Se invece cancelli un file vecchio, i giorni che lo usavano passano alla versione piu' vicina rimasta.
+  Dashboard e GPS, che chiamano caricaDatiTurni() senza opzioni, continuano a scaricare tutte le versioni;
+  per scaricare solo l'indice basta chiamarla con { lazy: true } e usare caricaVersioniRotazione().
+
+NOTE
+  - Gli utenti disp_ (disponibilita') non hanno una rotazione da scegliere: non vengono toccati.
+  - I calendari non ancora migrati (colleghi che non hanno aperto l'app) continuano a funzionare col calcolo
+    vecchio finche' non rifanno la configurazione.
+  - Se un utente apre l'app senza connessione prima di aver rifatto la configurazione, il modale resta e
+    la procedura parte appena i dati delle rotazioni si scaricano.
+  - Dashboard e GPS usano turni-core.js senza modifiche: caricaDatiTurni() restituisce sempre "rot" nello stesso
+    formato di prima, piu' il nuovo campo "rotazioni".

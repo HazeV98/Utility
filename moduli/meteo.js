@@ -5,6 +5,7 @@ const COORD_VENEZIA_DEFAULT = { lat: 45.4371, lon: 12.3326, label: "Venezia (Pun
 
 const OPENFREEMAP_STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty";
 const OPENFREEMAP_STYLE_DARK = "https://tiles.openfreemap.org/styles/dark";
+const OPENSEAMAP_TILES_URL = "https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png";
 
 const DOUGLAS_STATO_MARE = {
     0: "Calmo",
@@ -949,7 +950,7 @@ export function initUIMeteo() {
             </div>
         </div>
 
-        <!-- MODALE MAPPA INTERATTIVA OPENFREEMAP -->
+        <!-- MODALE MAPPA INTERATTIVA OPENFREEMAP + OPENSEAMAP -->
         <div id="meteo-map-modal" class="meteo-submodal" onclick="if(event.target===this) window.chiudiMappaStazioniMeteo()">
             <div class="meteo-subpanel meteo-map-panel" role="dialog" aria-modal="true" aria-labelledby="meteo-map-title">
                 <div class="meteo-subhead" style="margin-bottom:8px; padding-bottom:10px;">
@@ -962,6 +963,9 @@ export function initUIMeteo() {
                         </div>
                     </div>
                     <div style="display:flex; gap:6px; align-items:center;">
+                        <button type="button" id="meteo-openseamap-toggle" class="meteo-map-chip active" title="Mostra/nascondi carte nautiche OpenSeaMap" onclick="window.toggleOpenSeaMapMeteo()">
+                            <i class="fa-solid fa-compass"></i> OpenSeaMap
+                        </button>
                         <button type="button" class="meteo-subclose" title="Centra sulla laguna / GPS" aria-label="Centra mappa" onclick="window.centraMappaStazioniMeteo()">
                             <i class="fa-solid fa-location-crosshairs" style="font-size:15px;"></i>
                         </button>
@@ -1036,6 +1040,7 @@ let statoModulo = {
     categoriaModaleAperta: null,
     ordineStazioni: "distanza",
     filtroMappa: "tutte",
+    openSeaMapAttivo: true,
     stazioneDettaglioApertaId: null,
 };
 
@@ -1883,6 +1888,49 @@ function caricaLibreriaMapLibre() {
     return mapLibrePromise;
 }
 
+function applicaLayerOpenSeaMap() {
+    if (!mappaIstanza) return;
+
+    if (!mappaIstanza.getSource("openseamap-source")) {
+        mappaIstanza.addSource("openseamap-source", {
+            type: "raster",
+            tiles: [OPENSEAMAP_TILES_URL],
+            tileSize: 256,
+            maxzoom: 18,
+            attribution: '© <a href="https://www.openseamap.org" target="_blank" rel="noopener">OpenSeaMap</a> contributors',
+        });
+    }
+
+    if (!mappaIstanza.getLayer("openseamap-layer")) {
+        mappaIstanza.addLayer({
+            id: "openseamap-layer",
+            type: "raster",
+            source: "openseamap-source",
+            layout: {
+                visibility: statoModulo.openSeaMapAttivo ? "visible" : "none",
+            },
+            paint: {
+                "raster-opacity": 0.92,
+            },
+        });
+    } else {
+        mappaIstanza.setLayoutProperty(
+            "openseamap-layer",
+            "visibility",
+            statoModulo.openSeaMapAttivo ? "visible" : "none"
+        );
+    }
+}
+
+window.toggleOpenSeaMapMeteo = function () {
+    statoModulo.openSeaMapAttivo = !statoModulo.openSeaMapAttivo;
+    const btn = document.getElementById("meteo-openseamap-toggle");
+    if (btn) btn.classList.toggle("active", statoModulo.openSeaMapAttivo);
+    if (mappaIstanza && mappaIstanza.isStyleLoaded()) {
+        applicaLayerOpenSeaMap();
+    }
+};
+
 function renderMarkersMappa() {
     if (!mappaIstanza || !window.maplibregl) return;
 
@@ -1962,7 +2010,12 @@ window.apriMappaStazioniMeteo = async function () {
             });
             mappaIstanza.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
+            mappaIstanza.on("style.load", () => {
+                applicaLayerOpenSeaMap();
+            });
+
             mappaIstanza.on("load", () => {
+                applicaLayerOpenSeaMap();
                 if (loadingEl) loadingEl.style.display = "none";
                 renderMarkersMappa();
             });
@@ -1977,6 +2030,8 @@ window.apriMappaStazioniMeteo = async function () {
             if (mappaStileAttivo !== stileDesiderato) {
                 mappaStileAttivo = stileDesiderato;
                 mappaIstanza.setStyle(stileDesiderato);
+            } else if (mappaIstanza.isStyleLoaded()) {
+                applicaLayerOpenSeaMap();
             }
             if (loadingEl) loadingEl.style.display = "none";
             setTimeout(() => {

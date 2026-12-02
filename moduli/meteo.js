@@ -678,33 +678,44 @@ export function initUIMeteo() {
             margin-right: 4px;
         }
 
-        /* Pin personalizzato sulla mappa */
+        /* Pin personalizzato sulla mappa: solo puntino + nome stazione */
         .meteo-pin-btn {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 5px 9px;
-            border-radius: 999px;
-            border: 2px solid #fff;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 800;
+            gap: 6px;
+            padding: 0;
+            border: 0;
+            background: transparent;
             cursor: pointer;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
             white-space: nowrap;
             transition: transform .12s ease;
             font-family: inherit;
         }
-        .meteo-pin-btn:hover { transform: scale(1.08); z-index: 10; }
+        .meteo-pin-btn:hover { transform: scale(1.06); z-index: 10; }
         .meteo-pin-btn:active { transform: scale(.96); }
-        .meteo-pin-btn.cpsm { background: #4f46e5; }
-        .meteo-pin-btn.veporto { background: #0284c7; }
-        .meteo-pin-btn.multi { background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%); }
-        .meteo-pin-count {
-            background: rgba(255, 255, 255, .24);
+        .meteo-pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2.5px solid #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .42);
+            flex-shrink: 0;
+        }
+        .meteo-pin-btn.cpsm .meteo-pin-dot { background: #4f46e5; }
+        .meteo-pin-btn.veporto .meteo-pin-dot { background: #0284c7; }
+        .meteo-pin-label {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
             border-radius: 999px;
-            padding: 0 5px;
-            font-size: 10px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.25;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .24);
+        }
+        .meteo-pin-btn:hover .meteo-pin-label {
+            border-color: var(--primary);
         }
         .meteo-user-dot {
             width: 16px;
@@ -1843,31 +1854,6 @@ function caricaLibreriaMapLibre() {
     return mapLibrePromise;
 }
 
-function riassuntoPinStazione(stazione, filtro) {
-    const ril = stazione.rilevazioni || [];
-    if (!ril.length) return stazione.nome;
-
-    if (filtro && filtro !== "tutte") {
-        const match = filtro === "temperaturaAria"
-            ? ril.find((r) => ["temperaturaAria", "temperaturaAcqua", "pressione", "umidita", "radiazione"].includes(r.categoriaKey))
-            : ril.find((r) => r.categoriaKey === filtro);
-        if (match) {
-            const det = formattaDettaglioRecord(match.categoriaKey, match.record);
-            return `${det.principale}${det.unita ? ` ${det.unita}` : ""}`;
-        }
-    }
-
-    const priorita = ["marea", "vento", "visibilita", "corrente", "ondeLaguna", "ondeMare", "temperaturaAria", "temperaturaAcqua", "pressione"];
-    for (const key of priorita) {
-        const found = ril.find((r) => r.categoriaKey === key);
-        if (found) {
-            const det = formattaDettaglioRecord(found.categoriaKey, found.record);
-            return `${det.principale}${det.unita ? ` ${det.unita}` : ""}`;
-        }
-    }
-    return stazione.nome;
-}
-
 function renderMarkersMappa() {
     if (!mappaIstanza || !window.maplibregl) return;
 
@@ -1893,19 +1879,14 @@ function renderMarkersMappa() {
         const srcClass = st.fonte === "VePorto" ? "veporto" : "cpsm";
         el.className = `meteo-pin-btn ${srcClass}`;
         el.title = `${st.nome} (${st.fonte})`;
-
-        const valLabel = riassuntoPinStazione(st, filtro);
-        const countBadge = st.rilevazioni.length > 1
-            ? `<span class="meteo-pin-count">${st.rilevazioni.length}</span>`
-            : "";
-        el.innerHTML = `<span>${esc(valLabel)}</span>${countBadge}`;
+        el.innerHTML = `<span class="meteo-pin-dot"></span><span class="meteo-pin-label">${esc(st.nome)}</span>`;
 
         el.addEventListener("click", (e) => {
             e.stopPropagation();
             window.apriDettaglioStazioneMappa(st.id);
         });
 
-        const marker = new window.maplibregl.Marker({ element: el, anchor: "center" })
+        const marker = new window.maplibregl.Marker({ element: el, anchor: "left", offset: [-7, 0] })
             .setLngLat([st.lon, st.lat])
             .addTo(mappaIstanza);
 
@@ -2281,3 +2262,4 @@ export function avviaMotoreMeteo() {
         }, 5 * 60 * 1000);
     }
 }
+ 

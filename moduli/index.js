@@ -71,7 +71,38 @@ const provider = new GoogleAuthProvider();
 avviaMotoreAuth(auth, db, provider);
 
 const ADMIN_UID = "xm1LR5TeiKgBfuo0Htt6q3G1LdU2";
-const BACKEND_URL = 'https://utilitybe.homeserver.foo'; // backend del mini PC (bacheca avvisi) 
+const BACKEND_URL = 'https://utilitybe.homeserver.foo'; // backend del mini PC (bacheca, assistenza, dati)
+
+// ---------- Copia sul server in background: non blocca mai l'app e non mostra errori ----------
+async function inviaAlServer(metodo, percorso, corpo) {
+    try {
+        const u = auth.currentUser;
+        if (!u) return false;
+        const token = await u.getIdToken();
+        const res = await fetch(BACKEND_URL + percorso, { method: metodo, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+        return res.ok;
+    } catch (_) { return false; }
+}
+// Per i moduli che parlano con il server (es. il modulo admin)
+window.URL_BACKEND = BACKEND_URL;
+window.ottieniTokenServer = async () => {
+    if (!auth.currentUser) throw new Error('Non autenticato');
+    return auth.currentUser.getIdToken();
+};
+
+// Il profilo si copia sul server al login, solo se e' cambiato rispetto all'ultimo invio riuscito
+const CAMPI_PROFILO_SERVER = ['nome', 'cognome', 'matricola', 'telefono', 'mansione', 'soprannome', 'progressivo'];
+async function sincronizzaProfiloSulServer(dati) {
+    const u = auth.currentUser;
+    if (!u || !dati) return;
+    const profilo = {};
+    CAMPI_PROFILO_SERVER.forEach((k) => { if (dati[k] !== undefined && dati[k] !== null) profilo[k] = String(dati[k]); });
+    if (u.email) profilo.email = u.email;
+    const impronta = JSON.stringify(profilo);
+    const chiave = `profilo_server_${u.uid}`;
+    if (localStorage.getItem(chiave) === impronta) return;
+    if (await inviaAlServer('PUT', '/api/dati/profilo', profilo)) localStorage.setItem(chiave, impronta);
+} 
 let globalIsAdmin = false; 
 let globalIsCollab = false;
 let globalIsVip = false;
@@ -984,6 +1015,7 @@ window.filtraUtentiApp = () => {
 window.toggleAppBan = async (uid, status) => { 
     if(confirm("Confermi l'azione?")) { 
         await setDoc(doc(db, "utenti", uid), { app_banned: status }, { merge: true }); 
+        inviaAlServer('PUT', `/api/dati/profilo/${uid}`, { app_banned: status });   // copia sul server, in background
         window.apriGestioneAccessi(); 
     } 
 };
@@ -1052,6 +1084,7 @@ window.salvaEditorAdminUtente = async (uid) => {
     };
     try {
         await setDoc(doc(db, "utenti", uid), datiAggiornati, { merge: true });
+        inviaAlServer('PUT', `/api/dati/profilo/${uid}`, datiAggiornati);   // copia sul server, in background
         window.utentiMap[uid] = { ...window.utentiMap[uid], ...datiAggiornati };
         window.apriDettaglioUtente(uid);
         window.renderGestioneAccessi();
@@ -1062,6 +1095,7 @@ window.cambiaRuoloUtente = async (uid, nuovoRuolo) => {
     if(!confirm("Confermi il cambio ruolo?")) return; 
     try { 
         await setDoc(doc(db, "utenti", uid), { ruolo: nuovoRuolo }, { merge: true }); 
+        inviaAlServer('PUT', `/api/dati/profilo/${uid}`, { ruolo: nuovoRuolo });   // copia sul server, in background
         window.utentiMap[uid].ruolo = nuovoRuolo; 
         window.chiudiModal('modal-dettaglio-utente'); 
         alert("Ruolo aggiornato!"); 
@@ -1572,6 +1606,7 @@ onAuthStateChanged(auth, async (user) => {
                 setDoc(doc(db, "utenti", user.uid), { last_app_access: oggiLogStr, last_access_full: oggiLog.toISOString(), email: user.email }, { merge: true }).catch(() => {});
             }
 
+            if (profiloOk) sincronizzaProfiloSulServer(safeData);   // copia sul server, in background
             if (profiloOk && window.inizializzaNotificheSeNativa) window.inizializzaNotificheSeNativa(safeData);
         } catch(e) {}
     } else { 

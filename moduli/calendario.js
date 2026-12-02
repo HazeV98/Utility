@@ -20,11 +20,55 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
+// ---------- Copia sul server (database del mini PC): sempre in background ----------
+// Ogni salvataggio sul cloud viene copiato anche sul server senza mai bloccare o rallentare l'app: se il server non risponde
+// l'app funziona come prima e l'invio si ripete da solo (o al prossimo salvataggio). Piu' modifiche ravvicinate = un solo invio.
+const BACKEND_URL = 'https://utilitybe.homeserver.foo';
+let serverInAttesa = null;       // ultimo stato da inviare (testo JSON)
+let serverTimer = null;
+let serverInvioInCorso = false;
+let serverTentativi = 0;
+
+async function chiamaServerInBackground(metodo, percorso, corpo) {
+    const u = auth.currentUser;
+    if (!u) throw new Error('non autenticato');
+    const token = await u.getIdToken();
+    const res = await fetch(BACKEND_URL + percorso, { method: metodo, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: corpo });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+}
+
+async function inviaCalendarioAlServer() {
+    if (!serverInAttesa || serverInvioInCorso) return;
+    const corpo = serverInAttesa;
+    serverInAttesa = null;
+    serverInvioInCorso = true;
+    try {
+        await chiamaServerInBackground('PUT', '/api/dati/calendario', corpo);
+        serverTentativi = 0;
+    } catch (e) {
+        if (!serverInAttesa) serverInAttesa = corpo;   // l'ultimo stato non si perde
+        if (++serverTentativi <= 5) { clearTimeout(serverTimer); serverTimer = setTimeout(inviaCalendarioAlServer, 60000); }
+    } finally {
+        serverInvioInCorso = false;
+    }
+}
+
+function programmaInvioServer(corpoJson) {
+    serverInAttesa = corpoJson;
+    serverTentativi = 0;
+    clearTimeout(serverTimer);
+    serverTimer = setTimeout(inviaCalendarioAlServer, 4000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && serverInAttesa) { clearTimeout(serverTimer); inviaCalendarioAlServer(); } });
+window.addEventListener('online', () => { if (serverInAttesa) inviaCalendarioAlServer(); });
+
 window.utenteLoggato = null;
 window.statoCloudPronto = false; // true solo dopo che il merge iniziale locale/cloud e' completato
 
 window.deleteCloudData = async () => {
     if (window.utenteLoggato) {
+        serverInAttesa = null; clearTimeout(serverTimer);
+        chiamaServerInBackground('DELETE', '/api/dati/calendario').catch(() => {});   // copia sul server, in background
         try {
             await setDoc(doc(db, "calendario", window.utenteLoggato), { deleted: true, lastUpdate: new Date().getTime() });
             await deleteDoc(doc(db, "calendario", window.utenteLoggato));
@@ -39,6 +83,7 @@ window.syncToCloud = async (dati) => {
             // I campi buoni_* sono gestiti da buoni_pasto.js: non vanno mai riscritti da qui
             const payload = {};
             Object.keys(dati).forEach(k => { if (!k.startsWith('buoni_')) payload[k] = dati[k]; });
+            programmaInvioServer(JSON.stringify(payload));   // copia sul server, in background
             await setDoc(doc(db, "calendario", window.utenteLoggato), payload, { mergeFields: Object.keys(payload) });
         } catch(e) { console.error("Errore salvataggio Cloud:", e); }
     }

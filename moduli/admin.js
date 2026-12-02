@@ -1,4 +1,55 @@
 export function avviaMotoreAdmin() {
+
+    // ==========================================================================================
+    // DATI SUL SERVER: copia di utenti, calendari e permessi rotazioni da Firebase al database del mini PC
+    // ==========================================================================================
+    const chiamaServerDati = async (metodo, percorso, corpo) => {
+        if (!window.ottieniTokenServer || !window.URL_BACKEND) throw new Error("Collegamento al server non disponibile: aggiorna l'app.");
+        const token = await window.ottieniTokenServer();
+        const res = await fetch(window.URL_BACKEND + percorso, {
+            method: metodo,
+            headers: { 'Authorization': 'Bearer ' + token, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+            body: corpo ? JSON.stringify(corpo) : undefined
+        });
+        let dati = null;
+        try { dati = await res.json(); } catch (_) { /* risposta senza corpo */ }
+        if (!res.ok) throw new Error((dati && dati.errore) || ('Errore ' + res.status));
+        return dati;
+    };
+    const quandoDati = (ms) => (ms ? new Date(ms).toLocaleString('it-IT') : 'mai');
+
+    window.statoDatiServer = async () => {
+        const box = document.getElementById('status-log-dati');
+        if (!box) return;
+        box.style.color = 'var(--text-muted)';
+        box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Controllo...';
+        try {
+            const r = await chiamaServerDati('GET', '/api/dati/stato');
+            box.style.color = 'var(--text-main)';
+            box.innerHTML = r.collezioni.map((c) => `${c.collezione}: <b>${c.documenti}</b> documenti, ultima copia: ${quandoDati(c.ultima_importazione)}`).join('<br>')
+                + (r.importazione_in_corso ? '<br>⏳ Copia in corso...' : '');
+        } catch (e) {
+            box.style.color = 'var(--danger)';
+            box.textContent = 'Errore: ' + e.message;
+        }
+    };
+
+    window.copiaDatiSulServer = async () => {
+        if (!confirm('Copiare utenti, calendari e permessi rotazioni da Firebase al server?\n\nUsa circa 1.400 letture di Firebase (una per documento): fallo solo quando serve.')) return;
+        const box = document.getElementById('status-log-dati');
+        if (!box) return;
+        box.style.color = 'var(--text-muted)';
+        box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Copia in corso, può servire qualche secondo...';
+        try {
+            const r = await chiamaServerDati('POST', '/api/dati/importa', {});
+            box.style.color = 'var(--success)';
+            box.innerHTML = `✅ Copia completata in ${r.secondi} s<br>` + r.risultati.map((x) =>
+                `${x.collezione}: ${x.letti} letti, ${x.inseriti} nuovi, ${x.aggiornati} aggiornati, ${x.invariati} invariati${x.saltati ? `, ${x.saltati} saltati (più recenti sul server)` : ''}`).join('<br>');
+        } catch (e) {
+            box.style.color = 'var(--danger)';
+            box.textContent = 'Errore: ' + e.message;
+        }
+    };
     
     // Variabili di stato interne
     let calendarioSha = "";

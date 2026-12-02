@@ -249,6 +249,16 @@ export function initUIAdmin() {
                     <div id="status-log-var" class="status-log">In attesa...</div>
                 </div>
 
+                <div class="admin-card-panel animate-pop" style="animation-delay: 0.55s;">
+                    <h3><i class="fa-solid fa-database" style="color:var(--primary);"></i> Dati sul Server</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
+                        Copia in un colpo solo utenti, calendari e permessi rotazioni da Firebase al database del server. Usa circa <b>1.400 letture</b> di Firebase (una per documento): da fare solo quando serve.
+                    </p>
+                    <button class="btn-action" style="background-color: var(--text-muted);" onclick="window.statoDatiServer()"><i class="fa-solid fa-circle-info"></i> Aggiorna Stato</button>
+                    <button class="btn-action btn-success" onclick="window.copiaDatiSulServer()"><i class="fa-solid fa-cloud-arrow-down"></i> Copia Dati sul Server</button>
+                    <div id="status-log-dati" class="status-log">In attesa...</div>
+                </div>
+
                 <div class="admin-card-panel animate-pop" style="animation-delay: 0.6s;">
                     <h3><i class="fa-solid fa-toolbox" style="color:var(--text-muted);"></i> Strumenti Esterni</h3>
                     <button class="btn-action" style="background-color: #ff4b4b;" onclick="window.open('http://100.80.221.32:8501/', '_blank')"><i class="fa-solid fa-arrow-up-right-from-square"></i> Apri Toolbox Turni</button>

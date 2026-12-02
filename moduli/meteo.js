@@ -678,21 +678,29 @@ export function initUIMeteo() {
             margin-right: 4px;
         }
 
-        /* Pin personalizzato sulla mappa: solo puntino + nome stazione */
+        /* Pin personalizzato sulla mappa: nessuna transition sull'elemento radice di MapLibre */
         .meteo-pin-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
             padding: 0;
+            margin: 0;
             border: 0;
             background: transparent;
             cursor: pointer;
             white-space: nowrap;
-            transition: transform .12s ease;
             font-family: inherit;
+            transition: none !important;
         }
-        .meteo-pin-btn:hover { transform: scale(1.06); z-index: 10; }
-        .meteo-pin-btn:active { transform: scale(.96); }
+        .meteo-pin-inner {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform .12s ease;
+            transform-origin: 7px center;
+        }
+        .meteo-pin-btn:hover { z-index: 10; }
+        .meteo-pin-btn:hover .meteo-pin-inner { transform: scale(1.06); }
+        .meteo-pin-btn:active .meteo-pin-inner { transform: scale(.96); }
         .meteo-pin-dot {
             width: 14px;
             height: 14px;
@@ -700,9 +708,11 @@ export function initUIMeteo() {
             border: 2.5px solid #fff;
             box-shadow: 0 2px 6px rgba(0, 0, 0, .42);
             flex-shrink: 0;
+            box-sizing: border-box;
         }
         .meteo-pin-btn.cpsm .meteo-pin-dot { background: #4f46e5; }
         .meteo-pin-btn.veporto .meteo-pin-dot { background: #0284c7; }
+        .meteo-pin-btn.multi .meteo-pin-dot { background: linear-gradient(135deg, #4f46e5 50%, #0284c7 50%); }
         .meteo-pin-label {
             background: var(--surface);
             color: var(--text-main);
@@ -724,6 +734,7 @@ export function initUIMeteo() {
             background: #16a34a;
             border: 3px solid #fff;
             box-shadow: 0 0 0 5px rgba(22, 163, 74, .28);
+            transition: none !important;
         }
 
         /* Griglia rilevazioni nella finestra dettaglio stazione */
@@ -980,8 +991,9 @@ export function initUIMeteo() {
 
                 <div class="meteo-map-legend">
                     <div class="meteo-map-legend-items">
-                        <span><i class="meteo-legend-dot" style="background:#4f46e5;"></i>Stazione CPSM</span>
-                        <span><i class="meteo-legend-dot" style="background:#0284c7;"></i>Stazione VePorto</span>
+                        <span><i class="meteo-legend-dot" style="background:#4f46e5;"></i>CPSM</span>
+                        <span><i class="meteo-legend-dot" style="background:#0284c7;"></i>VePorto</span>
+                        <span><i class="meteo-legend-dot" style="background:linear-gradient(135deg, #4f46e5 50%, #0284c7 50%);"></i>CPSM + VePorto</span>
                         <span><i class="meteo-legend-dot" style="background:#16a34a;"></i>La tua posizione</span>
                     </div>
                     <div id="meteo-map-counter"></div>
@@ -1349,9 +1361,11 @@ function costruisciIndiceSensori(payload) {
     return out;
 }
 
-// Aggrega tutti i sensori per stazione fisica (unendo anche i record VePorto duplicati alle stesse coordinate)
+// Aggrega in un unico punto sulla mappa le stazioni che distano meno di 70 metri
 function costruisciStazioniMappa(indiceSensori) {
-    const map = new Map();
+    const SOGLIA_UNIONE_KM = 0.07; // 70 metri
+    const clusters = [];
+    const ref = statoModulo.refCoords;
 
     for (const cat of CATALOGO_SENSORI) {
         const records = indiceSensori[cat.key] || [];
@@ -1359,25 +1373,40 @@ function costruisciStazioniMappa(indiceSensori) {
             if (!Number.isFinite(Number(rec.lat)) || !Number.isFinite(Number(rec.lon))) continue;
             const latNum = Number(rec.lat);
             const lonNum = Number(rec.lon);
-            const normName = String(rec.stazione || "").trim().toUpperCase();
-            const key = `${rec.fonte}:${latNum.toFixed(4)}:${lonNum.toFixed(4)}:${normName}`;
 
-            let st = map.get(key);
-            if (!st) {
-                st = {
-                    id: key,
-                    nome: rec.stazione,
-                    fonte: rec.fonte,
+            let target = null;
+            let bestDist = SOGLIA_UNIONE_KM;
+            for (const cl of clusters) {
+                const d = haversineKm(cl.lat, cl.lon, latNum, lonNum);
+                if (d < bestDist) {
+                    bestDist = d;
+                    target = cl;
+                }
+            }
+
+            if (!target) {
+                target = {
+                    id: `st-mappa-${latNum.toFixed(4)}-${lonNum.toFixed(4)}`,
+                    nome: String(rec.stazione || "").trim() || "Stazione",
+                    fonti: rec.fonte ? [rec.fonte] : [],
+                    fonte: rec.fonte || "CPSM",
                     lat: latNum,
                     lon: lonNum,
-                    distanzaKm: rec.distanzaKm,
+                    distanzaKm: haversineKm(ref.lat, ref.lon, latNum, lonNum),
                     ultimoDato: rec.data || null,
                     rilevazioni: [],
                 };
-                map.set(key, st);
+                clusters.push(target);
+            } else {
+                if (rec.fonte && !target.fonti.includes(rec.fonte)) {
+                    target.fonti.push(rec.fonte);
+                }
+                if (rec.data && (!target.ultimoDato || String(rec.data) > String(target.ultimoDato))) {
+                    target.ultimoDato = rec.data;
+                }
             }
-            if (!st.ultimoDato && rec.data) st.ultimoDato = rec.data;
-            st.rilevazioni.push({
+
+            target.rilevazioni.push({
                 categoriaKey: cat.key,
                 titolo: cat.titolo,
                 icona: cat.icona,
@@ -1386,7 +1415,7 @@ function costruisciStazioniMappa(indiceSensori) {
         }
     }
 
-    return Array.from(map.values()).sort((a, b) => a.distanzaKm - b.distanzaKm);
+    return clusters.sort((a, b) => a.distanzaKm - b.distanzaKm);
 }
 
 // ==========================================
@@ -1876,10 +1905,11 @@ function renderMarkersMappa() {
     for (const st of stazioni) {
         const el = document.createElement("button");
         el.type = "button";
-        const srcClass = st.fonte === "VePorto" ? "veporto" : "cpsm";
+        const hasMulti = Array.isArray(st.fonti) && st.fonti.length > 1;
+        const srcClass = hasMulti ? "multi" : (st.fonte === "VePorto" ? "veporto" : "cpsm");
         el.className = `meteo-pin-btn ${srcClass}`;
-        el.title = `${st.nome} (${st.fonte})`;
-        el.innerHTML = `<span class="meteo-pin-dot"></span><span class="meteo-pin-label">${esc(st.nome)}</span>`;
+        el.title = `${st.nome} (${(st.fonti || [st.fonte]).join(" + ")})`;
+        el.innerHTML = `<span class="meteo-pin-inner"><span class="meteo-pin-dot"></span><span class="meteo-pin-label">${esc(st.nome)}</span></span>`;
 
         el.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -1997,10 +2027,15 @@ window.apriDettaglioStazioneMappa = function (stazioneId) {
     const bodyEl = document.getElementById("meteo-station-detail-body");
     if (!titleEl || !metaEl || !bodyEl) return;
 
-    const srcClass = st.fonte === "VePorto" ? "veporto" : "cpsm";
+    const fontiList = st.fonti && st.fonti.length ? st.fonti : [st.fonte];
+    const fontiBadges = fontiList.map((f) => {
+        const srcClass = f === "VePorto" ? "veporto" : "cpsm";
+        return `<span class="meteo-src-badge ${srcClass}">${esc(f)}</span>`;
+    }).join("");
+
     titleEl.innerHTML = `
         <span>${esc(st.nome)}</span>
-        <span class="meteo-src-badge ${srcClass}">${esc(st.fonte)}</span>
+        ${fontiBadges}
     `;
 
     const ora = formattaDataOra(st.ultimoDato);
@@ -2010,9 +2045,12 @@ window.apriDettaglioStazioneMappa = function (stazioneId) {
         ${ora ? `<span>· Agg. ${esc(ora)}</span>` : ""}
     `;
 
+    const showSourcePerItem = fontiList.length > 1;
     bodyEl.innerHTML = st.rilevazioni.map((item) => {
         const det = formattaDettaglioRecord(item.categoriaKey, item.record);
         const recOra = formattaDataOra(item.record?.data);
+        const recFonte = item.record?.fonte;
+        const srcClass = recFonte === "VePorto" ? "veporto" : "cpsm";
         const dirArrow = (item.categoriaKey === "vento" || item.categoriaKey === "corrente" || item.categoriaKey === "ondeLaguna") && Number.isFinite(Number(item.record?.direzioneGradi))
             ? `<span style="display:inline-block; transform:rotate(${Number(item.record.direzioneGradi)}deg); color:#0ea5e9; margin-right:5px;">↑</span>`
             : "";
@@ -2021,7 +2059,10 @@ window.apriDettaglioStazioneMappa = function (stazioneId) {
             <div class="meteo-reading-box">
                 <div class="meteo-reading-box-top">
                     <span class="meteo-card-label"><i class="${item.icona}"></i> ${esc(item.titolo)}</span>
-                    ${recOra ? `<span style="font-size:10px; color:var(--text-muted);">${esc(recOra)}</span>` : ""}
+                    <span style="display:inline-flex; align-items:center; gap:5px;">
+                        ${showSourcePerItem && recFonte ? `<span class="meteo-src-badge ${srcClass}">${esc(recFonte)}</span>` : ""}
+                        ${recOra ? `<span style="font-size:10px; color:var(--text-muted);">${esc(recOra)}</span>` : ""}
+                    </span>
                 </div>
                 <div class="meteo-reading-box-val">
                     ${dirArrow}${esc(det.principale)} ${det.unita ? `<span class="meteo-unit">${esc(det.unita)}</span>` : ""}
@@ -2262,4 +2303,3 @@ export function avviaMotoreMeteo() {
         }, 5 * 60 * 1000);
     }
 }
- 

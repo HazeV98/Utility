@@ -68,7 +68,7 @@
         "icon": "fa-solid fa-cloud-sun-rain",
         "defaultColor": "#0066cc",
         "conditions": [
-            "admin"
+            "tutti"
         ],
         "excludeConditions": [],
         "isModule": true,

@@ -3,6 +3,9 @@ import { API_URL, dateToLocalISO } from "./turni-core.js";
 const BACKEND_BASE = API_URL || window.URL_BACKEND || "https://utilitybe.homeserver.foo";
 const COORD_VENEZIA_DEFAULT = { lat: 45.4371, lon: 12.3326, label: "Venezia (Punta della Salute)" };
 
+const OPENFREEMAP_STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty";
+const OPENFREEMAP_STYLE_DARK = "https://tiles.openfreemap.org/styles/dark";
+
 const DOUGLAS_STATO_MARE = {
     0: "Calmo",
     1: "Quasi calmo",
@@ -243,24 +246,38 @@ export function initUIMeteo() {
         }
         .meteo-loc-btn:active { transform: scale(.96); }
 
-        .meteo-tide-forecast-btn {
+        .meteo-actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 0 0 14px;
+        }
+        .meteo-tide-forecast-btn,
+        .meteo-map-open-btn {
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
+            gap: 8px;
             border: 0;
             border-radius: var(--radius-md);
-            padding: 12px 16px;
-            background: var(--primary);
-            color: #fff;
+            padding: 12px 14px;
             font-weight: 800;
             font-size: 14px;
             cursor: pointer;
-            margin: 0 0 14px;
             box-shadow: var(--shadow-sm);
+            transition: transform .12s ease, opacity .15s ease;
         }
-        .meteo-tide-forecast-btn:active { transform: scale(.99); }
+        .meteo-tide-forecast-btn {
+            background: var(--primary);
+            color: #fff;
+        }
+        .meteo-map-open-btn {
+            background: #0ea5e9;
+            color: #fff;
+        }
+        .meteo-tide-forecast-btn:active,
+        .meteo-map-open-btn:active { transform: scale(.985); }
 
         /* Card cliccabili sensori */
         .meteo-hero-grid {
@@ -419,7 +436,7 @@ export function initUIMeteo() {
             gap: 6px;
         }
 
-        /* Modali secondarie (Tutte le stazioni + Previsioni marea) */
+        /* Modali secondarie (Tutte le stazioni + Previsioni marea + Mappa) */
         .meteo-submodal {
             position: fixed;
             inset: 0;
@@ -432,6 +449,9 @@ export function initUIMeteo() {
             box-sizing: border-box;
         }
         .meteo-submodal.open { display: flex; }
+        .meteo-submodal.compare-top { z-index: 10070; }
+        .meteo-submodal.detail-top { z-index: 10075; }
+
         .meteo-subpanel {
             width: min(860px, 100%);
             max-height: min(88dvh, 860px);
@@ -444,6 +464,12 @@ export function initUIMeteo() {
             border-radius: 18px;
             padding: 18px;
             box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, .28));
+        }
+        .meteo-map-panel {
+            width: min(1040px, 100%);
+            height: min(88dvh, 860px);
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+            padding: 16px;
         }
         .meteo-subhead {
             display: flex;
@@ -569,6 +595,169 @@ export function initUIMeteo() {
             margin-top: 2px;
         }
 
+        /* Mappa OpenFreeMap + Marker stazioni */
+        .meteo-map-filters {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        .meteo-map-chip {
+            border: 1px solid var(--border-color);
+            background: var(--surface);
+            color: var(--text-main);
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .meteo-map-chip.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .meteo-map-stage {
+            flex: 1;
+            min-height: 280px;
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--surface-hover);
+        }
+        #meteo-openfreemap-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .meteo-map-overlay-msg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-hover);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 3;
+            gap: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .meteo-map-legend {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 11px;
+            color: var(--text-muted);
+            padding-top: 8px;
+            flex-shrink: 0;
+        }
+        .meteo-map-legend-items {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .meteo-legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        /* Pin personalizzato sulla mappa */
+        .meteo-pin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 2px solid #fff;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+            white-space: nowrap;
+            transition: transform .12s ease;
+            font-family: inherit;
+        }
+        .meteo-pin-btn:hover { transform: scale(1.08); z-index: 10; }
+        .meteo-pin-btn:active { transform: scale(.96); }
+        .meteo-pin-btn.cpsm { background: #4f46e5; }
+        .meteo-pin-btn.veporto { background: #0284c7; }
+        .meteo-pin-btn.multi { background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%); }
+        .meteo-pin-count {
+            background: rgba(255, 255, 255, .24);
+            border-radius: 999px;
+            padding: 0 5px;
+            font-size: 10px;
+        }
+        .meteo-user-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #16a34a;
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 5px rgba(22, 163, 74, .28);
+        }
+
+        /* Griglia rilevazioni nella finestra dettaglio stazione */
+        .meteo-station-readings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .meteo-reading-box {
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .meteo-reading-box-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .meteo-reading-box-val {
+            font-size: 21px;
+            font-weight: 900;
+            color: var(--text-main);
+            font-variant-numeric: tabular-nums;
+        }
+        .meteo-reading-compare-btn {
+            align-self: flex-start;
+            border: 1px solid var(--border-color);
+            background: var(--surface-hover);
+            color: var(--primary);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
         /* Grafico previsioni marea */
         .meteo-tide-chart { width: 100%; min-height: 190px; display: block; overflow: visible; }
         .meteo-tide-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
@@ -588,6 +777,11 @@ export function initUIMeteo() {
             .meteo-clickable-card { padding: 11px; }
             .meteo-clickable-card.hero { padding: 12px 10px; }
             .meteo-subpanel { padding: 14px; }
+            .meteo-map-panel { padding: 12px; }
+            .meteo-station-readings-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 420px) {
+            .meteo-actions-row { grid-template-columns: 1fr; }
         }
         @media (max-width: 380px) {
             .meteo-tide-list { grid-template-columns: 1fr; }
@@ -666,9 +860,14 @@ export function initUIMeteo() {
                             </div>
                         </div>
 
-                        <button type="button" class="meteo-tide-forecast-btn" onclick="window.apriPrevisioniMareaModulo()">
-                            <i class="fa-solid fa-chart-line"></i> Previsioni marea (Grafico ed estremali)
-                        </button>
+                        <div class="meteo-actions-row">
+                            <button type="button" class="meteo-tide-forecast-btn" onclick="window.apriPrevisioniMareaModulo()">
+                                <i class="fa-solid fa-chart-line"></i> Previsioni marea
+                            </button>
+                            <button type="button" class="meteo-map-open-btn" onclick="window.apriMappaStazioniMeteo()">
+                                <i class="fa-solid fa-map-location-dot"></i> Vedi mappa
+                            </button>
+                        </div>
 
                         <div class="meteo-hint-tap">
                             <i class="fa-regular fa-hand-pointer" style="color:var(--primary);"></i>
@@ -683,7 +882,7 @@ export function initUIMeteo() {
         </div>
 
         <!-- MODALE TUTTE LE STAZIONI PER UN SINGOLO TIPO DI SENSORE -->
-        <div id="meteo-all-stations-modal" class="meteo-submodal" onclick="if(event.target===this) window.chiudiTutteStazioniMeteo()">
+        <div id="meteo-all-stations-modal" class="meteo-submodal compare-top" onclick="if(event.target===this) window.chiudiTutteStazioniMeteo()">
             <div class="meteo-subpanel" role="dialog" aria-modal="true" aria-labelledby="meteo-all-stations-title">
                 <div class="meteo-subhead">
                     <div>
@@ -727,6 +926,73 @@ export function initUIMeteo() {
                 <div id="meteo-tide-updated" class="meteo-stale" style="margin-top:10px;"></div>
             </div>
         </div>
+
+        <!-- MODALE MAPPA INTERATTIVA OPENFREEMAP -->
+        <div id="meteo-map-modal" class="meteo-submodal" onclick="if(event.target===this) window.chiudiMappaStazioniMeteo()">
+            <div class="meteo-subpanel meteo-map-panel" role="dialog" aria-modal="true" aria-labelledby="meteo-map-title">
+                <div class="meteo-subhead" style="margin-bottom:8px; padding-bottom:10px;">
+                    <div>
+                        <div id="meteo-map-title" style="font-size:18px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-map-location-dot"></i> Mappa Stazioni Meteo e Maree
+                        </div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                            Tocca una stazione sulla mappa per vedere tutte le sue rilevazioni
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <button type="button" class="meteo-subclose" title="Centra sulla laguna / GPS" aria-label="Centra mappa" onclick="window.centraMappaStazioniMeteo()">
+                            <i class="fa-solid fa-location-crosshairs" style="font-size:15px;"></i>
+                        </button>
+                        <button type="button" class="meteo-subclose" aria-label="Chiudi mappa" onclick="window.chiudiMappaStazioniMeteo()">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="meteo-map-filters" id="meteo-map-filters">
+                    <button type="button" class="meteo-map-chip active" data-mapfilter="tutte" onclick="window.impostaFiltroMappaMeteo('tutte')">Tutte</button>
+                    <button type="button" class="meteo-map-chip" data-mapfilter="marea" onclick="window.impostaFiltroMappaMeteo('marea')"><i class="fa-solid fa-water"></i> Marea</button>
+                    <button type="button" class="meteo-map-chip" data-mapfilter="vento" onclick="window.impostaFiltroMappaMeteo('vento')"><i class="fa-solid fa-wind"></i> Vento</button>
+                    <button type="button" class="meteo-map-chip" data-mapfilter="visibilita" onclick="window.impostaFiltroMappaMeteo('visibilita')"><i class="fa-solid fa-eye-low-vision"></i> Visibilità</button>
+                    <button type="button" class="meteo-map-chip" data-mapfilter="corrente" onclick="window.impostaFiltroMappaMeteo('corrente')"><i class="fa-solid fa-arrows-left-right"></i> Corrente</button>
+                    <button type="button" class="meteo-map-chip" data-mapfilter="ondeLaguna" onclick="window.impostaFiltroMappaMeteo('ondeLaguna')"><i class="fa-solid fa-ship"></i> Onde</button>
+                    <button type="button" class="meteo-map-chip" data-mapfilter="temperaturaAria" onclick="window.impostaFiltroMappaMeteo('temperaturaAria')"><i class="fa-solid fa-temperature-half"></i> Meteo / Temp</button>
+                </div>
+
+                <div class="meteo-map-stage">
+                    <div id="meteo-map-loading" class="meteo-map-overlay-msg">
+                        <i class="fa-solid fa-spinner fa-spin" style="color:var(--primary);"></i>
+                        <span>Caricamento mappa OpenFreeMap…</span>
+                    </div>
+                    <div id="meteo-openfreemap-canvas"></div>
+                </div>
+
+                <div class="meteo-map-legend">
+                    <div class="meteo-map-legend-items">
+                        <span><i class="meteo-legend-dot" style="background:#4f46e5;"></i>Stazione CPSM</span>
+                        <span><i class="meteo-legend-dot" style="background:#0284c7;"></i>Stazione VePorto</span>
+                        <span><i class="meteo-legend-dot" style="background:#16a34a;"></i>La tua posizione</span>
+                    </div>
+                    <div id="meteo-map-counter"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINESTRA DETTAGLIO SINGOLA STAZIONE (TUTTE LE SUE RILEVAZIONI) -->
+        <div id="meteo-station-detail-modal" class="meteo-submodal detail-top" onclick="if(event.target===this) window.chiudiDettaglioStazioneMappa()">
+            <div class="meteo-subpanel" role="dialog" aria-modal="true" aria-labelledby="meteo-station-detail-title">
+                <div class="meteo-subhead">
+                    <div>
+                        <div id="meteo-station-detail-title" style="font-size:18px; font-weight:900; color:var(--primary); display:flex; align-items:center; gap:8px; flex-wrap:wrap;"></div>
+                        <div id="meteo-station-detail-meta" style="font-size:12px; color:var(--text-muted); margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"></div>
+                    </div>
+                    <button type="button" class="meteo-subclose" aria-label="Chiudi dettaglio stazione" onclick="window.chiudiDettaglioStazioneMappa()">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="meteo-station-detail-body" class="meteo-station-readings-grid"></div>
+            </div>
+        </div>
     `;
 
     document.body.insertAdjacentHTML("beforeend", uiHTML);
@@ -741,11 +1007,20 @@ let statoModulo = {
     refCoords: { ...COORD_VENEZIA_DEFAULT, isGps: false },
     payloadSensori: null,
     sensoriNormalizzati: {},
+    stazioniMappa: [],
     ultimoFetchSensori: 0,
     fetchInCorso: false,
     categoriaModaleAperta: null,
     ordineStazioni: "distanza",
+    filtroMappa: "tutte",
+    stazioneDettaglioApertaId: null,
 };
+
+let mapLibrePromise = null;
+let mappaIstanza = null;
+let mappaMarkers = [];
+let mappaUserMarker = null;
+let mappaStileAttivo = null;
 
 function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -1063,6 +1338,46 @@ function costruisciIndiceSensori(payload) {
     return out;
 }
 
+// Aggrega tutti i sensori per stazione fisica (unendo anche i record VePorto duplicati alle stesse coordinate)
+function costruisciStazioniMappa(indiceSensori) {
+    const map = new Map();
+
+    for (const cat of CATALOGO_SENSORI) {
+        const records = indiceSensori[cat.key] || [];
+        for (const rec of records) {
+            if (!Number.isFinite(Number(rec.lat)) || !Number.isFinite(Number(rec.lon))) continue;
+            const latNum = Number(rec.lat);
+            const lonNum = Number(rec.lon);
+            const normName = String(rec.stazione || "").trim().toUpperCase();
+            const key = `${rec.fonte}:${latNum.toFixed(4)}:${lonNum.toFixed(4)}:${normName}`;
+
+            let st = map.get(key);
+            if (!st) {
+                st = {
+                    id: key,
+                    nome: rec.stazione,
+                    fonte: rec.fonte,
+                    lat: latNum,
+                    lon: lonNum,
+                    distanzaKm: rec.distanzaKm,
+                    ultimoDato: rec.data || null,
+                    rilevazioni: [],
+                };
+                map.set(key, st);
+            }
+            if (!st.ultimoDato && rec.data) st.ultimoDato = rec.data;
+            st.rilevazioni.push({
+                categoriaKey: cat.key,
+                titolo: cat.titolo,
+                icona: cat.icona,
+                record: rec,
+            });
+        }
+    }
+
+    return Array.from(map.values()).sort((a, b) => a.distanzaKm - b.distanzaKm);
+}
+
 // ==========================================
 // 4. RENDER CARD SENSORI PIÙ VICINI
 // ==========================================
@@ -1340,7 +1655,6 @@ window.renderTutteStazioniMeteo = function () {
         : tutte;
 
     if (statoModulo.ordineStazioni === "valore") {
-        // Per visibilità ordina dal valore più basso (nebbia prima), per gli altri dal più alto
         const asc = key === "visibilita";
         filtrate.sort((a, b) => asc ? a.valoreNumerico - b.valoreNumerico : b.valoreNumerico - a.valoreNumerico);
     } else if (statoModulo.ordineStazioni === "nome") {
@@ -1480,7 +1794,277 @@ window.chiudiPrevisioniMareaModulo = function () {
 };
 
 // ==========================================
-// 7. POSIZIONE GPS & FETCH DATI BACKEND
+// 7. MAPPA INTERATTIVA OPENFREEMAP + DETTAGLIO STAZIONE
+// ==========================================
+function isDarkModeAttiva() {
+    if (window.LayoutEngine && typeof window.LayoutEngine.isDarkMode === "function") {
+        return window.LayoutEngine.isDarkMode();
+    }
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "dark") return true;
+    if (attr === "light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function caricaLibreriaMapLibre() {
+    if (window.maplibregl) return Promise.resolve(window.maplibregl);
+    if (mapLibrePromise) return mapLibrePromise;
+
+    mapLibrePromise = new Promise((resolve, reject) => {
+        if (!document.getElementById("maplibre-gl-css")) {
+            const link = document.createElement("link");
+            link.id = "maplibre-gl-css";
+            link.rel = "stylesheet";
+            link.href = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+            link.onerror = () => {
+                link.href = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+            };
+            document.head.appendChild(link);
+        }
+
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+        script.async = true;
+        script.onload = () => resolve(window.maplibregl);
+        script.onerror = () => {
+            const fallbackScript = document.createElement("script");
+            fallbackScript.src = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+            fallbackScript.async = true;
+            fallbackScript.onload = () => resolve(window.maplibregl);
+            fallbackScript.onerror = () => {
+                mapLibrePromise = null;
+                reject(new Error("Impossibile caricare MapLibre GL."));
+            };
+            document.head.appendChild(fallbackScript);
+        };
+        document.head.appendChild(script);
+    });
+
+    return mapLibrePromise;
+}
+
+function riassuntoPinStazione(stazione, filtro) {
+    const ril = stazione.rilevazioni || [];
+    if (!ril.length) return stazione.nome;
+
+    if (filtro && filtro !== "tutte") {
+        const match = filtro === "temperaturaAria"
+            ? ril.find((r) => ["temperaturaAria", "temperaturaAcqua", "pressione", "umidita", "radiazione"].includes(r.categoriaKey))
+            : ril.find((r) => r.categoriaKey === filtro);
+        if (match) {
+            const det = formattaDettaglioRecord(match.categoriaKey, match.record);
+            return `${det.principale}${det.unita ? ` ${det.unita}` : ""}`;
+        }
+    }
+
+    const priorita = ["marea", "vento", "visibilita", "corrente", "ondeLaguna", "ondeMare", "temperaturaAria", "temperaturaAcqua", "pressione"];
+    for (const key of priorita) {
+        const found = ril.find((r) => r.categoriaKey === key);
+        if (found) {
+            const det = formattaDettaglioRecord(found.categoriaKey, found.record);
+            return `${det.principale}${det.unita ? ` ${det.unita}` : ""}`;
+        }
+    }
+    return stazione.nome;
+}
+
+function renderMarkersMappa() {
+    if (!mappaIstanza || !window.maplibregl) return;
+
+    mappaMarkers.forEach((m) => m.remove());
+    mappaMarkers = [];
+    if (mappaUserMarker) {
+        mappaUserMarker.remove();
+        mappaUserMarker = null;
+    }
+
+    const filtro = statoModulo.filtroMappa;
+    const stazioni = (statoModulo.stazioniMappa || []).filter((st) => {
+        if (filtro === "tutte") return true;
+        if (filtro === "temperaturaAria") {
+            return st.rilevazioni.some((r) => ["temperaturaAria", "temperaturaAcqua", "pressione", "umidita", "radiazione"].includes(r.categoriaKey));
+        }
+        return st.rilevazioni.some((r) => r.categoriaKey === filtro);
+    });
+
+    for (const st of stazioni) {
+        const el = document.createElement("button");
+        el.type = "button";
+        const srcClass = st.fonte === "VePorto" ? "veporto" : "cpsm";
+        el.className = `meteo-pin-btn ${srcClass}`;
+        el.title = `${st.nome} (${st.fonte})`;
+
+        const valLabel = riassuntoPinStazione(st, filtro);
+        const countBadge = st.rilevazioni.length > 1
+            ? `<span class="meteo-pin-count">${st.rilevazioni.length}</span>`
+            : "";
+        el.innerHTML = `<span>${esc(valLabel)}</span>${countBadge}`;
+
+        el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            window.apriDettaglioStazioneMappa(st.id);
+        });
+
+        const marker = new window.maplibregl.Marker({ element: el, anchor: "center" })
+            .setLngLat([st.lon, st.lat])
+            .addTo(mappaIstanza);
+
+        mappaMarkers.push(marker);
+    }
+
+    if (statoModulo.refCoords.isGps) {
+        const userEl = document.createElement("div");
+        userEl.className = "meteo-user-dot";
+        userEl.title = "La tua posizione GPS";
+        mappaUserMarker = new window.maplibregl.Marker({ element: userEl, anchor: "center" })
+            .setLngLat([statoModulo.refCoords.lon, statoModulo.refCoords.lat])
+            .addTo(mappaIstanza);
+    }
+
+    const counterEl = document.getElementById("meteo-map-counter");
+    if (counterEl) {
+        counterEl.textContent = `${stazioni.length} stazioni visualizzate`;
+    }
+}
+
+window.apriMappaStazioniMeteo = async function () {
+    const modal = document.getElementById("meteo-map-modal");
+    const loadingEl = document.getElementById("meteo-map-loading");
+    if (modal) modal.classList.add("open");
+
+    if (!statoModulo.payloadSensori) {
+        await window.aggiornaDatiSensoriMeteo(false);
+    }
+
+    try {
+        const maplibregl = await caricaLibreriaMapLibre();
+        const stileDesiderato = isDarkModeAttiva() ? OPENFREEMAP_STYLE_DARK : OPENFREEMAP_STYLE_LIGHT;
+
+        if (!mappaIstanza) {
+            mappaStileAttivo = stileDesiderato;
+            mappaIstanza = new maplibregl.Map({
+                container: "meteo-openfreemap-canvas",
+                style: stileDesiderato,
+                center: [12.345, 45.385],
+                zoom: 10.2,
+                attributionControl: true,
+            });
+            mappaIstanza.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+            mappaIstanza.on("load", () => {
+                if (loadingEl) loadingEl.style.display = "none";
+                renderMarkersMappa();
+            });
+
+            mappaIstanza.on("error", () => {
+                if (mappaStileAttivo !== OPENFREEMAP_STYLE_LIGHT && mappaIstanza) {
+                    mappaStileAttivo = OPENFREEMAP_STYLE_LIGHT;
+                    mappaIstanza.setStyle(OPENFREEMAP_STYLE_LIGHT);
+                }
+            });
+        } else {
+            if (mappaStileAttivo !== stileDesiderato) {
+                mappaStileAttivo = stileDesiderato;
+                mappaIstanza.setStyle(stileDesiderato);
+            }
+            if (loadingEl) loadingEl.style.display = "none";
+            setTimeout(() => {
+                if (mappaIstanza) {
+                    mappaIstanza.resize();
+                    renderMarkersMappa();
+                }
+            }, 60);
+        }
+    } catch (err) {
+        if (loadingEl) {
+            loadingEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i><span>Impossibile caricare la mappa: ${esc(err.message)}</span>`;
+        }
+    }
+};
+
+window.chiudiMappaStazioniMeteo = function () {
+    const modal = document.getElementById("meteo-map-modal");
+    if (modal) modal.classList.remove("open");
+};
+
+window.centraMappaStazioniMeteo = function () {
+    if (!mappaIstanza) return;
+    if (statoModulo.refCoords.isGps) {
+        mappaIstanza.flyTo({ center: [statoModulo.refCoords.lon, statoModulo.refCoords.lat], zoom: 12 });
+    } else {
+        mappaIstanza.flyTo({ center: [12.345, 45.385], zoom: 10.2 });
+    }
+};
+
+window.impostaFiltroMappaMeteo = function (filtro) {
+    statoModulo.filtroMappa = filtro;
+    document.querySelectorAll("#meteo-map-filters .meteo-map-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mapfilter === filtro);
+    });
+    renderMarkersMappa();
+};
+
+// Finestra con tutte le rilevazioni della singola stazione selezionata sulla mappa
+window.apriDettaglioStazioneMappa = function (stazioneId) {
+    const st = (statoModulo.stazioniMappa || []).find((x) => x.id === stazioneId);
+    if (!st) return;
+
+    statoModulo.stazioneDettaglioApertaId = stazioneId;
+
+    const titleEl = document.getElementById("meteo-station-detail-title");
+    const metaEl = document.getElementById("meteo-station-detail-meta");
+    const bodyEl = document.getElementById("meteo-station-detail-body");
+    if (!titleEl || !metaEl || !bodyEl) return;
+
+    const srcClass = st.fonte === "VePorto" ? "veporto" : "cpsm";
+    titleEl.innerHTML = `
+        <span>${esc(st.nome)}</span>
+        <span class="meteo-src-badge ${srcClass}">${esc(st.fonte)}</span>
+    `;
+
+    const ora = formattaDataOra(st.ultimoDato);
+    metaEl.innerHTML = `
+        <span class="meteo-dist-badge">${esc(formattaDistanza(st.distanzaKm))}</span>
+        <span>Lat ${st.lat.toFixed(4)}, Lon ${st.lon.toFixed(4)}</span>
+        ${ora ? `<span>· Agg. ${esc(ora)}</span>` : ""}
+    `;
+
+    bodyEl.innerHTML = st.rilevazioni.map((item) => {
+        const det = formattaDettaglioRecord(item.categoriaKey, item.record);
+        const recOra = formattaDataOra(item.record?.data);
+        const dirArrow = (item.categoriaKey === "vento" || item.categoriaKey === "corrente" || item.categoriaKey === "ondeLaguna") && Number.isFinite(Number(item.record?.direzioneGradi))
+            ? `<span style="display:inline-block; transform:rotate(${Number(item.record.direzioneGradi)}deg); color:#0ea5e9; margin-right:5px;">↑</span>`
+            : "";
+
+        return `
+            <div class="meteo-reading-box">
+                <div class="meteo-reading-box-top">
+                    <span class="meteo-card-label"><i class="${item.icona}"></i> ${esc(item.titolo)}</span>
+                    ${recOra ? `<span style="font-size:10px; color:var(--text-muted);">${esc(recOra)}</span>` : ""}
+                </div>
+                <div class="meteo-reading-box-val">
+                    ${dirArrow}${esc(det.principale)} ${det.unita ? `<span class="meteo-unit">${esc(det.unita)}</span>` : ""}
+                </div>
+                <div class="meteo-card-sub" style="margin-bottom:2px;">${esc(det.sub)}</div>
+                <button type="button" class="meteo-reading-compare-btn" onclick="window.chiudiDettaglioStazioneMappa(); window.apriTutteStazioniMeteo('${item.categoriaKey}')">
+                    Confronta tutte le stazioni <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        `;
+    }).join("");
+
+    const modal = document.getElementById("meteo-station-detail-modal");
+    if (modal) modal.classList.add("open");
+};
+
+window.chiudiDettaglioStazioneMappa = function () {
+    const modal = document.getElementById("meteo-station-detail-modal");
+    if (modal) modal.classList.remove("open");
+    statoModulo.stazioneDettaglioApertaId = null;
+};
+
+// ==========================================
+// 8. POSIZIONE GPS & FETCH DATI BACKEND
 // ==========================================
 function aggiornaEtichettaPosizione(testoExtra = null) {
     const labelEl = document.getElementById("meteo-loc-label");
@@ -1515,8 +2099,10 @@ window.aggiornaPosizioneMeteo = function (mostraStato = false) {
             aggiornaEtichettaPosizione();
             if (statoModulo.payloadSensori) {
                 statoModulo.sensoriNormalizzati = costruisciIndiceSensori(statoModulo.payloadSensori);
+                statoModulo.stazioniMappa = costruisciStazioniMappa(statoModulo.sensoriNormalizzati);
                 renderSensoriPrincipali();
                 if (statoModulo.categoriaModaleAperta) window.renderTutteStazioniMeteo();
+                if (mappaIstanza) renderMarkersMappa();
             }
         },
         () => {
@@ -1544,9 +2130,12 @@ window.aggiornaDatiSensoriMeteo = async function (forza = false) {
         statoModulo.payloadSensori = data;
         statoModulo.ultimoFetchSensori = Date.now();
         statoModulo.sensoriNormalizzati = costruisciIndiceSensori(data);
+        statoModulo.stazioniMappa = costruisciStazioniMappa(statoModulo.sensoriNormalizzati);
         renderSensoriPrincipali();
         renderPrevisioniMareaModulo();
         if (statoModulo.categoriaModaleAperta) window.renderTutteStazioniMeteo();
+        if (mappaIstanza) renderMarkersMappa();
+        if (statoModulo.stazioneDettaglioApertaId) window.apriDettaglioStazioneMappa(statoModulo.stazioneDettaglioApertaId);
     } catch (err) {
         console.warn("Modulo Meteo: errore caricamento dati sensori:", err.message);
         if (statusEl && !statoModulo.payloadSensori) {
@@ -1558,7 +2147,7 @@ window.aggiornaDatiSensoriMeteo = async function (forza = false) {
 };
 
 // ==========================================
-// 8. METEO PREVISIONI VENEZIA (OPEN-METEO)
+// 9. METEO PREVISIONI VENEZIA (OPEN-METEO)
 // ==========================================
 window.cambiaDataMeteo = function (giorni) {
     statoModulo.dataMeteo.setDate(statoModulo.dataMeteo.getDate() + giorni);
@@ -1673,15 +2262,12 @@ async function aggiornaVistaMeteo() {
 }
 
 // ==========================================
-// 9. ENTRYPOINT MOTORE MODULO
+// 10. ENTRYPOINT MOTORE MODULO
 // ==========================================
 export function avviaMotoreMeteo() {
     initUIMeteo();
 
-    // Richiede posizione GPS in background (usa subito Venezia come fallback immediato)
     window.aggiornaPosizioneMeteo(false);
-
-    // Aggiorna meteo giornaliero/orario e sensori CPSM + VePorto
     aggiornaVistaMeteo();
     window.aggiornaDatiSensoriMeteo(false);
 

@@ -399,5 +399,19 @@
         "moduleId": "vademecum",
         "moduleName": "vademecum",
         "splitModule": false
+    },
+    {
+        "id": "meteo",
+        "label": "Meteo Laguna",
+        "icon": "fa-solid fa-cloud-sun-rain",
+        "defaultColor": "#0066cc",
+        "conditions": [
+            "admin"
+        ],
+        "excludeConditions": [],
+        "isModule": true,
+        "moduleId": "meteo",
+        "moduleName": "meteo",
+        "splitModule": false
     }
 ]

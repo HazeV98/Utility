@@ -2236,14 +2236,14 @@ window.resetDataMeteoOggi = function () {
     aggiornaVistaMeteo();
 };
 
-function iconaEDescrizioneWmo(code) {
-    if (code >= 1 && code <= 3) return { icona: "⛅", desc: "Nuvoloso" };
+function iconaEDescrizioneWmo(code, isNotte = false) {
+    if (code >= 1 && code <= 3) return { icona: isNotte ? "☁️" : "⛅", desc: "Nuvoloso" };
     if (code >= 45 && code <= 48) return { icona: "🌫️", desc: "Nebbia" };
     if (code >= 51 && code <= 67) return { icona: "🌧️", desc: "Pioggia" };
     if (code >= 71 && code <= 77) return { icona: "❄️", desc: "Neve" };
-    if (code >= 80 && code <= 82) return { icona: "🌦️", desc: "Rovescio" };
+    if (code >= 80 && code <= 82) return { icona: isNotte ? "🌧️" : "🌦️", desc: "Rovescio" };
     if (code >= 95) return { icona: "⛈️", desc: "Temporale" };
-    return { icona: "☀️", desc: "Sereno" };
+    return { icona: isNotte ? "🌙" : "☀️", desc: "Sereno" };
 }
 
 async function aggiornaVistaMeteo() {
@@ -2269,16 +2269,26 @@ async function aggiornaVistaMeteo() {
     try {
         const lat = statoModulo.refCoords.lat || COORD_VENEZIA_DEFAULT.lat;
         const lon = statoModulo.refCoords.lon || COORD_VENEZIA_DEFAULT.lon;
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min,windspeed_10m_max&timezone=Europe%2FRome&start_date=${dStr}&end_date=${dStr}`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,precipitation_probability,weathercode&daily=weathercode,temperature_2m_max,temperature_2m_min,windspeed_10m_max,sunrise,sunset&timezone=Europe%2FRome&start_date=${dStr}&end_date=${dStr}`;
         const res = await fetch(url);
         const data = await res.json();
+
+        const sunriseIso = data.daily?.sunrise?.[0] || "";
+        const sunsetIso = data.daily?.sunset?.[0] || "";
+        const albaStr = sunriseIso.includes("T") ? sunriseIso.split("T")[1].slice(0, 5) : "";
+        const tramontoStr = sunsetIso.includes("T") ? sunsetIso.split("T")[1].slice(0, 5) : "";
+
+        const isToday = dStr === oggiStr;
+        const now = new Date();
+        const nowIsoLocal = `${oggiStr}T${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const isNotteAdesso = isToday && Boolean((sunriseIso && nowIsoLocal < sunriseIso) || (sunsetIso && nowIsoLocal > sunsetIso));
 
         if (data.daily) {
             const wCode = data.daily.weathercode[0];
             const maxT = Math.round(data.daily.temperature_2m_max[0]);
             const minT = Math.round(data.daily.temperature_2m_min[0]);
             const maxWind = data.daily.windspeed_10m_max ? Math.round(data.daily.windspeed_10m_max[0]) : null;
-            const { icona, desc } = iconaEDescrizioneWmo(wCode);
+            const { icona, desc } = iconaEDescrizioneWmo(wCode, isNotteAdesso);
 
             dailyContainer.innerHTML = `
                 <div class="meteo-daily-weather">
@@ -2287,6 +2297,7 @@ async function aggiornaVistaMeteo() {
                         <div>
                             <div class="meteo-daily-desc">${desc}</div>
                             ${maxWind !== null ? `<div class="meteo-daily-extra"><i class="fa-solid fa-wind"></i> Raffica max prevista ${maxWind} km/h</div>` : ""}
+                            ${(albaStr || tramontoStr) ? `<div class="meteo-daily-extra"><i class="fa-solid fa-sun" style="color:#f59e0b;"></i> Alba ${albaStr || "--:--"} · <i class="fa-solid fa-moon" style="color:#6366f1;"></i> Tramonto ${tramontoStr || "--:--"}</div>` : ""}
                         </div>
                     </div>
                     <div class="meteo-daily-temps">
@@ -2297,8 +2308,7 @@ async function aggiornaVistaMeteo() {
             `;
         }
 
-        const isToday = dStr === oggiStr;
-        const currentHour = new Date().getHours();
+        const currentHour = now.getHours();
         let ciSaraPioggia = false;
         let maxFutureProb = 0;
 
@@ -2319,7 +2329,9 @@ async function aggiornaVistaMeteo() {
             const precProb = data.hourly.precipitation_probability[i];
             const wCode = data.hourly.weathercode[i];
             const timeStr = `${String(i).padStart(2, "0")}:00`;
-            const { icona } = iconaEDescrizioneWmo(wCode);
+            const hourIso = data.hourly?.time?.[i] || `${dStr}T${timeStr}`;
+            const isNotteOra = Boolean((sunriseIso && hourIso < sunriseIso) || (sunsetIso && hourIso > sunsetIso));
+            const { icona } = iconaEDescrizioneWmo(wCode, isNotteOra);
 
             htmlOrario += `
                 <div class="meteo-hour-card">
@@ -2358,3 +2370,4 @@ export function avviaMotoreMeteo() {
         }, 5 * 60 * 1000);
     }
 }
+ 

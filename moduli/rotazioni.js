@@ -1,4 +1,3 @@
-import { doc, getDoc, collection, getDocs, updateDoc, setDoc, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { caricaDatiTurni as caricaDatiTurniCore, assicuraRotazioniPerCfg as assicuraRotazioniPerCfgCore, haSegmenti as haSegmentiCore, cfgBasePerGiorno as cfgBasePerGiornoCore, cachePerData as cachePerDataCore, DATA_INIZIO_NUOVI_TURNI as DATA_INIZIO_LEGACY_CORE } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 // =====================================================================
@@ -382,9 +381,6 @@ export function initUIRotazioni() {
                             <i class="fa-solid fa-bell"></i> Richieste
                             <span id="rot-badge-modal" class="rot-badge-req" style="display:none; position:absolute; top:-6px; right:-6px;"></span>
                         </button>
-                        <button id="rot-btn-collab-admin" class="rot-btn" style="display:none; background: #9c27b0; padding: 12px; font-size: 14px; margin: 0; flex: 1; box-shadow: var(--shadow-sm);" onclick="window.apriGestioneCollaboratoriRot()">
-                            <i class="fa-solid fa-user-shield"></i> Collaboratori
-                        </button>
                     </div>
                     
                     <div style="position: relative; margin-bottom: 16px; flex-shrink: 0;">
@@ -422,31 +418,6 @@ export function initUIRotazioni() {
             </div>
         </div>
 
-        <div id="rot-modal-gestione-collaboratori" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-modal-gestione-collaboratori')">
-            <div class="modal-content" style="max-width: 500px; height: 85vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
-                <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModalRotazioni('rot-modal-gestione-collaboratori')"></i>
-                <h3 style="margin-top:0; margin-bottom: 20px; color:#9c27b0; font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0;"><i class="fa-solid fa-user-shield"></i> Collaboratori</h3>
-                
-                <div style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 10px; display: flex; flex-direction: column; padding-bottom: 20px;">
-                    <button class="rot-btn-outline" style="margin-bottom: 20px;" onclick="window.chiudiModalRotazioni('rot-modal-gestione-collaboratori'); window.apriGestioneAccessiModalRot();"><i class="fa-solid fa-arrow-left"></i> Torna alla Gestione</button>
-                    <div id="rot-lista-collaboratori" style="flex: 1; overflow-y: auto; padding-right: 5px;"></div>
-                </div>
-            </div>
-        </div>
-        
-        <div id="rot-modal-permessi-collaboratore" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-modal-permessi-collaboratore')">
-            <div class="modal-content" style="max-width: 500px; height: 85vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
-                <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModalRotazioni('rot-modal-permessi-collaboratore')"></i>
-                <h3 style="margin-top:0; margin-bottom: 20px; color:#9c27b0; font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0;"><i class="fa-solid fa-key"></i> Permessi: <span id="rot-nome-collab-titolo" style="color:var(--text-main);"></span></h3>
-                
-                <div style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 10px; display: flex; flex-direction: column; padding-bottom: 20px;">
-                    <input type="hidden" id="rot-uid-collab-edit">
-                    <div id="rot-lista-checkbox-rotazioni" style="flex: 1; overflow-y: auto; text-align: left; margin-bottom: 20px; background: var(--surface-hover); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color);"></div>
-                    <button class="rot-btn" style="background: var(--success); margin: 0; flex-shrink: 0;" onclick="window.salvaPermessiCollabRot()"><i class="fa-solid fa-floppy-disk"></i> Salva Permessi</button>
-                </div>
-            </div>
-        </div>
-
         <div id="rot-imageModal" style="display: none; position: fixed; z-index: 20000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); overflow: hidden; animation: fadeIn 0.2s ease;" onclick="window.chiudiSeSfondoModalImgRot(event)">
             <button style="position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 20px; font-size: 28px; color: white; cursor: pointer; background: rgba(255,255,255,0.2); border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 20001; backdrop-filter: blur(4px);" onclick="window.chiudiImageModalRot()"><i class="fa-solid fa-xmark"></i></button>
             
@@ -467,7 +438,25 @@ export function initUIRotazioni() {
 // ---------- MOTORE: logica, Firestore, tabelle, ricerche ----------
 
 export function avviaMotoreRotazioni(db, auth) {
-    const ADMIN_UID = "xm1LR5TeiKgBfuo0Htt6q3G1LdU2";
+    // Accessi, richieste, utenti e calendari arrivano dal server: questo modulo non usa piu' Firebase (il ruolo admin lo decide il server)
+    const BACKEND_URL = 'https://utilitybe.homeserver.foo';
+    async function chiamaServerRot(metodo, percorso, corpo) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('Non autenticato');
+        const token = await user.getIdToken();
+        const res = await fetch(BACKEND_URL + '/api/rotazioni' + percorso, {
+            method: metodo,
+            headers: { 'Authorization': 'Bearer ' + token, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+            body: corpo ? JSON.stringify(corpo) : undefined
+        });
+        let dati = null;
+        try { dati = await res.json(); } catch (_) { /* risposta senza corpo */ }
+        if (!res.ok) throw new Error((dati && dati.errore) || ('Errore ' + res.status));
+        return dati;
+    }
+    const escRot = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Messaggio d'errore leggibile: quello del server se c'e', altrimenti quello di riserva (es. senza connessione)
+    const messaggioErroreRot = (e, riserva) => (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? escRot(e.message) : riserva);
     const CARTELLA_BASE = "rotazioni";
     
     const ROTAZIONI_MAP = {
@@ -523,7 +512,6 @@ export function avviaMotoreRotazioni(db, auth) {
     let currentImagePath = "";
 
     let currentUserDoc = null; 
-    let isCollab = false; 
     let isAdmin = false; 
     let currentUserId = null;
 
@@ -588,6 +576,7 @@ export function avviaMotoreRotazioni(db, auth) {
     // ==========================================
     window.initRotazioniState = async () => {
         datiTurniPromiseRot = null;
+        Object.keys(cacheCalendariRot).forEach(k => delete cacheCalendariRot[k]);
         globalRotPatternCacheLoaded = false;
         const user = auth.currentUser;
         const authSect = document.getElementById('rot-auth-section'); 
@@ -604,47 +593,38 @@ export function avviaMotoreRotazioni(db, auth) {
 
         try {
             if (user) {
-                currentUserId = user.uid; 
-                isAdmin = (user.uid === ADMIN_UID);
-                
-                // Lettura parallela da utenti e permessi_rotazioni
-                const docRef = doc(db, "utenti", user.uid); 
-                const permRef = doc(db, "permessi_rotazioni", user.uid);
-                
-                const [docSnap, permSnap] = await Promise.all([getDoc(docRef), getDoc(permRef)]);
-                
-                const uData = docSnap.exists() ? docSnap.data() : {};
-                const pData = permSnap.exists() ? permSnap.data() : {};
-                
-                // Merge in memoria per compatibilità con il resto dell'interfaccia
-                currentUserDoc = { ...uData, ...pData }; 
-                isCollab = (uData.ruolo === 'collaborator');
-                
-                // BYPASS ADMIN O UTENTE APPROVATO
-                if (isAdmin || pData.abilitato_rotazioni === true || pData.stato_richiesta === 'approved') {
-                    if (isAdmin) currentUserDoc.abilitato_rotazioni = true; 
-                    
+                currentUserId = user.uid;
+                // Stato dell'utente dal server: permessi, richiesta in corso e dati personali
+                const me = await chiamaServerRot('GET', '/me');
+                isAdmin = me.admin === true;
+                const uData = me.utente || {};
+                currentUserDoc = { ...uData };
+
+                // ADMIN O UTENTE APPROVATO
+                if (me.abilitato) {
+                    if (isAdmin) currentUserDoc.abilitato_rotazioni = true;
+
                     // Se ha accesso, nascondiamo tutto il blocco auth e mostriamo i contenuti
-                    if(authSect) authSect.style.display = 'none'; 
+                    if(authSect) authSect.style.display = 'none';
                     if(contSect) contSect.style.display = 'flex';
                     mostraCaricamentoRotazioni();
-                    
+
                     let btnMieiDati = document.getElementById('rot-btn-miei-dati');
                     if (btnMieiDati) btnMieiDati.style.display = 'flex';
-                    
+
                     let btnGestAccessi = document.getElementById('rot-btn-gestione-accessi');
-                    if (isAdmin || isCollab) {
+                    if (isAdmin) {
                         if (btnGestAccessi) btnGestAccessi.style.display = 'flex';
                         window.aggiornaBadgeRichiesteRotazioni();
                     }
-                    
-                    window.initPanzoomRotazioni(); 
+
+                    window.initPanzoomRotazioni();
                     await Promise.all([
                         window.caricaDatiTurniSilenziosoRot(),
                         window.caricaRotazioniMain()
                     ]);
-                    
-                } else if (pData.stato_richiesta === 'pending') {
+
+                } else if (me.stato === 'pending') {
                     // In attesa di approvazione: mostra contenitore auth e messaggio
                     if(authSect) authSect.style.display = 'block';
                     if(pendSect) pendSect.style.display = 'block';
@@ -652,7 +632,7 @@ export function avviaMotoreRotazioni(db, auth) {
                     // Nessun accesso: mostra contenitore auth e modulo di richiesta
                     if(authSect) authSect.style.display = 'block';
                     if(reqSect) reqSect.style.display = 'block';
-                    
+
                     if(document.getElementById('rot-req-nome')) document.getElementById('rot-req-nome').value = uData.nome || '';
                     if(document.getElementById('rot-req-cognome')) document.getElementById('rot-req-cognome').value = uData.cognome || '';
                     if(document.getElementById('rot-req-matricola')) document.getElementById('rot-req-matricola').value = uData.matricola || '';
@@ -665,6 +645,7 @@ export function avviaMotoreRotazioni(db, auth) {
             }
         } catch(e) {
             console.error("Errore durante l'inizializzazione delle rotazioni:", e);
+            if (e && e.message !== 'Non autenticato') alert("Impossibile contattare il server delle rotazioni. Riprova tra poco.");
         } finally {
             nascondiCaricamentoRotazioni();
         }
@@ -914,6 +895,17 @@ export function avviaMotoreRotazioni(db, auth) {
     // Costruisce, per le rotazioni non-disp assenti dal json mensile, i turni di tutti gli
     // utenti abilitati al modulo rotazioni con quella rotazione, leggendo il loro calendario
     // (solo turni calcolati, ignorando i cambi/variazioni manuali).
+    // Calendari degli utenti di una rotazione (solo i dati utili al calcolo), dal server: una richiesta per rotazione, poi in memoria
+    const cacheCalendariRot = {};
+    function getCalendariRot(chiaveRotazione) {
+        if (!cacheCalendariRot[chiaveRotazione]) {
+            cacheCalendariRot[chiaveRotazione] = chiamaServerRot('GET', '/calendari?rotazioni=' + encodeURIComponent(chiaveRotazione))
+                .then(r => new Map(r.calendari.map(c => [c.uid, c])))
+                .catch(e => { delete cacheCalendariRot[chiaveRotazione]; throw e; });
+        }
+        return cacheCalendariRot[chiaveRotazione];
+    }
+
     async function costruisciRotazioniMancantiRot(jsonData, allU, y, m) {
         if (!y || !m) return [];
         const titoliEsistenti = Object.keys(jsonData).map(normalizzaTitoloRot);
@@ -928,15 +920,16 @@ export function avviaMotoreRotazioni(db, auth) {
             const utentiRotazione = allU.filter(u => u.rotazione_richiesta === key && u.uid);
             if (utentiRotazione.length === 0) continue; // nessun utente con questa rotazione, niente da creare
 
+            let calendariRot;
+            try { calendariRot = await getCalendariRot(key); }
+            catch (e) { console.error("Calendari della rotazione non disponibili", key, e); continue; }
+
             const risultati = await Promise.all(utentiRotazione.map(async u => {
                 try {
-                    const [calSnap, uSnap] = await Promise.all([
-                        getDoc(doc(db, "calendario", u.uid)),
-                        getDoc(doc(db, "utenti", u.uid))
-                    ]);
-                    if (!calSnap.exists()) return null;
-                    const cfgData = calSnap.data();
-                    const mansione = uSnap.exists() ? (uSnap.data().mansione || '') : '';
+                    const cal = calendariRot.get(u.uid);
+                    if (!cal) return null;
+                    const cfgData = structuredClone(cal.cfg);   // copia: il calcolo non deve modificare i dati condivisi tra i mesi
+                    const mansione = cal.mansione || '';
                     const isMarinaio = /marinaio|timoniere/i.test(mansione);
 
                     // scarica (se servono) le versioni della rotazione di questo utente per il mese
@@ -1053,23 +1046,9 @@ export function avviaMotoreRotazioni(db, auth) {
         return pulito.charAt(0).toUpperCase() + pulito.slice(1);
     }
 
-    // Aggiornata per leggere da permessi_rotazioni e unire i dati utente
-    window.getUtentiAbilitatiFirebaseRot = async () => {
-        const q = query(collection(db, "permessi_rotazioni"), where("abilitato_rotazioni", "==", true));
-        const permSnap = await getDocs(q);
-        
-        const utentiSnap = await getDocs(collection(db, "utenti"));
-        let utentiBase = {};
-        utentiSnap.forEach(d => utentiBase[d.id] = d.data());
-
-        let arr = [];
-        permSnap.forEach(d => {
-            let pData = d.data();
-            let uData = utentiBase[d.id] || {};
-            arr.push({ ...uData, ...pData, uid: d.id });
-        });
-        return arr;
-    };
+    // Utenti con accesso al modulo (dal server)
+    window.getUtentiAbilitatiRot = async () => (await chiamaServerRot('GET', '/utenti-abilitati')).utenti;
+    window.getUtentiAbilitatiFirebaseRot = window.getUtentiAbilitatiRot;   // nome precedente, per compatibilita'
 
     window.caricaRotazioniMain = async () => {
         window.rotazioniAutoGenerateRot = new Set();
@@ -1105,7 +1084,7 @@ export function avviaMotoreRotazioni(db, auth) {
 
             // Lettura utenti abilitati: avviata subito in parallelo e condivisa tra tutti i mesi
             let allUPromise = null;
-            const getAllU = () => allUPromise || (allUPromise = window.getUtentiAbilitatiFirebaseRot());
+            const getAllU = () => allUPromise || (allUPromise = window.getUtentiAbilitatiRot());
             if (Object.keys(groups).length > 0) getAllU().catch(() => {});
 
             if (Object.keys(groups).length === 0) {
@@ -1852,7 +1831,7 @@ export function avviaMotoreRotazioni(db, auth) {
 
 
     // ==========================================
-    // LOGICA DI GESTIONE ACCESSI E COLLABORATORI
+    // LOGICA DI GESTIONE ACCESSI E RICHIESTE
     // ==========================================
 
     window.inviaRichiestaAccessoRot = async () => {
@@ -1881,20 +1860,14 @@ export function avviaMotoreRotazioni(db, auth) {
         btn.disabled = true;
         
         try {
-            // Profilo in UTENTI (manteniamo updateDoc come richiesto, l'utente esiste già per l'app base)
-            let pUtenti = { nome: n, cognome: c, matricola: m, progressivo: omo };
-            await updateDoc(doc(db, "utenti", currentUserId), pUtenti);
-            
-            // Permessi in PERMESSI_ROTAZIONI
-            let pRotazioni = {
-                stato_richiesta: 'pending', rotazione_richiesta: rot, 
-                data_riposo_singolo: dRip || null, mansione: rot.startsWith('disp_') ? man : null
-            };
-            await setDoc(doc(db, "permessi_rotazioni", currentUserId), pRotazioni, { merge: true });
-            
+            await chiamaServerRot('POST', '/richiesta', {
+                nome: n, cognome: c, matricola: m, progressivo: omo, rotazione_richiesta: rot,
+                data_riposo_singolo: dRip || null, mansione: rot.startsWith('disp_') ? man : null, consenso: cons
+            });
+
             window.initRotazioniState();
         } catch(e) { 
-            err.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Errore durante l'invio. Riprova."; 
+            err.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> " + messaggioErroreRot(e, "Errore durante l'invio. Riprova."); 
             btn.innerHTML = "<i class='fa-solid fa-paper-plane'></i> Invia Richiesta";
             btn.disabled = false;
         }
@@ -1950,17 +1923,12 @@ export function avviaMotoreRotazioni(db, auth) {
         btn.disabled = true;
         
         try {
-            // Aggiorna profilo in utenti
-            let pUtenti = { nome: n, cognome: c, matricola: m, progressivo: omo };
-            await updateDoc(doc(db, "utenti", currentUserId), pUtenti);
-            
-            // Aggiorna permessi in permessi_rotazioni
-            let pRotazioni = { 
-                rotazione_richiesta: rot, data_riposo_singolo: dRip || null,
-                mansione: rot.startsWith('disp_') ? man : null
-            };
-            await setDoc(doc(db, "permessi_rotazioni", currentUserId), pRotazioni, { merge: true });
-            
+            await chiamaServerRot('PUT', '/miei-dati', {
+                nome: n, cognome: c, matricola: m, progressivo: omo, rotazione_richiesta: rot,
+                data_riposo_singolo: dRip || null, mansione: rot.startsWith('disp_') ? man : null
+            });
+            let pRotazioni = { data_riposo_singolo: dRip || null, mansione: rot.startsWith('disp_') ? man : null };
+
             currentUserDoc.nome = n; currentUserDoc.cognome = c; currentUserDoc.matricola = m; 
             currentUserDoc.progressivo = omo; currentUserDoc.rotazione_richiesta = rot;
             currentUserDoc.data_riposo_singolo = pRotazioni.data_riposo_singolo;
@@ -1969,7 +1937,7 @@ export function avviaMotoreRotazioni(db, auth) {
             alert("Dati aggiornati con successo!");
             window.chiudiModalRotazioni('rot-modal-miei-dati');
         } catch(e) { 
-            err.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Errore durante il salvataggio."; 
+            err.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> " + messaggioErroreRot(e, "Errore durante il salvataggio."); 
             btn.innerHTML = "<i class='fa-solid fa-floppy-disk'></i> Salva Modifiche";
             btn.disabled = false;
         }
@@ -2021,22 +1989,14 @@ export function avviaMotoreRotazioni(db, auth) {
     };
 
     window.aggiornaBadgeRichiesteRotazioni = async () => {
-        if (!isAdmin && !isCollab) return;
+        if (!isAdmin) return;
         try {
-            const q = query(collection(db, "permessi_rotazioni"), where("stato_richiesta", "==", "pending"));
-            const snap = await getDocs(q);
-            let count = 0;
-            snap.forEach(d => {
-                const u = d.data();
-                if (isAdmin) { count++; }
-                else if (isCollab && (currentUserDoc.permessi_gestione || []).includes(u.rotazione_richiesta)) { count++; }
-            });
-            
+            const { richieste } = await chiamaServerRot('GET', '/gestione/conteggio');
             const bHead = document.getElementById('rot-badge-header');
             const bMod = document.getElementById('rot-badge-modal');
-            if (count > 0) {
-                bHead.innerText = count; bHead.style.display = 'block';
-                bMod.innerText = count; bMod.style.display = 'inline-block';
+            if (richieste > 0) {
+                bHead.innerText = richieste; bHead.style.display = 'block';
+                bMod.innerText = richieste; bMod.style.display = 'inline-block';
             } else {
                 bHead.style.display = 'none';
                 bMod.style.display = 'none';
@@ -2049,33 +2009,17 @@ export function avviaMotoreRotazioni(db, auth) {
 
     window.apriGestioneAccessiModalRot = async () => {
         document.getElementById('rot-modal-gestione-accessi').style.display = 'flex';
-        if (isAdmin) document.getElementById('rot-btn-collab-admin').style.display = 'flex';
         const cont = document.getElementById('rot-lista-utenti-abilitati');
         cont.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px;"></i> Caricamento...</div>`;
         
-        // Fetch combinato (utenti + permessi_rotazioni)
-        const permSnap = await getDocs(collection(db, "permessi_rotazioni")); 
-        const utentiSnap = await getDocs(collection(db, "utenti")); 
-        
-        let utentiBase = {};
-        utentiSnap.forEach(d => utentiBase[d.id] = d.data());
-
-        window.utentiMap = {}; 
         let utentiArr = [];
-        
-        permSnap.forEach(d => {
-            const pData = d.data();
-            if (pData.abilitato_rotazioni === true) {
-                const uData = utentiBase[d.id] || {};
-                const u = { ...uData, ...pData, uid: d.id }; // Merge
-                
-                let isLegacy = (u.rotazione_richiesta === 'legacy_code' || (u.rotazione_richiesta && u.rotazione_richiesta.length > 50));
-                if (isCollab && !isAdmin && !isLegacy && !(currentUserDoc.permessi_gestione || []).includes(u.rotazione_richiesta)) return;
-                
-                window.utentiMap[d.id] = u;
-                utentiArr.push(u);
-            }
-        });
+        try { utentiArr = (await chiamaServerRot('GET', '/gestione/abilitati')).utenti; }
+        catch (e) {
+            cont.innerHTML = `<div style="text-align:center; padding:20px; color:var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> ${messaggioErroreRot(e, 'Impossibile contattare il server.')}</div>`;
+            return;
+        }
+        window.utentiMap = {};
+        utentiArr.forEach(u => { window.utentiMap[u.uid] = u; });
 
         utentiArr.sort((a, b) => {
             let cognomeA = (a.cognome || '').trim().toUpperCase();
@@ -2100,7 +2044,7 @@ export function avviaMotoreRotazioni(db, auth) {
             const presente = checkC && checkN && (window.globalNomiRotazioni || []).some(n => n.includes(checkC) && n.includes(checkN));
             const pallino = presente ? '<i class="fa-solid fa-circle-check" style="color:var(--success); font-size:12px; margin-left:6px;" title="Presente nei tabulati"></i>' : '';
 
-            let btnBloccaHTML = (u.uid === ADMIN_UID) ? 
+            let btnBloccaHTML = ((u.ruolo || '').toLowerCase() === 'admin') ? 
                 `<span style="font-size:12px; color:var(--info); font-weight:800; text-transform:uppercase; letter-spacing:0.5px; border:1px solid var(--info-border); background:var(--info-light); padding:4px 8px; border-radius:8px;">Admin</span>` : 
                 `<button class="rot-btn" style="width:auto; padding:8px 12px; font-size:13px; background:var(--danger); margin:0;" onclick="window.revocaAccessoRot('${u.uid}')"><i class="fa-solid fa-ban"></i> Blocca</button>`;
 
@@ -2112,16 +2056,20 @@ export function avviaMotoreRotazioni(db, auth) {
                 ${btnBloccaHTML}
             </div>`;
         });
-        cont.innerHTML = html || `<div style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fa-solid fa-user-slash" style="font-size:24px;"></i> Nessun utente trovato nella tua area.</div>`;
+        cont.innerHTML = html || `<div style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fa-solid fa-user-slash" style="font-size:24px;"></i> Nessun utente con accesso.</div>`;
         
         let searchInput = document.getElementById('rot-search-utenti-abilitati');
         if (searchInput) searchInput.value = '';
     };
 
     window.revocaAccessoRot = async (uid) => {
-        if(confirm("Vuoi revocare l'accesso a questo utente? Dovrà rifare la richiesta.")) { 
-            await setDoc(doc(db, "permessi_rotazioni", uid), { abilitato_rotazioni: false, stato_richiesta: 'rejected' }, { merge: true }); 
-            window.apriGestioneAccessiModalRot(); 
+        if(confirm("Vuoi revocare l'accesso a questo utente? Dovrà rifare la richiesta.")) {
+            try {
+                await chiamaServerRot('POST', `/gestione/${encodeURIComponent(uid)}/revoca`);
+            } catch(e) {
+                alert(messaggioErroreRot(e, "Errore di connessione."));
+            }
+            window.apriGestioneAccessiModalRot();
         }
     };
 
@@ -2142,31 +2090,20 @@ export function avviaMotoreRotazioni(db, auth) {
         const cont = document.getElementById('rot-lista-richieste'); 
         cont.innerHTML = `<div style="text-align:center; padding:20px; color:var(--info);"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px;"></i> Ricerca richieste...</div>`;
         
-        // Fetch combinato
-        const permSnap = await getDocs(collection(db, "permessi_rotazioni"));
-        const utentiSnap = await getDocs(collection(db, "utenti")); 
-        
-        let utentiBase = {};
-        utentiSnap.forEach(d => utentiBase[d.id] = d.data());
-
+        let richieste = [];
+        try { richieste = (await chiamaServerRot('GET', '/gestione/richieste')).richieste; }
+        catch (e) {
+            cont.innerHTML = `<div style="text-align:center; padding:20px; color:var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> ${messaggioErroreRot(e, 'Impossibile contattare il server.')}</div>`;
+            return;
+        }
         let groupedRequests = {}; let count = 0;
-        window.utentiMap = {}; 
-        
-        permSnap.forEach(d => {
-            const pData = d.data();
-            
-            if (pData.stato_richiesta === 'pending') {
-                const uData = utentiBase[d.id] || {};
-                const u = { ...uData, ...pData, uid: d.id }; // Merge
-                
-                window.utentiMap[d.id] = u;
-                
-                if (isCollab && !isAdmin && !(currentUserDoc.permessi_gestione || []).includes(u.rotazione_richiesta)) return;
-                let rotKey = u.rotazione_richiesta || 'Sconosciuta';
-                if (!groupedRequests[rotKey]) groupedRequests[rotKey] = [];
-                groupedRequests[rotKey].push(u);
-                count++;
-            }
+        window.utentiMap = {};
+        richieste.forEach(u => {
+            window.utentiMap[u.uid] = u;
+            let rotKey = u.rotazione_richiesta || 'Sconosciuta';
+            if (!groupedRequests[rotKey]) groupedRequests[rotKey] = [];
+            groupedRequests[rotKey].push(u);
+            count++;
         });
 
         if (count === 0) {
@@ -2208,79 +2145,12 @@ export function avviaMotoreRotazioni(db, auth) {
     window.gestisciRichiestaRot = async (uid, ok, btnElem) => {
         try {
             if (btnElem) { btnElem.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i>"; btnElem.disabled = true; }
-            await setDoc(doc(db, "permessi_rotazioni", uid), { 
-                abilitato_rotazioni: ok, 
-                stato_richiesta: ok ? 'approved' : 'rejected' 
-            }, { merge: true });
+            await chiamaServerRot('POST', `/gestione/${encodeURIComponent(uid)}/decisione`, { approva: ok });
             window.aggiornaBadgeRichiesteRotazioni();
             window.apriGestioneRichiesteRot();
         } catch(e) {
-            alert("Errore di connessione.");
+            alert(messaggioErroreRot(e, "Errore di connessione."));
             window.apriGestioneRichiesteRot();
-        }
-    };
-
-    window.apriGestioneCollaboratoriRot = async () => {
-        if(!isAdmin) return;
-        window.chiudiModalRotazioni('rot-modal-gestione-accessi'); 
-        document.getElementById('rot-modal-gestione-collaboratori').style.display = 'flex';
-        const cont = document.getElementById('rot-lista-collaboratori'); 
-        cont.innerHTML = `<div style="text-align:center; padding:20px; color:#9c27b0;"><i class="fa-solid fa-circle-notch fa-spin" style="font-size:24px;"></i> Caricamento...</div>`;
-        
-        const utentiSnap = await getDocs(collection(db, "utenti")); 
-        const permSnap = await getDocs(collection(db, "permessi_rotazioni"));
-        
-        let permBase = {};
-        permSnap.forEach(d => permBase[d.id] = d.data());
-        
-        let html = "";
-        utentiSnap.forEach(d => {
-            const u = d.data();
-            if (u.ruolo === 'collaborator') {
-                const p = permBase[d.id] || {};
-                const permGestione = p.permessi_gestione || [];
-                
-                html += `<div class="rot-utente-row" style="border-left: 4px solid #9c27b0;">
-                    <div>
-                        <strong style="font-size:15px; color:var(--text-main);">${u.cognome||''} ${u.nome||''}</strong><br>
-                        <span style="font-size:12px; color:var(--text-muted); font-weight:600;"><i class="fa-solid fa-key"></i> Permessi: ${permGestione.length} aree</span>
-                    </div>
-                    <button class="rot-btn" style="width:auto; padding:8px 12px; background:#9c27b0; margin:0; box-shadow:none;" onclick='window.apriPermessiCollabRot("${d.id}", "${u.nome}", ${JSON.stringify(permGestione)})'><i class="fa-solid fa-pen-to-square"></i> Modifica</button>
-                </div>`;
-            }
-        });
-        cont.innerHTML = html || `<div style="text-align:center; padding:20px; color:var(--text-muted);"><i class="fa-solid fa-user-slash" style="font-size:24px;"></i> Nessun collaboratore trovato.</div>`;
-    };
-
-    window.apriPermessiCollabRot = (uid, nome, perms) => {
-        window.chiudiModalRotazioni('rot-modal-gestione-collaboratori'); 
-        document.getElementById('rot-modal-permessi-collaboratore').style.display = 'flex';
-        document.getElementById('rot-nome-collab-titolo').innerText = nome || '';
-        document.getElementById('rot-uid-collab-edit').value = uid;
-        const cont = document.getElementById('rot-lista-checkbox-rotazioni'); let html = "";
-        for(let k in ROTAZIONI_MAP) {
-            html += `<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; background:var(--surface); border:1px solid var(--border-color); padding:12px; border-radius:10px; margin-bottom:8px;">
-                <input type="checkbox" class="rot-collab-perm-check" value="${k}" ${perms.includes(k)?"checked":""} style="width: 18px; height: 18px; margin: 0; accent-color:#9c27b0; cursor: pointer;"> 
-                ${ROTAZIONI_MAP[k]}
-            </label>`;
-        }
-        cont.innerHTML = html;
-    };
-
-    window.salvaPermessiCollabRot = async () => {
-        const uid = document.getElementById('rot-uid-collab-edit').value;
-        const btn = document.querySelector('#rot-modal-permessi-collaboratore .rot-btn');
-        if(btn) { btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i>"; btn.disabled = true; }
-        
-        const nP = Array.from(document.querySelectorAll('.rot-collab-perm-check:checked')).map(c => c.value);
-        try {
-            await setDoc(doc(db, "permessi_rotazioni", uid), { permessi_gestione: nP }, { merge: true });
-            alert("Permessi aggiornati con successo.");
-            window.chiudiModalRotazioni('rot-modal-permessi-collaboratore'); 
-            window.apriGestioneCollaboratoriRot();
-        } catch(e) { 
-            alert("Errore nel salvataggio dei permessi."); 
-            if(btn) { btn.innerHTML = "<i class='fa-solid fa-floppy-disk'></i> Salva Permessi"; btn.disabled = false; }
         }
     };
 

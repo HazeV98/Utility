@@ -338,9 +338,11 @@ window.aggiornaBadgeUI = (appId, count) => {
 window.controllaRichiesteSospese = async () => {
     if (!auth.currentUser || !globalIsAdmin) { window.aggiornaBadgeUI('rotazioni', 0); return; }
     try {
-        const q = query(collection(db, "permessi_rotazioni"), where("stato_richiesta", "==", "pending"));
-        const snap = await getDocs(q);
-        window.aggiornaBadgeUI('rotazioni', snap.size);
+        const token = await auth.currentUser.getIdToken();
+        const risposta = await fetch(`${BACKEND_URL}/api/rotazioni/gestione/conteggio`, { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!risposta.ok) throw new Error('Server rotazioni: errore ' + risposta.status);
+        const { richieste } = await risposta.json();
+        window.aggiornaBadgeUI('rotazioni', richieste);
     } catch(e) { console.error("Errore badge rotazioni:", e); }
 };
 

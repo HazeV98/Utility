@@ -405,7 +405,26 @@
         .setting-content { padding: 0 16px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; }
         .setting-content.open { padding: 16px; max-height: 2000px; border-top: 1px solid var(--border-color); overflow: visible; }
         
-    </style>
+            .home-dashboard{width:100%;margin:0 auto 24px;display:none;animation:slideInUpBouncy .45s ease both}
+.home-dashboard-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
+.home-dashboard-eyebrow{font-size:10px;font-weight:900;letter-spacing:.13em;color:var(--text-muted)}
+.home-dashboard-title{font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--text-main);margin-top:2px}
+.home-dashboard-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--surface);color:var(--primary);border:1px solid var(--border-color);box-shadow:var(--shadow-sm);font-size:18px}
+#home-dashboard-date .dash-header{margin:0 0 10px;padding:4px 8px;border:1px solid var(--border-color);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm)}
+#home-dashboard-turno .dash-card{margin:0 0 12px;text-align:left;padding:16px;border-radius:18px}
+#home-dashboard-turno #dash-card-turno-oggi{border-left:4px solid var(--primary)}
+#home-dashboard-turno .dash-turno-title{font-size:11px;letter-spacing:.08em;text-align:left}
+.home-dashboard-meteo-wrap{border:1px solid var(--border-color);background:var(--surface);border-radius:18px;padding:15px;box-shadow:var(--shadow-sm)}
+.home-dashboard-section-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--text-muted);margin:0 0 12px}
+.home-dashboard-dot{width:4px;height:4px;border-radius:50%;background:var(--text-muted);margin:0 2px}
+.home-dashboard-meteo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-dashboard-meteo-card{display:block;width:100%;min-width:0;border:1px solid var(--border-color);border-radius:14px;padding:13px;background:var(--surface-hover);color:var(--text-main);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.home-dashboard-meteo-label{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--text-muted);text-transform:uppercase}
+.home-dashboard-meteo-value{font-size:clamp(23px,5vw,32px);font-weight:900;color:var(--text-main);margin:8px 0 3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.home-dashboard-meteo-meta{font-size:11px;color:var(--text-muted);line-height:1.35}
+.home-dashboard-loading{font-size:12px;color:var(--text-muted);padding:16px;text-align:center}
+@media(max-width:480px){.home-dashboard{margin-bottom:20px}.home-dashboard-meteo-wrap{padding:12px}.home-dashboard-meteo-card{padding:11px}.home-dashboard-title{font-size:22px}}
+</style>
 </head>
 <body>
 
@@ -508,6 +527,13 @@
                 <i class="fa-solid fa-headset fa-bounce"></i> <span id="testo-segnalazione-banner"></span>
             </div>
 
+            <section id="home-dashboard" class="home-dashboard" style="display:none;" aria-label="Dashboard principale">
+                <div class="home-dashboard-heading"><div><div class="home-dashboard-eyebrow">IL TUO CRUSCOTTO</div><div class="home-dashboard-title">Oggi</div></div><span class="home-dashboard-mark"><i class="fa-solid fa-compass"></i></span></div>
+                <div id="home-dashboard-date"></div><div id="home-dashboard-turno"></div>
+                <div class="home-dashboard-meteo-wrap"><div class="home-dashboard-section-title"><i class="fa-solid fa-eye-low-vision"></i> VISIBILITÀ <span class="home-dashboard-dot"></span> <i class="fa-solid fa-water"></i> MAREA</div>
+                    <div id="home-dashboard-meteo"><div class="home-dashboard-loading"><i class="fa-solid fa-spinner fa-spin"></i> Caricamento dati meteo…</div></div>
+                </div>
+            </section>
             <div id="app-container" class="app-grid"></div>
         </div>
     </div> 
@@ -565,6 +591,18 @@
         <div class="color-picker-row"><label>Colore Basso</label><input type="color" id="set-col3"></div>
     </div>
 </div>
+
+            <div class="setting-category">
+                <div class="setting-header" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
+                    <span><i class="fa-solid fa-house-laptop" style="color:var(--primary); width:24px;"></i> Menu principale</span><i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="setting-content">
+                    <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;color:var(--text-main);font-weight:600;">
+                        <span style="display:flex;flex-direction:column;gap:4px;"><span>Mostra dashboard</span><small style="font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.4;">Mostra il turno, la visibilità e la marea direttamente nel menu e nasconde l'icona Dashboard.</small></span>
+                        <span class="bp-switch"><input type="checkbox" id="set-show-dashboard"><span class="bp-slider"></span></span>
+                    </label>
+                </div>
+            </div>
 
                         <!-- CATEGORIA SICUREZZA -->
             <div class="setting-category">

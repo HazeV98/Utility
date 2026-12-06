@@ -1630,6 +1630,28 @@ function renderSensoriPrincipali() {
         `;
     }).join("");
 
+    // Riepilogo compatto nel menu principale: usa gli stessi record e le stesse distanze del modulo Meteo.
+    const homeMeteo = document.getElementById("home-dashboard-meteo");
+    if (homeMeteo) {
+        const recVisibilita = (idx.visibilita || [])[0] || null;
+        const detVisibilita = formattaDettaglioRecord("visibilita", recVisibilita);
+        homeMeteo.innerHTML = `
+            <div class="home-dashboard-meteo-grid">
+                <button type="button" class="home-dashboard-meteo-card" onclick="window.apriTutteStazioniMeteo('visibilita')">
+                    <div class="home-dashboard-meteo-label"><i class="fa-solid fa-eye-low-vision"></i> Visibilità <span style="float:right;color:var(--primary);">${(idx.visibilita || []).length} staz. <i class="fa-solid fa-chevron-right"></i></span></div>
+                    <div class="home-dashboard-meteo-value">${esc(detVisibilita.principale)} <small style="font-size:14px;color:var(--text-muted);">${esc(detVisibilita.unita)}</small></div>
+                    <div class="home-dashboard-meteo-meta">${esc(detVisibilita.sub)}</div>
+                    ${renderFooter(recVisibilita)}
+                </button>
+                <button type="button" class="home-dashboard-meteo-card" onclick="window.apriTutteStazioniMeteo('marea')">
+                    <div class="home-dashboard-meteo-label"><i class="fa-solid fa-water"></i> Marea <span style="float:right;color:var(--primary);">${(idx.marea || []).length} staz. <i class="fa-solid fa-chevron-right"></i></span></div>
+                    <div class="home-dashboard-meteo-value">${esc(detMarea.principale)} <small style="font-size:14px;color:var(--text-muted);">${esc(detMarea.unita)}</small></div>
+                    <div class="home-dashboard-meteo-meta">${esc(detMarea.sub)}</div>
+                    ${renderFooter(recMarea)}
+                </button>
+            </div>`;
+    }
+
     const updCpsm = payload.stato?.ultimoAggiornamento
         ? new Date(payload.stato.ultimoAggiornamento).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })
         : null;

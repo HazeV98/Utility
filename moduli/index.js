@@ -708,7 +708,7 @@ window.salvaPreferenzeNotifiche = async () => {
 // GESTIONE LAYOUT GRAFICA - DOM NATIVO & EVENT DELEGATION
 // ============================================================================
 window.LayoutEngine = {
-    prefs: { c1: "#a9dfcd", c2: "#ffffff", c3: "#a4c5e3", theme: "system" },
+    prefs: { c1: "#a9dfcd", c2: "#ffffff", c3: "#a4c5e3", theme: "system", showDashboard: false },
     _eventsBound: false,
     init: async function(firebasePrefsStr) {
         let localStr = localStorage.getItem('preferenze_layout_haze');
@@ -720,6 +720,7 @@ window.LayoutEngine = {
                 if (parsed.c2) this.prefs.c2 = parsed.c2;
                 if (parsed.c3) this.prefs.c3 = parsed.c3;
                 if (parsed.theme) this.prefs.theme = parsed.theme;
+                if (typeof parsed.showDashboard === "boolean") this.prefs.showDashboard = parsed.showDashboard;
             } catch(e) {}
         }
         
@@ -745,6 +746,85 @@ window.LayoutEngine = {
         
         await window.caricaAppsConfig();
         this.render();
+    },
+    _dashboardMenuStarted: false,
+    _meteoMenuStarted: false,
+    _dashboardMenuNodes: null,
+    caricaPreferenzeUtente: function(raw) {
+        if (raw) {
+            try {
+                const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+                if (parsed && typeof parsed.showDashboard === "boolean") this.prefs.showDashboard = parsed.showDashboard;
+                if (parsed?.c1) this.prefs.c1 = parsed.c1;
+                if (parsed?.c2) this.prefs.c2 = parsed.c2;
+                if (parsed?.c3) this.prefs.c3 = parsed.c3;
+                if (parsed?.theme) this.prefs.theme = parsed.theme;
+            } catch (_) {}
+        }
+        localStorage.setItem("preferenze_layout_haze", JSON.stringify(this.prefs));
+        this.applicaGrafica();
+        this.popolaModaleImpostazioni();
+        this.render();
+        this.applicaDashboardMenu();
+    },
+    applicaDashboardMenu: async function() {
+        const home = document.getElementById("home-dashboard");
+        if (!home) return;
+        if (!this.prefs.showDashboard || !auth.currentUser) {
+            home.style.display = "none";
+            if (this._dashboardMenuNodes) {
+                for (const item of this._dashboardMenuNodes) {
+                    if (item.placeholder?.parentNode && item.node) {
+                        item.placeholder.parentNode.insertBefore(item.node, item.placeholder);
+                        item.placeholder.remove();
+                    }
+                }
+                this._dashboardMenuNodes = null;
+            }
+            return;
+        }
+        home.style.display = "block";
+        if (!this._dashboardMenuStarted) {
+            try {
+                const motore = await ModuliLazyLoader.avviaMotore("dashboard", false);
+                if (typeof motore === "function") await motore(db, auth, window.currentUserData);
+                this._dashboardMenuStarted = true;
+            } catch (e) {
+                console.error("Impossibile avviare la dashboard nel menu:", e);
+                return;
+            }
+        }
+        if (!this._meteoMenuStarted) {
+            try {
+                const motoreMeteo = await ModuliLazyLoader.avviaMotore("meteo", false);
+                if (typeof motoreMeteo === "function") await motoreMeteo();
+                this._meteoMenuStarted = true;
+            } catch (e) {
+                console.error("Impossibile avviare il riepilogo Meteo nel menu:", e);
+            }
+        }
+        if (this._meteoMenuStarted && window.aggiornaDatiSensoriMeteo) {
+            window.aggiornaDatiSensoriMeteo(true);
+        }
+        const modal = document.getElementById("modal-dashboard-main");
+        if (!modal) return;
+        if (!this._dashboardMenuNodes) {
+            const turno = document.getElementById("dash-card-turno-oggi");
+            const varianti = document.getElementById("dash-alert-varianti");
+            const date = modal.querySelector(".dash-header");
+            const dateHost = document.getElementById("home-dashboard-date");
+            const turnoHost = document.getElementById("home-dashboard-turno");
+            const nodes = [[date,dateHost],[varianti,turnoHost],[turno,turnoHost]];
+            this._dashboardMenuNodes = [];
+            for (const [node, host] of nodes) {
+                if (!node || !host) continue;
+                const placeholder = document.createComment("dashboard-home-placeholder");
+                node.parentNode.insertBefore(placeholder,node);
+                host.appendChild(node);
+                this._dashboardMenuNodes.push({node,placeholder});
+            }
+        }
+        modal.style.display = "none";
     },
     isDarkMode: function() {
         if (this.prefs.theme === 'dark') return true;
@@ -773,6 +853,8 @@ window.LayoutEngine = {
             document.getElementById('set-col2').value = this.prefs.c2;
             document.getElementById('set-col3').value = this.prefs.c3;
             document.getElementById('set-theme').value = this.prefs.theme || 'system';
+            const dashToggle = document.getElementById("set-show-dashboard");
+            if (dashToggle) dashToggle.checked = !!this.prefs.showDashboard;
         }
     },
         render: function() {
@@ -783,6 +865,7 @@ window.LayoutEngine = {
         let visualIndex = 0; // <-- NUOVO CONTATORE AGGIUNTO QUI
 
         window.DYNAMIC_APPS.forEach((app) => { // <-- Tolto l'index dal ciclo
+            if (this.prefs.showDashboard && app.id === "dashboard") return;
             const cond = app.conditions || [app.condition].filter(Boolean);
             const excl = app.excludeConditions || [];
             const isVisibleByCond = () => {
@@ -872,10 +955,13 @@ window.LayoutEngine = {
         this.prefs.c1 = document.getElementById('set-col1').value; 
         this.prefs.c2 = document.getElementById('set-col2').value; 
         this.prefs.c3 = document.getElementById('set-col3').value;
-        this.prefs.theme = document.getElementById('set-theme').value; 
+        this.prefs.theme = document.getElementById('set-theme').value;
+        this.prefs.showDashboard = !!document.getElementById("set-show-dashboard")?.checked; 
         this.applicaGrafica(); 
         window.chiudiModal('settingsModal'); 
         this.sincronizzaConFirebase();
+        this.render();
+        this.applicaDashboardMenu();
     },
     sincronizzaConFirebase: async function() {
         const str = JSON.stringify(this.prefs); 
@@ -1678,6 +1764,7 @@ onAuthStateChanged(auth, async (user) => {
             const dati = await window.verificaProfilo(user); // null se il server non è raggiungibile
             let safeData = { ...cachedData, ...(dati || {}), ...(window.profiloInRegistrazione || {}) };
             window.currentUserData = safeData; 
+            if (window.LayoutEngine?.caricaPreferenzeUtente) window.LayoutEngine.caricaPreferenzeUtente(safeData.preferenze_layout);
             globalIsCollab = safeData.ruolo === 'collaborator';
             globalIsVip = safeData.ruolo === 'vip';
 
@@ -1753,6 +1840,7 @@ window.apriCartella = (folderName) => {
 
     const apps = window.DYNAMIC_APPS.filter(a => a.folder === folderName);
     apps.forEach((app, index) => {
+        if (window.LayoutEngine?.prefs?.showDashboard && app.id === "dashboard") return;
         const cond = app.conditions || [app.condition].filter(Boolean);
         const excl = app.excludeConditions || [];
         const isExcluded = (excl.includes('admin') && globalIsAdmin) ||

@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, GoogleAuthProvider, deleteUser, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, deleteUser, sendPasswordResetEmail, EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, verifyBeforeUpdateEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, getDocFromServer, collection, getDocs, query, orderBy, deleteDoc, where, Timestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { getMessaging, getToken, deleteToken, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
@@ -1425,6 +1425,90 @@ window.eliminaAccount = async () => {
         } else {
             alert("Si è verificato un errore durante l'eliminazione dell'account: " + error.message);
         }
+    }
+};
+
+// ============================================================================
+ // CAMBIO EMAIL ACCOUNT (Firebase Authentication)
+ // La nuova email viene applicata solo dopo la verifica del link inviato da Firebase.
+ // ============================================================================
+window.apriCambioEmail = () => {
+    const user = auth.currentUser;
+    if (!user) { alert("Devi effettuare l'accesso per modificare l'email."); return; }
+
+    const providerIds = (user.providerData || []).map(p => p.providerId);
+    const usaPassword = providerIds.includes("password");
+    const usaGoogle = providerIds.includes("google.com");
+
+    document.getElementById("changeEmailCurrent").value = user.email || "";
+    document.getElementById("changeEmailNew").value = "";
+    document.getElementById("changeEmailPassword").value = "";
+    document.getElementById("changeEmailPasswordWrap").style.display = usaPassword ? "block" : "none";
+    document.getElementById("changeEmailGoogleInfo").style.display = (!usaPassword && usaGoogle) ? "block" : "none";
+
+    if (!usaPassword && !usaGoogle) {
+        alert("Il metodo di accesso di questo account non è gestito automaticamente per la riconferma. Contatta l'amministratore.");
+        return;
+    }
+    window.apriModal("changeEmailModal");
+};
+
+window.confermaCambioEmail = async () => {
+    const user = auth.currentUser;
+    if (!user) { alert("Sessione non valida. Effettua nuovamente l'accesso."); return; }
+
+    const nuovoIndirizzo = document.getElementById("changeEmailNew").value.trim();
+    const password = document.getElementById("changeEmailPassword").value;
+    const providerIds = (user.providerData || []).map(p => p.providerId);
+    const usaPassword = providerIds.includes("password");
+    const usaGoogle = providerIds.includes("google.com");
+    const pulsante = document.getElementById("changeEmailSubmit");
+
+    if (!nuovoIndirizzo || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nuovoIndirizzo)) {
+        alert("Inserisci un indirizzo email valido."); return;
+    }
+    if (nuovoIndirizzo.toLowerCase() === (user.email || "").toLowerCase()) {
+        alert("Il nuovo indirizzo coincide con quello attuale."); return;
+    }
+    if (usaPassword && !password) {
+        alert("Inserisci la password attuale per confermare la tua identità."); return;
+    }
+
+    pulsante.disabled = true;
+    pulsante.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Invio in corso...';
+    try {
+        // Firebase richiede una riautenticazione recente per modificare l'email.
+        if (usaPassword) {
+            const credenziale = EmailAuthProvider.credential(user.email, password);
+            await reauthenticateWithCredential(user, credenziale);
+        } else if (usaGoogle) {
+            await reauthenticateWithPopup(user, provider);
+        }
+
+        await verifyBeforeUpdateEmail(user, nuovoIndirizzo, {
+            url: window.location.origin + window.location.pathname,
+            handleCodeInApp: false
+        });
+
+        window.chiudiModal("changeEmailModal");
+        alert("Email di verifica inviata a " + nuovoIndirizzo + ". Apri il messaggio ricevuto e conferma il nuovo indirizzo. L'account continuerà a usare l'email attuale fino alla verifica.");
+    } catch (error) {
+        console.error("Errore durante il cambio email:", error);
+        const messaggi = {
+            "auth/invalid-email": "L'indirizzo email inserito non è valido.",
+            "auth/email-already-in-use": "Questo indirizzo email è già associato a un altro account.",
+            "auth/weak-password": "La password inserita non è valida.",
+            "auth/wrong-password": "La password attuale non è corretta.",
+            "auth/invalid-credential": "Le credenziali inserite non sono corrette.",
+            "auth/requires-recent-login": "Per sicurezza, accedi nuovamente e riprova.",
+            "auth/too-many-requests": "Troppi tentativi. Attendi qualche minuto e riprova.",
+            "auth/popup-closed-by-user": "La finestra di accesso Google è stata chiusa prima della conferma.",
+            "auth/unauthorized-continue-uri": "Dominio non autorizzato nelle impostazioni Firebase Authentication."
+        };
+        alert(messaggi[error.code] || ("Impossibile avviare il cambio email: " + (error.message || "errore sconosciuto")));
+    } finally {
+        pulsante.disabled = false;
+        pulsante.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Invia verifica';
     }
 };
 

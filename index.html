@@ -369,7 +369,7 @@
         .bp-btn-quick { background-color: var(--surface); color: var(--danger); border: 2px solid var(--danger); width: 58px; height: 58px; border-radius: 50%; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: var(--shadow-sm); }
         .bp-btn-quick:active { background-color: var(--danger); color: white; transform: scale(0.90); }
         .bp-integration-box { background: var(--surface); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); margin-bottom: 8px;}
-        .bp-switch { position: relative; display: inline-block; width: 54px; height: 30px; }
+        .bp-switch { position: relative; display: inline-block; width: 54px; min-width: 54px; height: 30px; flex: 0 0 54px; }
         .bp-switch input { opacity: 0; width: 0; height: 0; }
         .bp-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); transition: .4s; border-radius: 34px; }
         .bp-slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);}
@@ -405,25 +405,20 @@
         .setting-content { padding: 0 16px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; }
         .setting-content.open { padding: 16px; max-height: 2000px; border-top: 1px solid var(--border-color); overflow: visible; }
         
-            .home-dashboard{width:100%;margin:0 auto 24px;display:none;animation:slideInUpBouncy .45s ease both}
-.home-dashboard-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}
-.home-dashboard-eyebrow{font-size:10px;font-weight:900;letter-spacing:.13em;color:var(--text-muted)}
-.home-dashboard-title{font-size:24px;font-weight:900;letter-spacing:-.04em;color:var(--text-main);margin-top:2px}
-.home-dashboard-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--surface);color:var(--primary);border:1px solid var(--border-color);box-shadow:var(--shadow-sm);font-size:18px}
-#home-dashboard-date .dash-header{margin:0 0 10px;padding:4px 8px;border:1px solid var(--border-color);border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm)}
-#home-dashboard-turno .dash-card{margin:0 0 12px;text-align:left;padding:16px;border-radius:18px}
+            .home-dashboard{width:100%;margin:0 auto 12px;display:none;animation:slideInUpBouncy .45s ease both}
+#home-dashboard-date .dash-header{margin:0 0 8px;padding:3px 6px;border:1px solid var(--border-color);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm)}
+#home-dashboard-turno .dash-card{margin:0 0 8px;text-align:left;padding:11px 12px;border-radius:14px}
 #home-dashboard-turno #dash-card-turno-oggi{border-left:4px solid var(--primary)}
 #home-dashboard-turno .dash-turno-title{font-size:11px;letter-spacing:.08em;text-align:left}
-.home-dashboard-meteo-wrap{border:1px solid var(--border-color);background:var(--surface);border-radius:18px;padding:15px;box-shadow:var(--shadow-sm)}
-.home-dashboard-section-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.06em;color:var(--text-muted);margin:0 0 12px}
-.home-dashboard-dot{width:4px;height:4px;border-radius:50%;background:var(--text-muted);margin:0 2px}
-.home-dashboard-meteo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.home-dashboard-meteo-card{display:block;width:100%;min-width:0;border:1px solid var(--border-color);border-radius:14px;padding:13px;background:var(--surface-hover);color:var(--text-main);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.home-dashboard-meteo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-dashboard-meteo-card{display:block;width:100%;min-width:0;border:1px solid var(--border-color);border-radius:12px;padding:10px;background:var(--surface);color:var(--text-main);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
 .home-dashboard-meteo-label{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--text-muted);text-transform:uppercase}
-.home-dashboard-meteo-value{font-size:clamp(23px,5vw,32px);font-weight:900;color:var(--text-main);margin:8px 0 3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.home-dashboard-meteo-meta{font-size:11px;color:var(--text-muted);line-height:1.35}
-.home-dashboard-loading{font-size:12px;color:var(--text-muted);padding:16px;text-align:center}
-@media(max-width:480px){.home-dashboard{margin-bottom:20px}.home-dashboard-meteo-wrap{padding:12px}.home-dashboard-meteo-card{padding:11px}.home-dashboard-title{font-size:22px}}
+.home-dashboard-meteo-value{font-size:clamp(21px,5vw,28px);font-weight:900;color:var(--text-main);margin:5px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.home-dashboard-meteo-meta{font-size:11px;color:var(--text-muted);line-height:1.3}
+.home-dashboard-loading{font-size:12px;color:var(--text-muted);padding:8px;text-align:center}
+#home-dashboard[style*="block"] + #app-container{row-gap:18px;padding-top:4px}
+#home-dashboard[style*="block"] + #app-container .app-icon{margin-bottom:7px}
+@media(max-width:480px){.home-dashboard{margin-bottom:10px}.home-dashboard-meteo-card{padding:9px}}
 </style>
 </head>
 <body>
@@ -528,11 +523,9 @@
             </div>
 
             <section id="home-dashboard" class="home-dashboard" style="display:none;" aria-label="Dashboard principale">
-                <div class="home-dashboard-heading"><div><div class="home-dashboard-eyebrow">IL TUO CRUSCOTTO</div><div class="home-dashboard-title">Oggi</div></div><span class="home-dashboard-mark"><i class="fa-solid fa-compass"></i></span></div>
-                <div id="home-dashboard-date"></div><div id="home-dashboard-turno"></div>
-                <div class="home-dashboard-meteo-wrap"><div class="home-dashboard-section-title"><i class="fa-solid fa-eye-low-vision"></i> VISIBILITÀ <span class="home-dashboard-dot"></span> <i class="fa-solid fa-water"></i> MAREA</div>
-                    <div id="home-dashboard-meteo"><div class="home-dashboard-loading"><i class="fa-solid fa-spinner fa-spin"></i> Caricamento dati meteo…</div></div>
-                </div>
+                <div id="home-dashboard-date"></div>
+                <div id="home-dashboard-turno"></div>
+                <div id="home-dashboard-meteo"><div class="home-dashboard-loading"><i class="fa-solid fa-spinner fa-spin"></i> Caricamento dati meteo…</div></div>
             </section>
             <div id="app-container" class="app-grid"></div>
         </div>
@@ -599,7 +592,7 @@
                 <div class="setting-content">
                     <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;color:var(--text-main);font-weight:600;">
                         <span style="display:flex;flex-direction:column;gap:4px;"><span>Mostra dashboard</span><small style="font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.4;">Mostra il turno, la visibilità e la marea direttamente nel menu e nasconde l'icona Dashboard.</small></span>
-                        <span class="bp-switch"><input type="checkbox" id="set-show-dashboard"><span class="bp-slider"></span></span>
+                        <span class="bp-switch"><input type="checkbox" id="set-show-dashboard" checked><span class="bp-slider"></span></span>
                     </label>
                 </div>
             </div>

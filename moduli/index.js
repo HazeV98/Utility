@@ -708,19 +708,25 @@ window.salvaPreferenzeNotifiche = async () => {
 // GESTIONE LAYOUT GRAFICA - DOM NATIVO & EVENT DELEGATION
 // ============================================================================
 window.LayoutEngine = {
-    prefs: { c1: "#a9dfcd", c2: "#ffffff", c3: "#a4c5e3", theme: "system", showDashboard: false },
+    prefs: { c1: "#a9dfcd", c2: "#ffffff", c3: "#a4c5e3", theme: "system", showDashboard: true },
     _eventsBound: false,
     init: async function(firebasePrefsStr) {
-        let localStr = localStorage.getItem('preferenze_layout_haze');
-        let targetStr = firebasePrefsStr || localStr;
-        if (targetStr) {
-            try { 
-                let parsed = JSON.parse(targetStr);
+        const localStr = localStorage.getItem('preferenze_layout_haze');
+        // Applica prima le preferenze locali e poi quelle Firebase.
+        // Una preferenza esplicita false viene mantenuta; il default true vale
+        // soltanto quando nessuna delle due fonti contiene showDashboard.
+        for (const source of [localStr, firebasePrefsStr]) {
+            if (!source) continue;
+            try {
+                const parsed = typeof source === "string" ? JSON.parse(source) : source;
+                if (!parsed || typeof parsed !== "object") continue;
                 if (parsed.c1) this.prefs.c1 = parsed.c1;
                 if (parsed.c2) this.prefs.c2 = parsed.c2;
                 if (parsed.c3) this.prefs.c3 = parsed.c3;
                 if (parsed.theme) this.prefs.theme = parsed.theme;
-                if (typeof parsed.showDashboard === "boolean") this.prefs.showDashboard = parsed.showDashboard;
+                if (typeof parsed.showDashboard === "boolean") {
+                    this.prefs.showDashboard = parsed.showDashboard;
+                }
             } catch(e) {}
         }
         

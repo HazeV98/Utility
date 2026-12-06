@@ -26,7 +26,7 @@ const CSS = `
 .tv-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; }
 .tv-overlay.aperto { display: flex; }
 #tv-turno-overlay { z-index: var(--tv-z-turno, 9000); }
-#tv-img-overlay { z-index: 9999; background: rgba(0,0,0,0.9); }
+#tv-img-overlay { z-index: 9999; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); overflow: hidden; }
 #tv-corsa-overlay { z-index: 10000; align-items: flex-end; }
 @media (min-width: 600px) { #tv-corsa-overlay { align-items: center; } }
 
@@ -142,8 +142,12 @@ const CSS = `
 
 let pz = null;
 let imgFallback = "";
+let currentImgSrc = "";
+let richiestaImg = 0;
 let richiestaCorsa = 0;
 let vistaModale = null;
+let cacheMappaTurni = null;
+let promiseMappaTurni = null;
 const cacheCorse = new Map();
 
 function ensureUI() {
@@ -167,10 +171,22 @@ function ensureUI() {
         </div>
 
         <div id="tv-img-overlay" class="tv-overlay">
-            <div id="tv-img-box" style="width:100%; height:100%; display:flex; justify-content:center; align-items:center; overflow:hidden; position:relative;">
-                <i class="fa-solid fa-xmark" data-tv-chiudi="img" style="position:absolute; right:20px; top:20px; font-size:30px; cursor:pointer; color:white; z-index:10; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));"></i>
-                <img id="tv-img" style="max-width:100%; max-height:100vh; object-fit:contain; transition:transform 0.2s;" src="">
+            <i class="fa-solid fa-xmark" data-tv-chiudi="img" style="position: absolute; top: calc(20px + env(safe-area-inset-top, 0px)); right: 24px; font-size: 32px; color: white; cursor: pointer; text-shadow: 0 2px 10px rgba(0,0,0,0.5); z-index: 10; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'"></i>
+
+            <div id="tv-img-box" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:20px; padding-bottom:90px; overflow:hidden; position:relative; box-sizing:border-box;">
+                <div id="tv-img-spinner" style="display:none; align-items:center; justify-content:center; color:white; font-size:32px; height:40vh;">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                </div>
+                <img id="tv-img" style="display:none; max-width:100%; max-height:70vh; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,0.5); object-fit:contain; background:white;" src="">
+
+                <div style="position: relative; z-index: 10; margin-top: 20px; background: rgba(242,166,0,0.9); color: #fff; padding: 12px 20px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; text-align: center; max-width: 90%; box-shadow: 0 4px 15px rgba(242,166,0,0.3); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 16px;"></i> Controllare sempre la presenza di eventuali varianti.
+                </div>
             </div>
+
+            <button type="button" id="tv-btn-scarica" style="position: absolute; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); background: var(--primary); color: white; border: none; padding: 14px 28px; border-radius: 30px; font-weight: 700; font-size: 15px; box-shadow: 0 8px 25px var(--primary-glow); cursor: pointer; z-index: 10; transition: all 0.2s; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-download" style="font-size: 18px;"></i> Scarica Turno
+            </button>
         </div>
 
         <div id="tv-corsa-overlay" class="tv-overlay">
@@ -201,6 +217,11 @@ function ensureUI() {
         else if (ev.target.id === 'tv-img-overlay' || ev.target.id === 'tv-img-box') chiudi('img');
     });
 
+    document.getElementById('tv-btn-scarica').addEventListener('click', ev => {
+        ev.stopPropagation();
+        scaricaImmagineTurnoView();
+    });
+
     document.addEventListener('keydown', ev => {
         if (ev.key !== 'Escape') return;
 
@@ -220,6 +241,17 @@ function ensureUI() {
     initPanzoom();
 }
 
+function scaricaImmagineTurnoView() {
+    const src = currentImgSrc || document.getElementById('tv-img')?.getAttribute('src');
+    if (!src) return;
+    const a = document.createElement('a');
+    a.href = src;
+    a.download = src.split('/').pop().split('?')[0] || 'turno.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
 function chiudi(cosa) {
     if (cosa === 'turno') {
         document.getElementById('tv-turno-overlay').classList.remove('aperto');
@@ -227,8 +259,20 @@ function chiudi(cosa) {
         richiestaCorsa++;
         document.getElementById('tv-corsa-overlay').classList.remove('aperto');
     } else if (cosa === 'img') {
-        document.getElementById('tv-img-overlay').classList.remove('aperto');
-        document.getElementById('tv-img').removeAttribute('src');
+        richiestaImg++;
+        currentImgSrc = "";
+        imgFallback = "";
+        const overlay = document.getElementById('tv-img-overlay');
+        const img = document.getElementById('tv-img');
+        const spinner = document.getElementById('tv-img-spinner');
+        if (overlay) overlay.classList.remove('aperto');
+        if (img) {
+            img.onload = null;
+            img.onerror = null;
+            img.removeAttribute('src');
+            img.style.display = 'none';
+        }
+        if (spinner) spinner.style.display = 'none';
         if (pz) pz.reset();
     }
 }
@@ -329,21 +373,85 @@ function formattaCodiceTurno(linea, numero, isMarinaio) {
 // ==========================================
 // 3. IMMAGINE DEL TURNO
 // ==========================================
-export async function apriImmagineTurno(codice, dateStr) {
-    ensureUI();
+function caricaMappaImmagini() {
+    if (cacheMappaTurni) return Promise.resolve(cacheMappaTurni);
+    if (promiseMappaTurni) return promiseMappaTurni;
 
-    let dati;
+    promiseMappaTurni = fetch('mappa_file.json?t=' + Date.now())
+        .then(res => {
+            if (!res.ok) throw new Error('Mappa file non trovata');
+            return res.json();
+        })
+        .then(dati => {
+            const albero = Array.isArray(dati?.albero) ? dati.albero : [];
+            const perCartella = new Map();
+
+            for (const p of albero) {
+                if (!p.startsWith('turni_')) continue;
+                const parti = p.split('/');
+                if (parti.length !== 2) continue;
+                const [dir, nomeFile] = parti;
+                if (!/^turni_\d{4}-\d{2}-\d{2}$/.test(dir)) continue;
+                if (!/\.(jpg|jpeg|png)$/i.test(nomeFile)) continue;
+
+                const dataCartella = dir.slice('turni_'.length);
+                if (!perCartella.has(dataCartella)) perCartella.set(dataCartella, []);
+                perCartella.get(dataCartella).push({
+                    nome: nomeFile,
+                    base: nomeFile.replace(/\.[^/.]+$/, '').toUpperCase()
+                });
+            }
+
+            const dateOrdinate = [...perCartella.keys()].sort();
+            cacheMappaTurni = { dateOrdinate, perCartella };
+            return cacheMappaTurni;
+        })
+        .catch(err => {
+            promiseMappaTurni = null;
+            throw err;
+        });
+
+    return promiseMappaTurni;
+}
+
+async function risolviPercorsoImmagine(codice, dateStr) {
+    const cod = String(codice || '').trim().toUpperCase();
+    const dSelezionata = stringToNum(dateStr);
 
     try {
-        dati = await caricaDatiTurni();
-    } catch (err) {
-        console.error("Errore dati turni", err);
-        alert("Immagine non disponibile.");
-        return;
+        const mappa = await caricaMappaImmagini();
+        if (mappa.dateOrdinate.length > 0) {
+            let dataAttiva = mappa.dateOrdinate[0];
+            for (let i = mappa.dateOrdinate.length - 1; i >= 0; i--) {
+                if (dSelezionata >= stringToNum(mappa.dateOrdinate[i])) {
+                    dataAttiva = mappa.dateOrdinate[i];
+                    break;
+                }
+            }
+
+            const files = mappa.perCartella.get(dataAttiva) || [];
+            const candidati = files.filter(f =>
+                f.base === cod ||
+                f.base.startsWith(cod + '_') ||
+                f.base.startsWith(cod + '-') ||
+                (f.base.startsWith(cod) && /^[A-Z]$/.test(f.base.slice(cod.length)))
+            );
+
+            // Se esiste un solo file immagine per quel turno, non serve scaricare tutto il db JSON
+            if (candidati.length === 1) {
+                const scelto = candidati[0];
+                return {
+                    percorso: `turni_${dataAttiva}/${scelto.nome}`,
+                    fallback: scelto.base !== cod ? `turni_${dataAttiva}/${cod}.jpg` : ''
+                };
+            }
+        }
+    } catch (_) {
+        // Fallback sul calcolo completo tramite caricaDatiTurni()
     }
 
+    const dati = await caricaDatiTurni();
     const db = dati.db || {};
-    const dSelezionata = stringToNum(dateStr);
     const dateChiavi = Object.keys(db).sort();
 
     let dbCorrente = {};
@@ -358,29 +466,73 @@ export async function apriImmagineTurno(codice, dateStr) {
     }
 
     const chiave = trovaChiaveEsatta(dbCorrente, codice, dateStr);
-    let percorso = `turni_${dataAttiva}/${chiave}.jpg`;
+    return {
+        percorso: `turni_${dataAttiva}/${chiave}.jpg`,
+        fallback: `turni_${dataAttiva}/${codice}.jpg`
+    };
+}
 
-    imgFallback = `turni_${dataAttiva}/${codice}.jpg`;
+export async function apriImmagineTurno(codice, dateStr) {
+    ensureUI();
 
+    const mio = ++richiestaImg;
+    const overlay = document.getElementById('tv-img-overlay');
     const img = document.getElementById('tv-img');
+    const spinner = document.getElementById('tv-img-spinner');
+
+    currentImgSrc = "";
+    imgFallback = "";
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    if (spinner) spinner.style.display = 'flex';
+
+    // Mostra subito il visualizzatore senza attendere il caricamento dei dati
+    overlay.classList.add('aperto');
+    initPanzoom();
+    if (pz) pz.reset();
+
+    let risolto;
+    try {
+        risolto = await risolviPercorsoImmagine(codice, dateStr);
+    } catch (err) {
+        if (mio !== richiestaImg) return;
+        console.error("Errore dati turni", err);
+        alert("Immagine non disponibile.");
+        chiudi('img');
+        return;
+    }
+
+    if (mio !== richiestaImg) return;
+
+    currentImgSrc = risolto.percorso;
+    imgFallback = risolto.fallback;
+
+    img.onload = function () {
+        if (mio !== richiestaImg) return;
+        if (spinner) spinner.style.display = 'none';
+        img.style.display = 'block';
+        if (pz) pz.reset();
+    };
 
     img.onerror = function () {
-        if (imgFallback) {
-            img.src = imgFallback;
+        if (mio !== richiestaImg) return;
+        if (imgFallback && imgFallback !== currentImgSrc) {
+            const nextSrc = imgFallback;
             imgFallback = "";
+            currentImgSrc = nextSrc;
+            img.src = nextSrc;
         } else {
+            img.onload = null;
             img.onerror = null;
+            if (spinner) spinner.style.display = 'none';
             alert("Immagine non disponibile sul server.");
             chiudi('img');
         }
     };
 
-    img.src = percorso;
-
-    document.getElementById('tv-img-overlay').classList.add('aperto');
-
-    initPanzoom();
-    if (pz) pz.reset();
+    img.src = risolto.percorso;
 }
 
 // ==========================================
@@ -525,6 +677,7 @@ async function apriCorsa(act, data) {
 // ==========================================
 export function creaVistaTurno(container, { espansa = false } = {}) {
     ensureUI();
+    caricaMappaImmagini().catch(() => {});
 
     container.innerHTML = `
         <div class="tv-loading" style="display:none; padding:20px 0; text-align:center;">
@@ -1020,4 +1173,3 @@ export function chiudiTurno() {
 
 // Comodo per i moduli che usano onclick inline
 window.apriTurnoView = apriTurno;
- 

@@ -5,19 +5,17 @@
 //     import { apriTurno } from "./turno-view.js";
 //     apriTurno({ codice: "4P03", data: "2026-10-09" });
 //
-// Uso incorporato in una card (come fa la dashboard):
+// Uso incorporato in una card:
 //     import { creaVistaTurno } from "./turno-view.js";
 //     const vista = creaVistaTurno(document.getElementById("mio-contenitore"));
 //     vista.carica({ codice: "4P03", data: "2026-10-09" });
 //
-// Contiene: riepilogo (parti, luoghi, durata), timeline delle attività con
-// evidenza di quella in corso, finestra fermate/orari delle corse (API),
-// pulsante e visualizzatore dell'immagine del turno (con Panzoom).
+// Contiene: riepilogo, timeline, corse, immagine del turno e Panzoom.
 // ==========================================================================
 import {
     API_URL, TURNI_SENZA_CORSE, stringToNum, esc, getLineStyle,
     trovaChiaveEsatta, unisciRebecchini, caricaDatiTurni
-} from "./turni-core.js"; // sempre con questo stesso percorso, come calendario/dashboard/gps
+} from "./turni-core.js";
 
 const e = v => esc(String(v ?? ''));
 
@@ -41,8 +39,45 @@ const CSS = `
 
 .tv-head-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
 .tv-val { font-size: 36px; font-weight: 900; color: var(--primary); margin: 0; line-height: 1; }
+
+.tv-head-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
 .tv-btn-img { background: rgba(128,128,128,0.1); color: var(--primary); border: none; width: 42px; height: 42px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
 .tv-btn-img:hover { background: var(--primary); color: white; }
+
+.tv-btn-expand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(128,128,128,0.1);
+    color: var(--text-muted);
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.tv-btn-expand:active {
+    background: rgba(128,128,128,0.2);
+}
+
+.tv-btn-expand i {
+    transition: transform 0.25s;
+}
+
+.tv-btn-expand.expanded i {
+    transform: rotate(180deg);
+}
+
 .tv-avviso { background: rgba(255,193,7,0.1); border: 1px solid #ffc107; padding: 10px; border-radius: var(--radius-sm, 12px); color: #856404; font-size: 13px; font-weight: bold; text-align: left; margin-bottom: 15px; }
 
 .tv-locations { display: flex; justify-content: space-between; align-items: center; background: rgba(128,128,128,0.05); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; margin-bottom: 10px; text-align: center; }
@@ -55,10 +90,6 @@ const CSS = `
 .tv-part-loc { text-align: center; flex: 1; }
 .tv-part-time { font-size: 18px; font-weight: 800; color: var(--text-main, var(--text)); }
 .tv-part-place { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 3px; }
-
-.tv-expand { text-align: center; color: var(--text-muted); cursor: pointer; padding: 10px 0 0 0; margin-top: 10px; border-top: 1px solid var(--border-color); font-size: 20px; }
-.tv-expand i { transition: transform 0.3s; }
-.tv-expand.expanded i { transform: rotate(180deg); }
 
 .tv-timeline { position: relative; padding-left: 20px; text-align: left; margin-top: 15px; }
 .tv-timeline::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; background: var(--border-color); }
@@ -109,7 +140,7 @@ const CSS = `
 .tv-corsa-legenda { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
 `;
 
-let pz = null;                 // istanza Panzoom
+let pz = null;
 let imgFallback = "";
 let richiestaCorsa = 0;
 let vistaModale = null;
@@ -117,6 +148,7 @@ const cacheCorse = new Map();
 
 function ensureUI() {
     if (document.getElementById('tv-root')) return;
+
     document.body.insertAdjacentHTML('beforeend', `
     <div id="tv-root">
         <style>${CSS}</style>
@@ -156,10 +188,14 @@ function ensureUI() {
     </div>`);
 
     const root = document.getElementById('tv-root');
+
     root.addEventListener('click', ev => {
         const btn = ev.target.closest('[data-tv-chiudi]');
-        if (btn) { chiudi(btn.dataset.tvChiudi); return; }
-        // click sullo sfondo
+        if (btn) {
+            chiudi(btn.dataset.tvChiudi);
+            return;
+        }
+
         if (ev.target.id === 'tv-turno-overlay') chiudi('turno');
         else if (ev.target.id === 'tv-corsa-overlay') chiudi('corsa');
         else if (ev.target.id === 'tv-img-overlay' || ev.target.id === 'tv-img-box') chiudi('img');
@@ -167,9 +203,17 @@ function ensureUI() {
 
     document.addEventListener('keydown', ev => {
         if (ev.key !== 'Escape') return;
-        for (const [id, nome] of [['tv-corsa-overlay', 'corsa'], ['tv-img-overlay', 'img'], ['tv-turno-overlay', 'turno']]) {
+
+        for (const [id, nome] of [
+            ['tv-corsa-overlay', 'corsa'],
+            ['tv-img-overlay', 'img'],
+            ['tv-turno-overlay', 'turno']
+        ]) {
             const el = document.getElementById(id);
-            if (el && el.classList.contains('aperto')) { chiudi(nome); return; }
+            if (el && el.classList.contains('aperto')) {
+                chiudi(nome);
+                return;
+            }
         }
     });
 
@@ -177,9 +221,12 @@ function ensureUI() {
 }
 
 function chiudi(cosa) {
-    if (cosa === 'turno') document.getElementById('tv-turno-overlay').classList.remove('aperto');
-    else if (cosa === 'corsa') { richiestaCorsa++; document.getElementById('tv-corsa-overlay').classList.remove('aperto'); }
-    else if (cosa === 'img') {
+    if (cosa === 'turno') {
+        document.getElementById('tv-turno-overlay').classList.remove('aperto');
+    } else if (cosa === 'corsa') {
+        richiestaCorsa++;
+        document.getElementById('tv-corsa-overlay').classList.remove('aperto');
+    } else if (cosa === 'img') {
         document.getElementById('tv-img-overlay').classList.remove('aperto');
         document.getElementById('tv-img').removeAttribute('src');
         if (pz) pz.reset();
@@ -188,8 +235,10 @@ function chiudi(cosa) {
 
 function initPanzoom() {
     if (pz || typeof Panzoom === 'undefined') return;
+
     const img = document.getElementById('tv-img');
     if (!img) return;
+
     pz = Panzoom(img, { maxScale: 5, minScale: 1 });
     document.getElementById('tv-img-box').addEventListener('wheel', pz.zoomWithWheel);
 
@@ -197,49 +246,83 @@ function initPanzoom() {
         if (pz.getScale() < 1.1) pz.zoom(1.75, { animate: true });
         else pz.reset({ animate: true });
     };
+
     let lastTap = 0, isPinching = false;
-    img.addEventListener('touchstart', ev => { if (ev.touches.length > 1) isPinching = true; });
+
+    img.addEventListener('touchstart', ev => {
+        if (ev.touches.length > 1) isPinching = true;
+    });
+
     img.addEventListener('touchend', ev => {
-        if (isPinching) { if (ev.touches.length === 0) setTimeout(() => isPinching = false, 300); return; }
+        if (isPinching) {
+            if (ev.touches.length === 0) setTimeout(() => isPinching = false, 300);
+            return;
+        }
+
         const now = Date.now(), delta = now - lastTap;
-        if (delta < 300 && delta > 0) { zoomToggle(); if (ev.cancelable) ev.preventDefault(); }
+
+        if (delta < 300 && delta > 0) {
+            zoomToggle();
+            if (ev.cancelable) ev.preventDefault();
+        }
+
         lastTap = now;
     });
+
     img.addEventListener('dblclick', zoomToggle);
 }
 
 // ==========================================
 // 2. HELPER
 // ==========================================
-function dataIt(iso) { return iso.split('-').reverse().join('/'); }
+function dataIt(iso) {
+    return iso.split('-').reverse().join('/');
+}
 
 function verificaSeMarinaio(codiceInput) {
     if (!codiceInput) return false;
+
     const cod = String(codiceInput).trim().toUpperCase();
+
     if (/^[1-9]B\d{2}$/.test(cod)) return true;
+
     const match = cod.match(/^([A-Z0-9]+?)(\d{2})$/);
+
     if (match) {
         const prefisso = match[1];
         const num = parseInt(match[2], 10);
+
         if (/^[1-9][CP]$/.test(prefisso)) return false;
         if (prefisso === "PO") return true;
         if (num >= 50) return true;
     }
+
     return false;
 }
 
 function formattaCodiceTurno(linea, numero, isMarinaio) {
     if (!linea || numero === undefined || numero === null) return "";
+
     const lineaBase = String(linea).trim().toUpperCase();
     let num = parseInt(numero, 10);
+
     if (isNaN(num)) return `${lineaBase}${numero}`;
+
     const matchSingola = lineaBase.match(/^([1-9])(?:\.\d+)?$/);
+
     if (matchSingola) {
         const numLinea = matchSingola[1];
-        const lettera = isMarinaio ? "B" : ((numLinea === "1" || numLinea === "2") ? "C" : "P");
+        const lettera = isMarinaio
+            ? "B"
+            : ((numLinea === "1" || numLinea === "2") ? "C" : "P");
+
         return `${numLinea}${lettera}${String(num).padStart(2, "0")}`;
     }
-    if (isMarinaio && lineaBase !== "PO") { if (num < 50) num += 50; }
+
+    if (isMarinaio && lineaBase !== "PO") {
+        if (num < 50) num += 50;
+    }
+
     return `${lineaBase}${String(num).padStart(2, "0")}`;
 }
 
@@ -248,24 +331,39 @@ function formattaCodiceTurno(linea, numero, isMarinaio) {
 // ==========================================
 export async function apriImmagineTurno(codice, dateStr) {
     ensureUI();
+
     let dati;
-    try { dati = await caricaDatiTurni(); }
-    catch (err) { console.error("Errore dati turni", err); alert("Immagine non disponibile."); return; }
+
+    try {
+        dati = await caricaDatiTurni();
+    } catch (err) {
+        console.error("Errore dati turni", err);
+        alert("Immagine non disponibile.");
+        return;
+    }
 
     const db = dati.db || {};
     const dSelezionata = stringToNum(dateStr);
     const dateChiavi = Object.keys(db).sort();
+
     let dbCorrente = {};
     let dataAttiva = dateChiavi.length > 0 ? dateChiavi[0] : "2026-03-02";
+
     for (let i = dateChiavi.length - 1; i >= 0; i--) {
-        if (dSelezionata >= stringToNum(dateChiavi[i])) { dbCorrente = db[dateChiavi[i]]; dataAttiva = dateChiavi[i]; break; }
+        if (dSelezionata >= stringToNum(dateChiavi[i])) {
+            dbCorrente = db[dateChiavi[i]];
+            dataAttiva = dateChiavi[i];
+            break;
+        }
     }
 
     const chiave = trovaChiaveEsatta(dbCorrente, codice, dateStr);
     let percorso = `turni_${dataAttiva}/${chiave}.jpg`;
+
     imgFallback = `turni_${dataAttiva}/${codice}.jpg`;
 
     const img = document.getElementById('tv-img');
+
     img.onerror = function () {
         if (imgFallback) {
             img.src = imgFallback;
@@ -276,8 +374,11 @@ export async function apriImmagineTurno(codice, dateStr) {
             chiudi('img');
         }
     };
+
     img.src = percorso;
+
     document.getElementById('tv-img-overlay').classList.add('aperto');
+
     initPanzoom();
     if (pz) pz.reset();
 }
@@ -287,51 +388,87 @@ export async function apriImmagineTurno(codice, dateStr) {
 // ==========================================
 async function fetchCorsaSingola(act, data) {
     const params = new URLSearchParams({
-        linea: act.linea, data,
-        partenza_min: act.partenza_min, arrivo_min: act.arrivo_min, da: act.da, a: act.a
+        linea: act.linea,
+        data,
+        partenza_min: act.partenza_min,
+        arrivo_min: act.arrivo_min,
+        da: act.da,
+        a: act.a
     });
+
     const url = `${API_URL}/api/v1/corsa?${params}`;
+
     let dati = cacheCorse.get(url);
+
     if (!dati) {
         const resp = await fetch(url);
         if (!resp.ok) throw new Error("Errore recupero fermate.");
+
         dati = await resp.json();
         cacheCorse.set(url, dati);
     }
+
     return dati;
 }
 
 async function apriCorsa(act, data) {
     if (!act || !act.linea) return;
+
     ensureUI();
+
     const mio = ++richiestaCorsa;
 
     let titoloHtml = `<span class="tv-type tv-type-linea" style="${getLineStyle(act.linea)}">${e(act.linea)}</span>`;
-    if (act.tipo_attivita === "rebecchino") titoloHtml += `<span class="tv-type tv-type-rebecchino" style="margin-left:6px;">Rebecchino</span>`;
+
+    if (act.tipo_attivita === "rebecchino") {
+        titoloHtml += `<span class="tv-type tv-type-rebecchino" style="margin-left:6px;">Rebecchino</span>`;
+    }
+
     titoloHtml += `<span style="margin-left:8px;">${e(act.da)} <i class="fa-solid fa-caret-right" style="color:#cbd5e1; margin:0 5px;"></i> ${e(act.a)}</span>`;
 
     document.getElementById('tv-corsa-titolo').innerHTML = titoloHtml;
-    document.getElementById('tv-corsa-sotto').textContent = `${act.partenza} - ${act.arrivo} · ${dataIt(data)}`;
+
+    document.getElementById('tv-corsa-sotto').textContent =
+        `${act.partenza} - ${act.arrivo} · ${dataIt(data)}`;
+
     const corpo = document.getElementById('tv-corsa-corpo');
+
     corpo.innerHTML = '<div class="tv-corsa-stato"><i class="fa-solid fa-spinner fa-spin"></i> Carico le fermate…</div>';
+
     document.getElementById('tv-corsa-overlay').classList.add('aperto');
 
     try {
         let dati;
-        if (act.tipo_attivita === "rebecchino" && act.rebecchino_prima_corsa && act.rebecchino_seconda_corsa) {
+
+        if (
+            act.tipo_attivita === "rebecchino" &&
+            act.rebecchino_prima_corsa &&
+            act.rebecchino_seconda_corsa
+        ) {
             const dati1 = await fetchCorsaSingola(act.rebecchino_prima_corsa, data);
             if (mio !== richiestaCorsa) return;
+
             const dati2 = await fetchCorsaSingola(act.rebecchino_seconda_corsa, data);
             if (mio !== richiestaCorsa) return;
+
             const f1 = dati1.fermate.slice(0, dati1.tratta.a + 1);
             const f2 = dati2.fermate.slice(dati2.tratta.da + 1);
-            dati = { ...dati1, fermate: f1.concat(f2), tratta: { da: dati1.tratta.da, a: (f1.length - 1) + (dati2.tratta.a - dati2.tratta.da) } };
+
+            dati = {
+                ...dati1,
+                fermate: f1.concat(f2),
+                tratta: {
+                    da: dati1.tratta.da,
+                    a: (f1.length - 1) + (dati2.tratta.a - dati2.tratta.da)
+                }
+            };
         } else {
             dati = await fetchCorsaSingola(act, data);
             if (mio !== richiestaCorsa) return;
         }
 
         const { fermate, tratta, corsa } = dati;
+
         document.getElementById('tv-corsa-sotto').textContent =
             `${act.partenza} - ${act.arrivo} · ${dataIt(data)} ${corsa && corsa.direzione ? '· verso ' + corsa.direzione : ''}`;
 
@@ -339,9 +476,19 @@ async function apriCorsa(act, data) {
             const nel = i >= tratta.da && i <= tratta.a;
             const ultima = i === fermate.length - 1;
             const ora = ultima ? f.arrivo : f.partenza;
-            const sosta = !ultima && f.arrivo !== f.partenza ? `<small>arr. ${e(f.arrivo)}</small>` : '';
-            const estremo = i === tratta.da ? 'Inizio' : (i === tratta.a ? 'Fine' : '');
-            const idInizio = i === tratta.da ? ' id="tv-fermata-inizio"' : '';
+
+            const sosta = !ultima && f.arrivo !== f.partenza
+                ? `<small>arr. ${e(f.arrivo)}</small>`
+                : '';
+
+            const estremo = i === tratta.da
+                ? 'Inizio'
+                : (i === tratta.a ? 'Fine' : '');
+
+            const idInizio = i === tratta.da
+                ? ' id="tv-fermata-inizio"'
+                : '';
+
             return `<div class="tv-fermata${nel ? ' nel-turno' : ''}"${idInizio}>
                 <span class="tv-fermata-punto"></span>
                 <span class="tv-fermata-nome">${e(f.nome)}${estremo ? ` <span class="tv-fermata-estremo">· ${estremo}</span>` : ''}</span>
@@ -350,15 +497,26 @@ async function apriCorsa(act, data) {
         }).join('');
 
         const parziale = tratta.da > 0 || tratta.a < fermate.length - 1;
-        corpo.innerHTML = righe + `<div class="tv-corsa-legenda">${parziale ? 'In blu il tratto della tua corsa; le altre fermate sono del resto del percorso.' : 'Tutte le fermate della corsa.'}</div>`;
+
+        corpo.innerHTML = righe +
+            `<div class="tv-corsa-legenda">${parziale ? 'In blu il tratto della tua corsa; le altre fermate sono del resto del percorso.' : 'Tutte le fermate della corsa.'}</div>`;
 
         setTimeout(() => {
             const start = document.getElementById('tv-fermata-inizio');
-            if (start) corpo.scrollTo({ top: start.offsetTop - 14, behavior: 'smooth' });
+
+            if (start) {
+                corpo.scrollTo({
+                    top: start.offsetTop - 14,
+                    behavior: 'smooth'
+                });
+            }
         }, 50);
+
     } catch (err) {
         if (mio !== richiestaCorsa) return;
-        corpo.innerHTML = `<div class="tv-corsa-stato errore"><i class="fa-solid fa-circle-exclamation"></i> ${e(err.message)}</div>`;
+
+        corpo.innerHTML =
+            `<div class="tv-corsa-stato errore"><i class="fa-solid fa-circle-exclamation"></i> ${e(err.message)}</div>`;
     }
 }
 
@@ -367,56 +525,127 @@ async function apriCorsa(act, data) {
 // ==========================================
 export function creaVistaTurno(container, { espansa = false } = {}) {
     ensureUI();
+
     container.innerHTML = `
         <div class="tv-loading" style="display:none; padding:20px 0; text-align:center;">
             <i class="fa-solid fa-spinner fa-spin" style="font-size:24px; color:var(--primary);"></i>
         </div>
+
         <div class="tv-content">
             <div class="tv-head-row">
                 <div class="tv-val">--</div>
-                <button class="tv-btn-img" style="display:none;" aria-label="Immagine del turno"><i class="fa-solid fa-image"></i></button>
+
+                <div class="tv-head-actions">
+                    <button class="tv-btn-img" style="display:none;"
+                        aria-label="Immagine del turno">
+                        <i class="fa-solid fa-image"></i>
+                    </button>
+
+                    <button class="tv-btn-expand" type="button"
+                        style="display:none;"
+                        aria-label="Espandi dettagli turno"
+                        aria-expanded="false">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
             </div>
+
             <div class="tv-avviso" style="display:none;">
-                <i class="fa-solid fa-circle-exclamation"></i> Variante in corso: vedi il turno corretto nella sezione turni.
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Variante in corso: vedi il turno corretto nella sezione turni.
             </div>
-            <div class="tv-riepilogo"></div>
-            <div class="tv-expand" style="display:none;"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <div class="tv-riepilogo" style="display:none;"></div>
+
             <div class="tv-timeline" style="display:none;"></div>
         </div>`;
 
     const q = s => container.querySelector(s);
+
     const el = {
-        loading: q('.tv-loading'), content: q('.tv-content'), val: q('.tv-val'), btnImg: q('.tv-btn-img'),
-        avviso: q('.tv-avviso'), riepilogo: q('.tv-riepilogo'), expand: q('.tv-expand'), timeline: q('.tv-timeline')
+        loading: q('.tv-loading'),
+        content: q('.tv-content'),
+        val: q('.tv-val'),
+        btnImg: q('.tv-btn-img'),
+        avviso: q('.tv-avviso'),
+        riepilogo: q('.tv-riepilogo'),
+        expand: q('.tv-btn-expand'),
+        timeline: q('.tv-timeline')
     };
 
+    let dettaglioAperto = !!espansa;
     let attivita = [];
     let richiesta = 0;
-    let ctx = { codice: '', data: '', apriImmagine: null };
 
-    el.btnImg.addEventListener('click', () => ctx.apriImmagine ? ctx.apriImmagine() : apriImmagineTurno(ctx.codice, ctx.data));
+    let ctx = {
+        codice: '',
+        data: '',
+        apriImmagine: null
+    };
+
+    // Apertura immagine: indipendente dallo stato di espansione
+    el.btnImg.addEventListener('click', () => {
+        if (ctx.apriImmagine) {
+            ctx.apriImmagine();
+        } else {
+            apriImmagineTurno(ctx.codice, ctx.data);
+        }
+    });
+
+    // Espansione/compressione del riepilogo e della timeline
     el.expand.addEventListener('click', () => {
-        const aperta = el.expand.classList.toggle('expanded');
-        el.timeline.style.display = aperta ? 'block' : 'none';
+        dettaglioAperto = !dettaglioAperto;
+
+        el.riepilogo.style.display = dettaglioAperto ? 'block' : 'none';
+        el.timeline.style.display = dettaglioAperto ? 'block' : 'none';
+
+        el.expand.classList.toggle('expanded', dettaglioAperto);
+
+        el.expand.setAttribute(
+            'aria-expanded',
+            String(dettaglioAperto)
+        );
+
+        el.expand.setAttribute(
+            'aria-label',
+            dettaglioAperto ? 'Comprimi dettagli turno' : 'Espandi dettagli turno'
+        );
     });
 
     const apriDaCard = card => {
-        const act = attivita.find(a => a.ordine === Number(card.dataset.ordine));
+        const act = attivita.find(
+            a => a.ordine === Number(card.dataset.ordine)
+        );
+
         if (act) apriCorsa(act, ctx.data);
     };
+
     el.timeline.addEventListener('click', ev => {
         const card = ev.target.closest('.tv-act.cliccabile');
         if (card) apriDaCard(card);
     });
+
     el.timeline.addEventListener('keydown', ev => {
         if (ev.key !== 'Enter' && ev.key !== ' ') return;
+
         const card = ev.target.closest('.tv-act.cliccabile');
-        if (card) { ev.preventDefault(); apriDaCard(card); }
+
+        if (card) {
+            ev.preventDefault();
+            apriDaCard(card);
+        }
     });
 
-    const TESTO_VARIANTE = '<i class="fa-solid fa-circle-exclamation"></i> Variante in corso: vedi il turno corretto nella sezione turni.';
-    const TESTO_OFFLINE = '<i class="fa-solid fa-triangle-exclamation"></i> Dettagli del turno non disponibili al momento: puoi aprire l\'immagine con il pulsante in alto.';
-    function mostraAvviso(html) { el.avviso.innerHTML = html; el.avviso.style.display = 'block'; }
+    const TESTO_VARIANTE =
+        '<i class="fa-solid fa-circle-exclamation"></i> Variante in corso: vedi il turno corretto nella sezione turni.';
+
+    const TESTO_OFFLINE =
+        '<i class="fa-solid fa-triangle-exclamation"></i> Dettagli del turno non disponibili al momento: puoi aprire l\'immagine con il pulsante in alto.';
+
+    function mostraAvviso(html) {
+        el.avviso.innerHTML = html;
+        el.avviso.style.display = 'block';
+    }
 
     function mostraCaricamento(on) {
         el.loading.style.display = on ? 'block' : 'none';
@@ -425,38 +654,82 @@ export function creaVistaTurno(container, { espansa = false } = {}) {
 
     function renderizza(turno, codice, dataGiorno) {
         const isMarinaio = verificaSeMarinaio(codice);
-        const tutte = [...unisciRebecchini(turno.corse_linea || []), ...(turno.altre_attivita || [])];
+
+        const tutte = [
+            ...unisciRebecchini(turno.corse_linea || []),
+            ...(turno.altre_attivita || [])
+        ];
+
         tutte.sort((a, b) => a.ordine - b.ordine);
         attivita = tutte;
 
-        // --- riepilogo: parti, luoghi, durata ---
-        const parti = Array.isArray(turno.parti) && turno.parti.length > 0 ? turno.parti : [{ inizio: turno.inizio_turno, fine: turno.fine_turno }];
+        // --- RIEPILOGO: PARTI, LUOGHI, DURATA ---
+        const parti =
+            Array.isArray(turno.parti) && turno.parti.length > 0
+                ? turno.parti
+                : [{
+                    inizio: turno.inizio_turno,
+                    fine: turno.fine_turno
+                }];
+
         let partiHtml;
+
         if (parti.length === 1) {
             const p = parti[0];
+
             partiHtml = `
                 <div class="tv-locations">
-                    <div><div class="tv-loc-time">${e(p.inizio.ora)}</div><div class="tv-loc-name">${e(p.inizio.luogo)}</div></div>
-                    <div class="tv-loc-arrow"><i class="fa-solid fa-arrow-right-long"></i></div>
-                    <div><div class="tv-loc-time">${e(p.fine.ora)}</div><div class="tv-loc-name">${e(p.fine.luogo)}</div></div>
+                    <div>
+                        <div class="tv-loc-time">${e(p.inizio.ora)}</div>
+                        <div class="tv-loc-name">${e(p.inizio.luogo)}</div>
+                    </div>
+
+                    <div class="tv-loc-arrow">
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+
+                    <div>
+                        <div class="tv-loc-time">${e(p.fine.ora)}</div>
+                        <div class="tv-loc-name">${e(p.fine.luogo)}</div>
+                    </div>
                 </div>`;
         } else {
-            partiHtml = `<div style="margin-bottom:10px;">` + parti.map((p, i) => `
-                <div class="tv-part-row">
-                    <div class="tv-part-label">Parte ${i + 1}</div>
-                    <div class="tv-part-loc"><div class="tv-part-time">${e(p.inizio.ora)}</div><div class="tv-part-place">${e(p.inizio.luogo)}</div></div>
-                    <div><i class="fa-solid fa-arrow-right-long"></i></div>
-                    <div class="tv-part-loc"><div class="tv-part-time">${e(p.fine.ora)}</div><div class="tv-part-place">${e(p.fine.luogo)}</div></div>
-                </div>`).join("") + `</div>`;
-        }
-        el.riepilogo.innerHTML = `${partiHtml}<div class="tv-duration">Durata turno: ${e(turno.durata)} h</div>`;
+            partiHtml = `<div style="margin-bottom:10px;">` +
+                parti.map((p, i) => `
+                    <div class="tv-part-row">
+                        <div class="tv-part-label">Parte ${i + 1}</div>
 
-        // --- timeline con evidenza dell'attività in corso ---
+                        <div class="tv-part-loc">
+                            <div class="tv-part-time">${e(p.inizio.ora)}</div>
+                            <div class="tv-part-place">${e(p.inizio.luogo)}</div>
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-arrow-right-long"></i>
+                        </div>
+
+                        <div class="tv-part-loc">
+                            <div class="tv-part-time">${e(p.fine.ora)}</div>
+                            <div class="tv-part-place">${e(p.fine.luogo)}</div>
+                        </div>
+                    </div>`
+                ).join("") +
+                `</div>`;
+        }
+
+        el.riepilogo.innerHTML =
+            `${partiHtml}<div class="tv-duration">Durata turno: ${e(turno.durata)} h</div>`;
+
+        // --- TIMELINE CON EVIDENZA DELL'ATTIVITÀ IN CORSO ---
         let html = "";
         let currentParte = null;
+
         const now = new Date();
         const [annoG, meseG, giornoG] = dataGiorno.split('-').map(Number);
-        let evidenzaTrovata = false, previousRawStart = -1, dayOffset = 0;
+
+        let evidenzaTrovata = false;
+        let previousRawStart = -1;
+        let dayOffset = 0;
 
         tutte.forEach(act => {
             const isRebecchino = act.tipo_attivita === "rebecchino";
@@ -468,108 +741,231 @@ export function creaVistaTurno(container, { espansa = false } = {}) {
             }
 
             let statusClass = "";
+
             if (act.partenza && act.arrivo) {
                 const [hP, mP] = act.partenza.split(':').map(Number);
                 const [hA, mA] = act.arrivo.split(':').map(Number);
-                const rawStart = hP * 60 + mP, rawEnd = hA * 60 + mA;
 
-                // salto all'indietro dell'orario di inizio (23:30 -> 00:15) = giorno logico successivo
-                if (previousRawStart !== -1 && rawStart < previousRawStart - 12 * 60) dayOffset += 1;
+                const rawStart = hP * 60 + mP;
+                const rawEnd = hA * 60 + mA;
+
+                // Salto all'indietro dell'orario = giorno logico successivo
+                if (
+                    previousRawStart !== -1 &&
+                    rawStart < previousRawStart - 12 * 60
+                ) {
+                    dayOffset += 1;
+                }
+
                 previousRawStart = rawStart;
 
-                // attività che scavalca la mezzanotte (23:45 -> 00:30)
-                const endOffset = rawEnd < rawStart ? dayOffset + 1 : dayOffset;
-                const actEnd = new Date(annoG, meseG - 1, giornoG + endOffset, hA, mA);
+                // Attività che scavalca la mezzanotte
+                const endOffset = rawEnd < rawStart
+                    ? dayOffset + 1
+                    : dayOffset;
 
-                if (now > actEnd) statusClass = "tv-past";
-                else if (!evidenzaTrovata) { statusClass = "tv-current"; evidenzaTrovata = true; }
+                const actEnd = new Date(
+                    annoG,
+                    meseG - 1,
+                    giornoG + endOffset,
+                    hA,
+                    mA
+                );
+
+                if (now > actEnd) {
+                    statusClass = "tv-past";
+                } else if (!evidenzaTrovata) {
+                    statusClass = "tv-current";
+                    evidenzaTrovata = true;
+                }
             }
 
-            let topLabel = "", bottomLabel = "";
-            if (isCorsa) topLabel = `<span class="tv-type tv-type-linea" style="${getLineStyle(act.linea)}">${e(act.linea)}</span>`;
+            let topLabel = "";
+            let bottomLabel = "";
+
+            if (isCorsa) {
+                topLabel =
+                    `<span class="tv-type tv-type-linea" style="${getLineStyle(act.linea)}">${e(act.linea)}</span>`;
+            }
 
             if (isRebecchino) {
-                bottomLabel = `<span class="tv-type tv-type-rebecchino">Rebecchino</span>`;
+                bottomLabel =
+                    `<span class="tv-type tv-type-rebecchino">Rebecchino</span>`;
             } else if (!isCorsa) {
-                let cls = "tv-type-altro", label = act.tipo || "Attività";
-                if (act.categoria === "spostamento_a_vuoto" || (act.tipo && act.tipo.includes("TRASFERIMENTO"))) { cls = "tv-type-vuoto"; label = act.tipo; }
-                else if (act.categoria === "altra_attivita" && act.tipo && act.tipo.includes("PASTO")) { cls = "tv-type-pausa"; label = act.tipo; }
-                bottomLabel = `<span class="tv-type ${cls}">${e(label)}</span>`;
+                let cls = "tv-type-altro";
+                let label = act.tipo || "Attività";
+
+                if (
+                    act.categoria === "spostamento_a_vuoto" ||
+                    (act.tipo && act.tipo.includes("TRASFERIMENTO"))
+                ) {
+                    cls = "tv-type-vuoto";
+                    label = act.tipo;
+                } else if (
+                    act.categoria === "altra_attivita" &&
+                    act.tipo &&
+                    act.tipo.includes("PASTO")
+                ) {
+                    cls = "tv-type-pausa";
+                    label = act.tipo;
+                }
+
+                bottomLabel =
+                    `<span class="tv-type ${cls}">${e(label)}</span>`;
             }
 
             let noteHtml = '';
+
             if (act.note && act.note.length > 0) {
-                noteHtml = `<div class="tv-notes"><i class="fa-solid fa-triangle-exclamation"></i> ${e(act.note.map(n => n.testo).join(" - "))}</div>`;
+                noteHtml =
+                    `<div class="tv-notes"><i class="fa-solid fa-triangle-exclamation"></i> ${e(act.note.map(n => n.testo).join(" - "))}</div>`;
             }
 
             let handoff = '';
-            if (act.imbarca) handoff += `<div><i class="fa-solid fa-arrow-right-to-bracket"></i> Consegnata da: ${e(formattaCodiceTurno(act.imbarca.linea, act.imbarca.turno, isMarinaio))}</div>`;
-            if (act.consegna) handoff += `<div><i class="fa-solid fa-arrow-right-from-bracket"></i> Consegna a: ${e(formattaCodiceTurno(act.consegna.linea, act.consegna.turno, isMarinaio))}</div>`;
 
-            const attrCorsa = isCorsa ? ` data-ordine="${e(act.ordine)}" role="button" tabindex="0"` : '';
+            if (act.imbarca) {
+                handoff +=
+                    `<div><i class="fa-solid fa-arrow-right-to-bracket"></i> Consegnata da: ${e(formattaCodiceTurno(act.imbarca.linea, act.imbarca.turno, isMarinaio))}</div>`;
+            }
+
+            if (act.consegna) {
+                handoff +=
+                    `<div><i class="fa-solid fa-arrow-right-from-bracket"></i> Consegna a: ${e(formattaCodiceTurno(act.consegna.linea, act.consegna.turno, isMarinaio))}</div>`;
+            }
+
+            const attrCorsa = isCorsa
+                ? ` data-ordine="${e(act.ordine)}" role="button" tabindex="0"`
+                : '';
+
             html += `
                 <div class="tv-act ${statusClass}${isCorsa ? ' cliccabile' : ''}"${attrCorsa}>
                     <div class="tv-act-header">
                         <span class="tv-act-time">${e(act.partenza)} - ${e(act.arrivo)}</span>
                         <span class="tv-act-duration">${e(act.durata_min)} min</span>
                     </div>
+
                     <div class="tv-act-route">
                         ${topLabel}
                         <span>${e(act.da)} <i class="fa-solid fa-caret-right" style="color:#cbd5e1; margin:0 5px;"></i> ${e(act.a)}</span>
                     </div>
+
                     ${noteHtml}
+
                     <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:${(handoff || bottomLabel) ? '10px' : '0'};">
                         <div class="tv-handoff">${handoff}</div>
                         <div>${bottomLabel}</div>
                     </div>
+
                     ${isCorsa ? '<div class="tv-hint"><i class="fa-solid fa-list-ul"></i> Fermate e orari</div>' : ''}
                 </div>`;
         });
+
         el.timeline.innerHTML = html;
     }
 
     /**
      * Carica e mostra il turno.
-     * @param {string}  opts.codice    codice turno (es. "4P03")
-     * @param {string}  opts.data      data ISO "YYYY-MM-DD"
-     * @param {boolean} opts.variante  true = giorno con varianti: niente dettagli né immagine, solo avviso
-     * @param {Function} opts.apriImmagine  opzionale: funzione chiamata dal pulsante immagine al posto di quella
-     *                                      predefinita (es. il visualizzatore del modulo Turni)
+     *
+     * @param {string} opts.codice codice turno
+     * @param {string} opts.data data ISO YYYY-MM-DD
+     * @param {boolean} opts.variante giorno con varianti
+     * @param {Function} opts.apriImmagine funzione immagine personalizzata
      */
-    async function carica({ codice, data, variante = false, apriImmagine = null }) {
+    async function carica({
+        codice,
+        data,
+        variante = false,
+        apriImmagine = null
+    }) {
         const mio = ++richiesta;
+
         const cod = String(codice || '').trim();
-        ctx = { codice: cod, data, apriImmagine };
+
+        ctx = {
+            codice: cod,
+            data,
+            apriImmagine
+        };
+
         attivita = [];
 
         el.riepilogo.innerHTML = '';
         el.timeline.innerHTML = '';
-        el.timeline.style.display = espansa ? 'block' : 'none';
+
+        // Ripristina lo stato iniziale a ogni nuovo caricamento
+        dettaglioAperto = !!espansa;
+
+        el.riepilogo.style.display =
+            dettaglioAperto ? 'block' : 'none';
+
+        el.timeline.style.display =
+            dettaglioAperto ? 'block' : 'none';
+
         el.expand.style.display = 'none';
-        el.expand.classList.remove('expanded');
+        el.expand.classList.toggle('expanded', dettaglioAperto);
+
+        el.expand.setAttribute(
+            'aria-expanded',
+            String(dettaglioAperto)
+        );
+
+        el.expand.setAttribute(
+            'aria-label',
+            dettaglioAperto ? 'Comprimi dettagli turno' : 'Espandi dettagli turno'
+        );
+
         el.avviso.style.display = 'none';
         el.btnImg.style.display = 'none';
+
         el.val.textContent = cod || 'N/D';
 
-        // riposo / turni senza corse: solo il codice
-        if (!cod || TURNI_SENZA_CORSE.includes(cod.toUpperCase())) { mostraCaricamento(false); return; }
-        if (variante) { mostraAvviso(TESTO_VARIANTE); mostraCaricamento(false); return; }
+        // Riposo / turni senza corse
+        if (!cod || TURNI_SENZA_CORSE.includes(cod.toUpperCase())) {
+            mostraCaricamento(false);
+            return;
+        }
+
+        if (variante) {
+            mostraAvviso(TESTO_VARIANTE);
+            mostraCaricamento(false);
+            return;
+        }
 
         mostraCaricamento(true);
+
         try {
-            const resp = await fetch(`${API_URL}/api/v1/turno?codice=${encodeURIComponent(cod)}&data=${encodeURIComponent(data)}`);
+            const resp = await fetch(
+                `${API_URL}/api/v1/turno?codice=${encodeURIComponent(cod)}&data=${encodeURIComponent(data)}`
+            );
+
             if (!resp.ok) throw new Error("Errore API");
+
             const json = await resp.json();
+
             if (mio !== richiesta) return;
+
             renderizza(json.turno, cod, data);
-            if (!espansa) el.expand.style.display = 'block';
+
+            // Nella dashboard la freccetta compare accanto alla foto.
+            // Nella finestra dettaglio, già espansa, non serve.
+            if (!espansa) {
+                el.expand.style.display = 'flex';
+            }
+
         } catch (err) {
             if (mio !== richiesta) return;
-            // fallback: codice + pulsante immagine anche se l'API fallisce
-            console.error("Fetch API turno fallita, fallback solo immagine", err);
+
+            console.error(
+                "Fetch API turno fallita, fallback solo immagine",
+                err
+            );
+
             mostraAvviso(TESTO_OFFLINE);
         }
+
         mostraCaricamento(false);
+
+        // L'immagine resta sempre accessibile, anche a turno compresso
         el.btnImg.style.display = 'flex';
     }
 
@@ -577,22 +973,51 @@ export function creaVistaTurno(container, { espansa = false } = {}) {
 }
 
 // ==========================================
-// 6. FINESTRA DEL TURNO (punto d'ingresso per gli altri moduli)
+// 6. FINESTRA DEL TURNO (punto d'ingresso)
 // ==========================================
-export function apriTurno({ codice, data, variante = false, apriImmagine = null }) {
+export function apriTurno({
+    codice,
+    data,
+    variante = false,
+    apriImmagine = null
+}) {
     ensureUI();
-    if (!vistaModale) vistaModale = creaVistaTurno(document.getElementById('tv-turno-body'), { espansa: true });
+
+    if (!vistaModale) {
+        vistaModale = creaVistaTurno(
+            document.getElementById('tv-turno-body'),
+            { espansa: true }
+        );
+    }
 
     const [a, m, g] = String(data).split('-').map(Number);
+
     document.getElementById('tv-turno-data').textContent =
-        new Date(a, m - 1, g).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        new Date(a, m - 1, g).toLocaleDateString('it-IT', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
 
     document.getElementById('tv-turno-body').scrollTop = 0;
+
     document.getElementById('tv-turno-overlay').classList.add('aperto');
-    return vistaModale.carica({ codice, data, variante, apriImmagine });
+
+    return vistaModale.carica({
+        codice,
+        data,
+        variante,
+        apriImmagine
+    });
 }
 
-export function chiudiTurno() { if (document.getElementById('tv-root')) chiudi('turno'); }
+export function chiudiTurno() {
+    if (document.getElementById('tv-root')) {
+        chiudi('turno');
+    }
+}
 
-// comodo per i moduli che usano onclick inline
+// Comodo per i moduli che usano onclick inline
 window.apriTurnoView = apriTurno;
+ 

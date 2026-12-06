@@ -1464,7 +1464,7 @@ window.confermaCambioEmail = async () => {
     const usaGoogle = providerIds.includes("google.com");
     const pulsante = document.getElementById("changeEmailSubmit");
 
-    if (!nuovoIndirizzo || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nuovoIndirizzo)) {
+    if (!nuovoIndirizzo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuovoIndirizzo)) {
         alert("Inserisci un indirizzo email valido."); return;
     }
     if (nuovoIndirizzo.toLowerCase() === (user.email || "").toLowerCase()) {

@@ -97,6 +97,16 @@ export function initUIRotazioni() {
         #rot-error-msg, .rot-error-msg { color: var(--danger); font-size: 14px; margin-top: 10px; min-height: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;}
 
         /* --- CARDS MENSILI --- */
+        /* --- SELETTORE DEL MESE --- */
+        .rot-barra-mese { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); cursor: pointer; font-family: inherit; font-size: 16px; font-weight: 800; color: var(--text-main); box-sizing: border-box; text-transform: capitalize; }
+        .rot-barra-mese i { color: var(--primary); }
+        .rot-barra-mese:active { transform: scale(0.99); }
+        .rot-mese-elenco { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 6px; margin: 0 -6px; }
+        .rot-mese-voce { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--surface); cursor: pointer; font-weight: 700; font-size: 15px; color: var(--text-main); text-transform: capitalize; }
+        .rot-mese-voce.selezionato { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .rot-mese-voce.oggi:not(.selezionato) { border-color: var(--primary); }
+        .rot-mese-voce small { font-weight: 600; font-size: 11px; opacity: 0.85; text-transform: none; }
+
         .rot-month-card { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-md); width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); animation: slideInUp 0.4s ease both;}
         .rot-month-card h3 { margin-top: 0; color: var(--text-main); text-align: center; border-bottom: 2px solid var(--border-color); padding-bottom: 16px; margin-bottom: 20px; text-transform: capitalize; font-weight: 800; font-size: 18px;}
         
@@ -246,6 +256,11 @@ export function initUIRotazioni() {
                 </div>
 
                 <div id="rot-content-section">
+                    <button id="rot-barra-mese" class="rot-barra-mese" onclick="window.apriSelettoreMeseRot()">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="rot-barra-mese-testo" style="flex: 1; text-align: left;">Caricamento...</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size: 13px;"></i>
+                    </button>
                     <div id="rot-rotazioni-list"></div>
                 </div>
             </div>
@@ -418,6 +433,14 @@ export function initUIRotazioni() {
             </div>
         </div>
 
+        <div id="rot-modal-mese" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-modal-mese')">
+            <div class="modal-content" style="max-width: 380px; height: 75vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
+                <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModalRotazioni('rot-modal-mese')"></i>
+                <h3 style="margin-top: 0; margin-bottom: 16px; color: var(--primary); font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;"><i class="fa-regular fa-calendar"></i> Scegli il mese</h3>
+                <div id="rot-mese-elenco" class="rot-mese-elenco"></div>
+            </div>
+        </div>
+
         <div id="rot-imageModal" style="display: none; position: fixed; z-index: 20000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); overflow: hidden; animation: fadeIn 0.2s ease;" onclick="window.chiudiSeSfondoModalImgRot(event)">
             <button style="position: absolute; top: calc(20px + env(safe-area-inset-top)); right: 20px; font-size: 28px; color: white; cursor: pointer; background: rgba(255,255,255,0.2); border: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 20001; backdrop-filter: blur(4px);" onclick="window.chiudiImageModalRot()"><i class="fa-solid fa-xmark"></i></button>
             
@@ -457,7 +480,6 @@ export function avviaMotoreRotazioni(db, auth) {
     const escRot = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     // Messaggio d'errore leggibile: quello del server se c'e', altrimenti quello di riserva (es. senza connessione)
     const messaggioErroreRot = (e, riserva) => (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? escRot(e.message) : riserva);
-    const CARTELLA_BASE = "rotazioni";
     
     const ROTAZIONI_MAP = {
         "disp_5_1": "Disponibile 5-1",
@@ -576,6 +598,7 @@ export function avviaMotoreRotazioni(db, auth) {
     // ==========================================
     window.initRotazioniState = async () => {
         datiTurniPromiseRot = null;
+        meseSelezionatoRot = null;   // ad ogni apertura si riparte dal mese corrente
         Object.keys(cacheCalendariRot).forEach(k => delete cacheCalendariRot[k]);
         globalRotPatternCacheLoaded = false;
         const user = auth.currentUser;
@@ -1050,31 +1073,73 @@ export function avviaMotoreRotazioni(db, auth) {
     window.getUtentiAbilitatiRot = async () => (await chiamaServerRot('GET', '/utenti-abilitati')).utenti;
     window.getUtentiAbilitatiFirebaseRot = window.getUtentiAbilitatiRot;   // nome precedente, per compatibilita'
 
+    // ---------- Selettore del mese ----------
+    const NOMI_MESI_ROT = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+    let meseSelezionatoRot = null;      // { m, y }: di default il mese corrente
+    let mesiDisponibiliRot = [];        // mesi con documenti sul server: { base, mese, anno, json, pdf, excel }
+    let contatoreCaricamentoRot = 0;    // serve a ignorare i caricamenti superati da una nuova scelta del mese
+
+    const nomeMeseRot = (m, y) => `${NOMI_MESI_ROT[m - 1]} ${y}`;
+    const baseMeseRot = (m, y) => `rotazioni_${NOMI_MESI_ROT[m - 1]}_${y}`;
+    const meseCorrenteRot = () => { const d = new Date(); return { m: d.getMonth() + 1, y: d.getFullYear() }; };
+
+    function aggiornaBarraMeseRot() {
+        const el = document.getElementById('rot-barra-mese-testo');
+        if (el && meseSelezionatoRot) el.textContent = nomeMeseRot(meseSelezionatoRot.m, meseSelezionatoRot.y);
+    }
+
+    // Finestra a scorrimento: 2 anni nel passato e 3 nel futuro, piu' gli eventuali mesi con documenti fuori da questo intervallo
+    window.apriSelettoreMeseRot = () => {
+        const cont = document.getElementById('rot-mese-elenco');
+        const oggi = meseCorrenteRot();
+        const scelto = meseSelezionatoRot || oggi;
+        const chiavi = new Set();
+        for (let k = -24; k <= 36; k++) { const d = new Date(oggi.y, oggi.m - 1 + k, 1); chiavi.add(d.getFullYear() * 12 + d.getMonth()); }
+        mesiDisponibiliRot.forEach(x => { if (x.mese && x.anno) chiavi.add(x.anno * 12 + x.mese - 1); });
+
+        cont.innerHTML = [...chiavi].sort((a, b) => a - b).map(k => {
+            const y = Math.floor(k / 12), m = (k % 12) + 1;
+            const doc = mesiDisponibiliRot.find(x => x.mese === m && x.anno === y);
+            const classi = ['rot-mese-voce', (m === scelto.m && y === scelto.y) ? 'selezionato' : '', (m === oggi.m && y === oggi.y) ? 'oggi' : ''].join(' ');
+            return `<div class="${classi}" onclick="window.selezionaMeseRot(${m}, ${y})"><span>${nomeMeseRot(m, y)}</span><small>${doc && doc.json ? 'documento' : 'generato'}</small></div>`;
+        }).join('');
+
+        document.getElementById('rot-modal-mese').style.display = 'flex';
+        const voce = cont.querySelector('.selezionato');
+        if (voce) voce.scrollIntoView({ block: 'center' });
+    };
+
+    window.selezionaMeseRot = (m, y) => {
+        meseSelezionatoRot = { m, y };
+        window.chiudiModalRotazioni('rot-modal-mese');
+        aggiornaBarraMeseRot();
+        window.caricaRotazioniMain();
+    };
+
     window.caricaRotazioniMain = async () => {
         window.rotazioniAutoGenerateRot = new Set();
+        const richiestaId = ++contatoreCaricamentoRot;
         const area = document.getElementById('rot-rotazioni-list');
         mostraCaricamentoRotazioni("Scansione documenti in corso...");
 
         try {
-            const timestamp = new Date().getTime();
-            const resMappa = await fetch('mappa_file.json?t=' + timestamp);
-            if (!resMappa.ok) throw new Error("Mappa non trovata");
-            
-            const datiMappa = await resMappa.json();
-            const files = datiMappa.rotazioni || []; 
-            let groups = {};
+            // Mese da mostrare (di default quello corrente) e documenti presenti sul server
+            if (!meseSelezionatoRot) meseSelezionatoRot = meseCorrenteRot();
+            aggiornaBarraMeseRot();
+            const mesiServer = (await chiamaServerRot('GET', '/mesi')).mesi;
+            if (richiestaId !== contatoreCaricamentoRot) return;   // nel frattempo e' stato scelto un altro mese
+            mesiDisponibiliRot = mesiServer;
+            const documento = mesiServer.find(x => x.mese === meseSelezionatoRot.m && x.anno === meseSelezionatoRot.y);
+            const baseSelezionata = documento ? documento.base : baseMeseRot(meseSelezionatoRot.m, meseSelezionatoRot.y);
 
-            files.forEach(nomeFile => {
-                let ext = nomeFile.substring(nomeFile.lastIndexOf('.')).toLowerCase();
-                let baseName = nomeFile.substring(0, nomeFile.lastIndexOf('.'));
-                
-                if(['.pdf', '.xlsx', '.xls', '.json'].includes(ext)) {
-                    if(!groups[baseName]) groups[baseName] = { pdf: null, excel: null, json: null, base: baseName };
-                    if(ext === '.pdf') groups[baseName].pdf = nomeFile;
-                    if(ext === '.xlsx' || ext === '.xls') groups[baseName].excel = nomeFile;
-                    if(ext === '.json') groups[baseName].json = nomeFile;
-                }
-            });
+            // Si mostra sempre un solo mese. Se il documento JSON non c'e', tutte le rotazioni vengono generate dai calendari
+            let groups = {};
+            groups[baseSelezionata] = {
+                base: baseSelezionata,
+                json: documento && documento.json ? documento.base + '.json' : null,
+                pdf: documento && documento.pdf ? BACKEND_URL + documento.pdf : null,
+                excel: documento && documento.excel ? BACKEND_URL + documento.excel : null
+            };
 
             // NON svuotiamo l'area qui: lo spinner deve restare visibile finche' non e' pronta la prima card
             // (le card vengono aggiunte solo dopo le letture da Firestore, che richiedono qualche secondo).
@@ -1103,10 +1168,11 @@ export function avviaMotoreRotazioni(db, auth) {
                 let btnGrid = document.createElement('div');
                 btnGrid.className = "rot-btn-grid";
 
-                if (g.json) {
+                {   // con o senza documento JSON: se manca, tutte le rotazioni del mese vengono generate
                     try {
-                        let dataRes = await fetch(`${CARTELLA_BASE}/${g.json}?t=${timestamp}`);
-                        let jsonData = await dataRes.json();
+                        let jsonData = {};
+                        if (g.json) jsonData = await chiamaServerRot('GET', `/mesi/${encodeURIComponent(g.base)}/json`);
+                        if (richiestaId !== contatoreCaricamentoRot) return;
 
                         let allU = await getAllU();
                         let dispGroups = { "disp_5_1": {}, "disp_6_2_6_1": {} };
@@ -1229,11 +1295,14 @@ export function avviaMotoreRotazioni(db, auth) {
                             btnGrid.appendChild(rotContainer);
                         });
                     } catch(e) { console.error("Errore lettura JSON", e); }
-                } else if (g.excel) {
+                }
+
+                // Mese con il file Excel ma senza documento JSON: resta disponibile anche la ricerca dentro il file
+                if (!g.json && g.excel) {
                     let btnSearch = document.createElement('button');
                     btnSearch.className = "rot-file-btn rot-btn-search";
                     btnSearch.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Cerca (Modalità Lenta)`;
-                    btnSearch.onclick = () => window.apriFinestraRicercaExcelRot(g.pdf ? g.pdf : g.excel, files);
+                    btnSearch.onclick = () => window.apriFinestraRicercaExcelRot(g.excel);
                     btnGrid.appendChild(btnSearch);
                 }
 
@@ -1241,12 +1310,13 @@ export function avviaMotoreRotazioni(db, auth) {
                     let btnPdf = document.createElement('a');
                     btnPdf.className = "rot-file-btn rot-btn-pdf";
                     btnPdf.innerHTML = `<i class="fa-regular fa-file-pdf"></i> Apri PDF Originale`;
-                    btnPdf.href = `${CARTELLA_BASE}/${g.pdf}?t=${timestamp}`; 
+                    btnPdf.href = g.pdf;
                     btnPdf.target = "_blank";
                     btnGrid.appendChild(btnPdf);
                 }
 
                 monthCard.appendChild(btnGrid);
+                if (richiestaId !== contatoreCaricamentoRot) return;   // nel frattempo e' stato scelto un altro mese
                 rimuoviSpinner();
                 area.appendChild(monthCard);
                 indexRot++;
@@ -1615,7 +1685,7 @@ export function avviaMotoreRotazioni(db, auth) {
         }
     };
 
-    window.apriFinestraRicercaExcelRot = async (pdfName, tuttiIFileNomi) => {
+    window.apriFinestraRicercaExcelRot = async (urlExcel) => {
         const modal = document.getElementById('rot-search-modal');
         const statusEl = document.getElementById('rot-modal-status');
         const sezioniRicerca = document.getElementById('rot-modal-search-sections');
@@ -1635,25 +1705,11 @@ export function avviaMotoreRotazioni(db, auth) {
             statusEl.innerHTML = "Errore: Libreria Excel non caricata."; return;
         }
 
-        const timestamp = new Date().getTime();
-        const baseName = pdfName.substring(0, pdfName.lastIndexOf('.'));
-        
-        let targetUrl = `${CARTELLA_BASE}/${encodeURIComponent(baseName)}.xlsx?t=${timestamp}`;
         let res;
 
         try {
-            res = await fetch(targetUrl);
-            
-            if (!res.ok && tuttiIFileNomi) {
-                const baseNameLower = baseName.toLowerCase().trim();
-                const excelFileName = tuttiIFileNomi.find(nome => {
-                    const itemNameLower = nome.toLowerCase();
-                    return itemNameLower === baseNameLower + ".xlsx" || itemNameLower === baseNameLower + ".xls";
-                });
-                if (excelFileName) res = await fetch(`${CARTELLA_BASE}/${excelFileName}?t=${timestamp}`);
-            }
-
-            if (!res || !res.ok) throw new Error("File Excel non trovato.");
+            res = await fetch(urlExcel);
+            if (!res.ok) throw new Error("File Excel non trovato.");
 
             const arrayBuffer = await res.arrayBuffer();
             const data = new Uint8Array(arrayBuffer);

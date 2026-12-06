@@ -306,6 +306,22 @@ export function avviaMotoreAdmin() {
                 if (rootFolder && pathInRepo.startsWith(rootFolder)) pathInRepo = pathInRepo.substring(rootFolder.length);
                 
                 statusLog.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> Upload ${i + 1}/${filesToUpload.length}...`;
+                // I file delle rotazioni mensili (cartella rotazioni/) non vanno piu' su GitHub: si caricano sul server
+                // (si guarda il percorso originale nello ZIP: anche uno ZIP con dentro solo la cartella rotazioni viene riconosciuto)
+                const fileRotazione = zipEntry.name.match(/(?:^|\/)rotazioni\/([^/]+\.(json|pdf|xlsx|xls))$/i);
+                if (fileRotazione) {
+                    try {
+                        const blob = await zipEntry.async('blob');
+                        const tokenServer = await window.ottieniTokenServer();
+                        const fd = new FormData();
+                        fd.append('nome', fileRotazione[1]);
+                        fd.append('file', blob, fileRotazione[1]);
+                        const r = await fetch(window.URL_BACKEND + '/api/rotazioni/gestione/file', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tokenServer }, body: fd });
+                        if (r.ok) successCount++; else errorCount++;
+                    } catch (e) { errorCount++; }
+                    continue;
+                }
+
                 const base64Data = await zipEntry.async("base64");
                 const url = `https://api.github.com/repos/${owner}/${repo}/contents/${pathInRepo}`;
 

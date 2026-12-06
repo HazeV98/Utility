@@ -37,6 +37,16 @@ async function chiamaServerInBackground(metodo, percorso, corpo) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
 }
 
+// Documento JSON delle rotazioni di un mese (es. rotazioni_dicembre_2026): ora sta sul server, riservato a chi ha accesso alle rotazioni
+async function leggiRotazioniDalServer(meseNome, anno) {
+    const u = auth.currentUser;
+    if (!u) throw new Error('non autenticato');
+    const token = await u.getIdToken();
+    const res = await fetch(`${BACKEND_URL}/api/rotazioni/mesi/rotazioni_${meseNome}_${anno}/json`, { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!res.ok) throw new Error('File non trovato');
+    return res.json();
+}
+
 async function inviaCalendarioAlServer() {
     if (!serverInAttesa || serverInvioInCorso) return;
     const corpo = serverInAttesa;
@@ -1763,14 +1773,10 @@ async function gestisciInterazione(date) {
                 let giornoNum = parseInt(parts[2], 10).toString(); 
                 const mesiNomi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
                 let meseNome = mesiNomi[meseIdx]; 
-                let urlRotazioni = `rotazioni/rotazioni_${meseNome}_${anno}.json?v=${new Date().getTime()}`;
                 
                 htmlInfo += `<div id="proprietario-turno-container" style="font-size: 0.9em; color: var(--turno); margin-top: 5px;"><i class="fa-solid fa-spinner fa-spin"></i> <i>Ricerca titolare in corso...</i></div>`;
                 
-                fetch(urlRotazioni).then(res => { 
-                    if (!res.ok) throw new Error("File non trovato"); 
-                    return res.json(); 
-                }).then(rotData => {
+                leggiRotazioniDalServer(meseNome, anno).then(rotData => {
                         let trovati = [];
                         
                         let tCercatoClean = turnoAttualePulito.replace(/\s+/g, '');

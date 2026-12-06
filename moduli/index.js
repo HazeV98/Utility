@@ -708,13 +708,13 @@ window.salvaPreferenzeNotifiche = async () => {
 // GESTIONE LAYOUT GRAFICA - DOM NATIVO & EVENT DELEGATION
 // ============================================================================
 window.LayoutEngine = {
-    prefs: { c1: "#a9dfcd", c2: "#ffffff", c3: "#a4c5e3", theme: "system", showDashboard: true },
+    prefs: { c1: "#a9dfcd", c2: "#ffffff", c3: "#a4c5e3", theme: "system", showDashboard: true, showMeteo: true },
     _eventsBound: false,
     init: async function(firebasePrefsStr) {
         const localStr = localStorage.getItem('preferenze_layout_haze');
         // Applica prima le preferenze locali e poi quelle Firebase.
         // Una preferenza esplicita false viene mantenuta; il default true vale
-        // soltanto quando nessuna delle due fonti contiene showDashboard.
+        // soltanto quando nessuna delle due fonti contiene showDashboard / showMeteo.
         for (const source of [localStr, firebasePrefsStr]) {
             if (!source) continue;
             try {
@@ -726,6 +726,9 @@ window.LayoutEngine = {
                 if (parsed.theme) this.prefs.theme = parsed.theme;
                 if (typeof parsed.showDashboard === "boolean") {
                     this.prefs.showDashboard = parsed.showDashboard;
+                }
+                if (typeof parsed.showMeteo === "boolean") {
+                    this.prefs.showMeteo = parsed.showMeteo;
                 }
             } catch(e) {}
         }
@@ -761,6 +764,7 @@ window.LayoutEngine = {
             try {
                 const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
                 if (parsed && typeof parsed.showDashboard === "boolean") this.prefs.showDashboard = parsed.showDashboard;
+                if (parsed && typeof parsed.showMeteo === "boolean") this.prefs.showMeteo = parsed.showMeteo;
                 if (parsed?.c1) this.prefs.c1 = parsed.c1;
                 if (parsed?.c2) this.prefs.c2 = parsed.c2;
                 if (parsed?.c3) this.prefs.c3 = parsed.c3;
@@ -800,17 +804,24 @@ window.LayoutEngine = {
                 return;
             }
         }
-        if (!this._meteoMenuStarted) {
-            try {
-                const motoreMeteo = await ModuliLazyLoader.avviaMotore("meteo", false);
-                if (typeof motoreMeteo === "function") await motoreMeteo();
-                this._meteoMenuStarted = true;
-            } catch (e) {
-                console.error("Impossibile avviare il riepilogo Meteo nel menu:", e);
-            }
+        const meteoHost = document.getElementById("home-dashboard-meteo");
+        const showMeteo = this.prefs.showMeteo !== false;
+        if (meteoHost) {
+            meteoHost.style.display = showMeteo ? "" : "none";
         }
-        if (this._meteoMenuStarted && window.aggiornaDatiSensoriMeteo) {
-            window.aggiornaDatiSensoriMeteo(true);
+        if (showMeteo) {
+            if (!this._meteoMenuStarted) {
+                try {
+                    const motoreMeteo = await ModuliLazyLoader.avviaMotore("meteo", false);
+                    if (typeof motoreMeteo === "function") await motoreMeteo();
+                    this._meteoMenuStarted = true;
+                } catch (e) {
+                    console.error("Impossibile avviare il riepilogo Meteo nel menu:", e);
+                }
+            }
+            if (this._meteoMenuStarted && window.aggiornaDatiSensoriMeteo) {
+                window.aggiornaDatiSensoriMeteo(true);
+            }
         }
         const modal = document.getElementById("modal-dashboard-main");
         if (!modal) return;
@@ -861,6 +872,8 @@ window.LayoutEngine = {
             document.getElementById('set-theme').value = this.prefs.theme || 'system';
             const dashToggle = document.getElementById("set-show-dashboard");
             if (dashToggle) dashToggle.checked = !!this.prefs.showDashboard;
+            const meteoToggle = document.getElementById("set-show-meteo");
+            if (meteoToggle) meteoToggle.checked = this.prefs.showMeteo !== false;
         }
     },
         render: function() {
@@ -962,7 +975,9 @@ window.LayoutEngine = {
         this.prefs.c2 = document.getElementById('set-col2').value; 
         this.prefs.c3 = document.getElementById('set-col3').value;
         this.prefs.theme = document.getElementById('set-theme').value;
-        this.prefs.showDashboard = !!document.getElementById("set-show-dashboard")?.checked; 
+        this.prefs.showDashboard = !!document.getElementById("set-show-dashboard")?.checked;
+        const meteoEl = document.getElementById("set-show-meteo");
+        this.prefs.showMeteo = meteoEl ? !!meteoEl.checked : true;
         this.applicaGrafica(); 
         window.chiudiModal('settingsModal'); 
         this.sincronizzaConFirebase();

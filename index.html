@@ -406,7 +406,7 @@
         .setting-content.open { padding: 16px; max-height: 2000px; border-top: 1px solid var(--border-color); overflow: visible; }
         
             .home-dashboard{width:100%;margin:0 auto 12px;display:none;animation:slideInUpBouncy .45s ease both}
-#home-dashboard-date .dash-header{margin:0 0 8px;padding:3px 6px;border:1px solid var(--border-color);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm)}
+#home-dashboard-date .dash-header{margin:0 0 8px;padding:3px 6px;border:none;background:transparent;box-shadow:none}
 #home-dashboard-turno .dash-card{margin:0 0 8px;text-align:left;padding:11px 12px;border-radius:14px}
 #home-dashboard-turno #dash-card-turno-oggi{border-left:4px solid var(--primary)}
 #home-dashboard-turno .dash-turno-title{font-size:11px;letter-spacing:.08em;text-align:left}
@@ -593,6 +593,11 @@
                     <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;color:var(--text-main);font-weight:600;">
                         <span style="display:flex;flex-direction:column;gap:4px;"><span>Mostra dashboard</span><small style="font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.4;">Mostra il turno, la visibilità e la marea direttamente nel menu e nasconde l'icona Dashboard.</small></span>
                         <span class="bp-switch"><input type="checkbox" id="set-show-dashboard" checked><span class="bp-slider"></span></span>
+                    </label>
+                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
+                    <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;color:var(--text-main);font-weight:600;">
+                        <span style="display:flex;flex-direction:column;gap:4px;"><span>Mostra dati meteo</span><small style="font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.4;">Mostra i riquadri con marea e visibilità nel menu principale.</small></span>
+                        <span class="bp-switch"><input type="checkbox" id="set-show-meteo" checked><span class="bp-slider"></span></span>
                     </label>
                 </div>
             </div>

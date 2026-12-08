@@ -2375,10 +2375,12 @@ async function aggiornaVistaMeteo() {
 // ==========================================
 // 10. ENTRYPOINT MOTORE MODULO
 // ==========================================
+
 export function avviaMotoreMeteo() {
     initUIMeteo();
 
-    window.aggiornaPosizioneMeteo(false);
+    // Usa Venezia come riferimento iniziale.
+    // Il GPS viene richiesto solo su esplicita pressione del pulsante.
     aggiornaVistaMeteo();
     window.aggiornaDatiSensoriMeteo(false);
 
@@ -2392,4 +2394,5 @@ export function avviaMotoreMeteo() {
         }, 5 * 60 * 1000);
     }
 }
+
  

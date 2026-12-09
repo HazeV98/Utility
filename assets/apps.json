@@ -417,7 +417,7 @@
     },
     {
         "id": "messaggi",
-        "label": "Utility messenger",
+        "label": "Utility Messenger",
         "icon": "fa-solid fa-comments",
         "defaultColor": "#fd7e14",
         "conditions": [

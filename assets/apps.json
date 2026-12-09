@@ -281,7 +281,6 @@
         "moduleId": "annunci",
         "moduleName": "bacheca",
         "splitModule": false,
-        "folder": "Altre funzioni"
     },
     {
         "id": "link",
@@ -295,7 +294,6 @@
         "moduleId": "link",
         "moduleName": "link",
         "splitModule": true,
-        "folder": "Altre funzioni"
     },
     {
         "id": "dds",
@@ -309,7 +307,6 @@
         "moduleId": "dds",
         "moduleName": "dds",
         "splitModule": true,
-        "folder": "Altre funzioni"
     },
     {
         "id": "controllo_turni",
@@ -324,7 +321,6 @@
         "moduleId": "controllo_turni",
         "moduleName": "controllo_turni",
         "splitModule": false,
-        "folder": "Altre funzioni"
     },
     {
         "id": "contatti",

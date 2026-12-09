@@ -664,6 +664,17 @@ export async function avviaMotoreMessaggi(db, auth) {
 
     const htmlAllegato = a => {
         const url = esc((window.URL_BACKEND || '') + a.url);
+        const dimKb = Math.max(1, Math.round(a.dimensione / 1024));
+        if (a.mime === 'image/heic' || a.mime === 'image/heif') {
+            return `
+              <a class="msg-file" href="${url}?download=1" target="_blank" rel="noopener">
+                <span class="msg-file-icon"><i class="fa-solid fa-file-image"></i></span>
+                <span style="min-width:0;overflow-wrap:anywhere">
+                  <strong style="display:block;font-weight:750">${esc(a.nome_originale)}</strong>
+                  <small style="display:block;opacity:.78;margin-top:2px;font-size:12px">Foto iPhone (HEIC) · ${dimKb} KB · Tocca per scaricare</small>
+                </span>
+              </a>`;
+        }
         if (a.mime.startsWith('image/')) {
             return `<a href="${url}" target="_blank" rel="noopener"><img class="msg-attach" src="${url}" loading="lazy" alt="${esc(a.nome_originale)}"></a>`;
         }
@@ -675,7 +686,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             <span class="msg-file-icon"><i class="fa-solid fa-file-pdf"></i></span>
             <span style="min-width:0;overflow-wrap:anywhere">
               <strong style="display:block;font-weight:750">${esc(a.nome_originale)}</strong>
-              <small style="display:block;opacity:.78;margin-top:2px;font-size:12px">PDF · ${Math.max(1, Math.round(a.dimensione / 1024))} KB · Tocca per aprire</small>
+              <small style="display:block;opacity:.78;margin-top:2px;font-size:12px">PDF · ${dimKb} KB · Tocca per aprire</small>
             </span>
           </a>`;
     };
@@ -707,7 +718,7 @@ export async function avviaMotoreMessaggi(db, auth) {
           <div class="msg-chatbody" id="msg-chatbody"><div class="msg-empty"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i> Caricamento messaggi…</div></div>
           <div class="msg-compose">
             <button class="msg-attach-btn" id="msg-file" title="Allega foto, video o PDF" aria-label="Allega"><i class="fa-solid fa-paperclip"></i></button>
-            <input id="msg-file-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf" hidden>
+            <input id="msg-file-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/webm,video/quicktime,.mov,application/pdf" hidden>
             <textarea id="msg-text" placeholder="Scrivi un messaggio…" rows="1"></textarea>
             <button class="msg-send" id="msg-send"><i class="fa-solid fa-paper-plane"></i><span class="msg-send-label">Invia</span></button>
           </div>`;
@@ -831,7 +842,10 @@ export async function avviaMotoreMessaggi(db, auth) {
         const fd = new FormData();
         fd.append('file', file);
         const btn = main.querySelector('#msg-file');
-        if (btn) btn.disabled = true;
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        }
         try {
             await api(`/conversazioni/${encodeURIComponent(s.attiva)}/allegati`, { method: 'POST', body: fd });
             await caricaMessaggi(false);
@@ -840,7 +854,10 @@ export async function avviaMotoreMessaggi(db, auth) {
             alert(e.message);
         } finally {
             ev.target.value = '';
-            if (btn) btn.disabled = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paperclip"></i>';
+            }
         }
     };
 
@@ -1038,4 +1055,3 @@ function creaOverlay() {
     document.body.append(overlay);
     return overlay;
 }
- 

@@ -210,7 +210,7 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-swipe-actions .delete { background: var(--danger, #e53935); }
 
       #modal-messaggi-main .msg-contact {
-        position: relative; z-index: 1; display: flex; gap: 13px; align-items: center;
+        position: relative; z-index: 1; display: flex; gap: 13px; align-items: center; width: 100%;
         padding: 13px 14px; border-radius: 15px; background: var(--msg-bg); cursor: pointer;
         border: 1px solid var(--msg-border); transition: transform .2s ease, background .15s, border-color .15s;
       }
@@ -222,7 +222,7 @@ export async function avviaMotoreMessaggi(db, auth) {
         border-color: color-mix(in srgb, var(--msg-accent) 42%, transparent);
       }
       #modal-messaggi-main .msg-row-quick {
-        display: none; gap: 5px; margin-left: 4px;
+        display: none; gap: 5px; margin-left: auto; flex-shrink: 0;
       }
       @media (hover: hover) {
         #modal-messaggi-main .msg-contact:hover .msg-row-quick { display: flex; }
@@ -243,13 +243,13 @@ export async function avviaMotoreMessaggi(db, auth) {
         color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .3px;
         box-shadow: 0 3px 10px color-mix(in srgb, var(--msg-accent) 24%, transparent);
       }
-      #modal-messaggi-main .msg-contact-main { min-width: 0; flex: 1; }
-      #modal-messaggi-main .msg-contact-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      #modal-messaggi-main .msg-contact-name { font-size: 15.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #modal-messaggi-main .msg-contact-main { min-width: 0; flex: 1 1 auto; width: 100%; }
+      #modal-messaggi-main .msg-contact-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+      #modal-messaggi-main .msg-contact-name { flex: 1 1 auto; min-width: 0; font-size: 15.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #modal-messaggi-main .msg-preview { font-size: 13.5px; color: var(--msg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-      #modal-messaggi-main .msg-date { font-size: 12px; color: var(--msg-subtle); white-space: nowrap; }
+      #modal-messaggi-main .msg-date { margin-left: auto; flex-shrink: 0; text-align: right; font-size: 12px; color: var(--msg-subtle); white-space: nowrap; }
       #modal-messaggi-main .msg-count {
-        min-width: 22px; height: 22px; border-radius: 20px; padding: 0 7px;
+        min-width: 22px; height: 22px; border-radius: 20px; padding: 0 7px; flex-shrink: 0;
         background: var(--danger, #e53935); color: #fff; display: grid; place-items: center;
         font-size: 12px; font-weight: 800;
       }
@@ -266,7 +266,7 @@ export async function avviaMotoreMessaggi(db, auth) {
       }
 
       #modal-messaggi-main .msg-main {
-        display: flex; flex: 1; min-width: 0; flex-direction: column; background: var(--msg-bg);
+        position: relative; display: flex; flex: 1; min-width: 0; flex-direction: column; background: var(--msg-bg);
       }
       #modal-messaggi-main .msg-welcome {
         margin: auto; text-align: center; max-width: 360px; padding: 32px; color: var(--msg-muted);
@@ -300,7 +300,7 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-icon-btn:hover { color: var(--msg-accent); border-color: var(--msg-accent); background: var(--msg-panel); }
 
       #modal-messaggi-main .msg-chatbody {
-        flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column;
+        flex: 1; overflow-y: auto; padding: 18px 20px 88px; display: flex; flex-direction: column;
         gap: 9px; overscroll-behavior: contain;
       }
       #modal-messaggi-main .msg-day {
@@ -349,34 +349,51 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-bubble.mine .msg-file-icon { background: rgba(255, 255, 255, .22); color: #fff; }
 
       #modal-messaggi-main .msg-compose {
-        padding: 12px 16px; display: flex; gap: 10px; align-items: flex-end;
-        background: var(--msg-panel); border-top: 1px solid var(--msg-border);
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+        padding: 20px 16px 12px; display: flex; gap: 10px; align-items: flex-end;
+        background: transparent; border-top: 0; pointer-events: none;
+      }
+      #modal-messaggi-main .msg-compose::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: linear-gradient(
+          to bottom,
+          transparent 0%,
+          color-mix(in srgb, var(--msg-bg) 82%, transparent) 30%,
+          var(--msg-bg) 56%,
+          var(--msg-bg) 100%
+        );
       }
       #modal-messaggi-main .msg-compose textarea {
+        pointer-events: auto;
         flex: 1; resize: none; min-height: 46px; max-height: 132px;
-        border: 1px solid var(--msg-border); border-radius: 14px;
-        padding: 11px 15px; background: var(--msg-bg); color: var(--msg-text);
+        border: 1px solid var(--msg-border); border-radius: 23px;
+        padding: 11px 18px; background: var(--msg-panel); color: var(--msg-text);
         font: inherit; font-size: 15.5px; line-height: 1.42; outline: none;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
         transition: border-color .16s, background .16s, box-shadow .16s;
       }
       #modal-messaggi-main .msg-compose textarea::placeholder { color: var(--msg-subtle); }
       #modal-messaggi-main .msg-compose textarea:focus {
         border-color: var(--msg-accent); background: var(--msg-panel);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--msg-accent) 14%, transparent);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .14), 0 0 0 3px color-mix(in srgb, var(--msg-accent) 16%, transparent);
       }
       #modal-messaggi-main .msg-attach-btn {
-        height: 46px; width: 46px; border: 1px solid var(--msg-border); border-radius: 14px;
-        background: var(--msg-bg); color: var(--msg-muted); font-size: 17px; cursor: pointer;
+        pointer-events: auto;
+        height: 46px; width: 46px; border: 1px solid var(--msg-border); border-radius: 50%;
+        background: var(--msg-panel); color: var(--msg-muted); font-size: 17px; cursor: pointer;
         display: grid; place-items: center; flex-shrink: 0; transition: all .15s;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
       }
       #modal-messaggi-main .msg-attach-btn:hover { color: var(--msg-accent); border-color: var(--msg-accent); background: var(--msg-panel); }
       #modal-messaggi-main .msg-send {
-        height: 46px; padding: 0 18px; border: 0; border-radius: 14px;
-        background: var(--msg-accent); color: #fff; font: inherit; font-weight: 750; font-size: 14.5px;
-        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        pointer-events: auto;
+        height: 46px; width: 46px; padding: 0; border: 0; border-radius: 50%;
+        background: var(--msg-accent); color: #fff; font: inherit; font-weight: 750; font-size: 16px;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
         flex-shrink: 0; transition: transform .12s, opacity .15s, filter .15s;
-        box-shadow: 0 4px 14px color-mix(in srgb, var(--msg-accent) 28%, transparent);
+        box-shadow: 0 4px 16px color-mix(in srgb, var(--msg-accent) 34%, transparent);
       }
+      #modal-messaggi-main .msg-send-label { display: none; }
       #modal-messaggi-main .msg-send:hover:not(:disabled) { filter: brightness(1.06); }
       #modal-messaggi-main .msg-send:active:not(:disabled) { transform: scale(.97); }
       #modal-messaggi-main .msg-send:disabled { opacity: .55; cursor: wait; }
@@ -453,15 +470,13 @@ export async function avviaMotoreMessaggi(db, auth) {
           padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
           min-height: 68px;
         }
-        #modal-messaggi-main .msg-chatbody { padding: 14px 12px; }
+        #modal-messaggi-main .msg-chatbody { padding: 14px 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
         #modal-messaggi-main .msg-bubble { max-width: 86%; font-size: 15.5px; }
         #modal-messaggi-main .msg-compose {
-          padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+          padding: 18px 12px calc(10px + env(safe-area-inset-bottom, 0px));
         }
         #modal-messaggi-main .msg-compose textarea,
         #modal-messaggi-main .msg-search { font-size: 16px; }
-        #modal-messaggi-main .msg-send-label { display: none; }
-        #modal-messaggi-main .msg-send { width: 46px; padding: 0; font-size: 16px; }
         #modal-messaggi-main .msg-dialog-backdrop { border-radius: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -720,7 +735,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             <button class="msg-attach-btn" id="msg-file" title="Allega foto, video o PDF" aria-label="Allega"><i class="fa-solid fa-paperclip"></i></button>
             <input id="msg-file-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/webm,video/quicktime,.mov,application/pdf" hidden>
             <textarea id="msg-text" placeholder="Scrivi un messaggio…" rows="1"></textarea>
-            <button class="msg-send" id="msg-send"><i class="fa-solid fa-paper-plane"></i><span class="msg-send-label">Invia</span></button>
+            <button class="msg-send" id="msg-send" aria-label="Invia"><i class="fa-solid fa-paper-plane"></i><span class="msg-send-label">Invia</span></button>
           </div>`;
 
         aggiornaHeaderChat(c);

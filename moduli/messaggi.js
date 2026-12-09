@@ -149,11 +149,12 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-title { font-size: 23px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; }
 
       #modal-messaggi-main .msg-close {
-        width: 40px; height: 40px; border: 1px solid var(--msg-border); border-radius: 12px;
-        background: var(--msg-bg); color: var(--msg-muted); font-size: 17px; cursor: pointer;
-        display: grid; place-items: center; transition: all .16s ease; flex-shrink: 0;
+        width: 40px; height: 40px; border: 0; border-radius: 50%;
+        background: transparent; color: var(--msg-muted); font-size: 24px; cursor: pointer;
+        display: grid; place-items: center; transition: color .16s ease, transform .12s ease; flex-shrink: 0;
       }
-      #modal-messaggi-main .msg-close:hover { background: var(--danger, #e53935); border-color: var(--danger, #e53935); color: #fff; }
+      #modal-messaggi-main .msg-close:hover { color: var(--danger, #e53935); background: transparent; }
+      #modal-messaggi-main .msg-close:active { transform: scale(.92); }
 
       #modal-messaggi-main .msg-search-wrap { padding: 2px 16px 12px; position: relative; }
       #modal-messaggi-main .msg-search-icon {
@@ -293,11 +294,12 @@ export async function avviaMotoreMessaggi(db, auth) {
       }
 
       #modal-messaggi-main .msg-icon-btn {
-        width: 42px; height: 42px; border: 1px solid var(--msg-border); border-radius: 12px;
-        background: var(--msg-bg); color: var(--msg-muted); font-size: 16px; cursor: pointer;
-        display: grid; place-items: center; transition: all .15s ease; flex-shrink: 0;
+        width: 38px; height: 38px; border: 0; border-radius: 50%;
+        background: transparent; color: var(--msg-muted); font-size: 19px; cursor: pointer;
+        display: grid; place-items: center; transition: color .15s ease, transform .12s ease; flex-shrink: 0;
       }
-      #modal-messaggi-main .msg-icon-btn:hover { color: var(--msg-accent); border-color: var(--msg-accent); background: var(--msg-panel); }
+      #modal-messaggi-main .msg-icon-btn:hover { color: var(--msg-accent); background: transparent; }
+      #modal-messaggi-main .msg-icon-btn:active { transform: scale(.92); }
 
       #modal-messaggi-main .msg-chatbody {
         flex: 1; overflow-y: auto; padding: 18px 20px 88px; display: flex; flex-direction: column;
@@ -679,10 +681,11 @@ export async function avviaMotoreMessaggi(db, auth) {
 
     const htmlAllegato = a => {
         const url = esc((window.URL_BACKEND || '') + a.url);
+        const downloadUrl = esc((window.URL_BACKEND || '') + a.url + (a.url.includes('?') ? '&' : '?') + 'download=1');
         const dimKb = Math.max(1, Math.round(a.dimensione / 1024));
         if (a.mime === 'image/heic' || a.mime === 'image/heif') {
             return `
-              <a class="msg-file" href="${url}?download=1" target="_blank" rel="noopener">
+              <a class="msg-file" href="${downloadUrl}" target="_blank" rel="noopener">
                 <span class="msg-file-icon"><i class="fa-solid fa-file-image"></i></span>
                 <span style="min-width:0;overflow-wrap:anywhere">
                   <strong style="display:block;font-weight:750">${esc(a.nome_originale)}</strong>
@@ -697,7 +700,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             return `<video class="msg-attach" controls preload="metadata"><source src="${url}" type="${esc(a.mime)}"></video>`;
         }
         return `
-          <a class="msg-file" href="${url}?download=1" target="_blank" rel="noopener">
+          <a class="msg-file" href="${downloadUrl}" target="_blank" rel="noopener">
             <span class="msg-file-icon"><i class="fa-solid fa-file-pdf"></i></span>
             <span style="min-width:0;overflow-wrap:anywhere">
               <strong style="display:block;font-weight:750">${esc(a.nome_originale)}</strong>
@@ -1070,3 +1073,4 @@ function creaOverlay() {
     document.body.append(overlay);
     return overlay;
 }
+ 

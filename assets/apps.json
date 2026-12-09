@@ -78,12 +78,11 @@
     },
     {
         "id": "messaggi",
-        "label": "Utility messenger",
-        "icon": "fa-regular fa-message",
+        "label": "Utility Messenger",
+        "icon": "fa-solid fa-comments",
         "defaultColor": "#fd7e14",
         "conditions": [
-            "admin",
-            "vip"
+            "tutti"
         ],
         "excludeConditions": [],
         "isModule": true,

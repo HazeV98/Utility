@@ -1,5 +1,5 @@
 // =====================================================================================
-// MESSAGGI - interfaccia moderna Utility (chat private)
+// MESSAGGI - interfaccia stile Utility (chat private)
 // =====================================================================================
 const TIMER = [
     { valore: 0, etichetta: 'Mai', dettaglio: 'I messaggi restano disponibili' },
@@ -8,21 +8,6 @@ const TIMER = [
     { valore: 2592000, etichetta: '30 giorni', dettaglio: 'Si eliminano dopo un mese' },
     { valore: 7776000, etichetta: '90 giorni', dettaglio: 'Si eliminano dopo tre mesi' }
 ];
-
-const ICONS = {
-    mail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
-    mailLg: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
-    close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
-    search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-    back: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
-    settings: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>`,
-    plus: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
-    send: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
-    archive: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>`,
-    trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
-    file: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`,
-    timer: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>`
-};
 
 let stato = null;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -99,17 +84,18 @@ export async function avviaMotoreMessaggi(db, auth) {
     host.innerHTML = `
     <style>
       #modal-messaggi-main {
-        --msg-accent: var(--primary, #3978d6);
+        --msg-accent: var(--primary, #0066cc);
+        --msg-brand: #f97316;
         --msg-panel: var(--surface, #ffffff);
         --msg-text: var(--text-main, #1e293b);
         --msg-border: var(--border-color, color-mix(in srgb, var(--msg-text) 12%, var(--msg-panel)));
         --msg-bg: var(--surface-hover, color-mix(in srgb, var(--msg-panel) 93%, var(--msg-text) 7%));
-        --msg-muted: var(--text-muted, color-mix(in srgb, var(--msg-text) 58%, transparent));
-        --msg-subtle: color-mix(in srgb, var(--msg-text) 40%, transparent);
+        --msg-muted: var(--text-muted, color-mix(in srgb, var(--msg-text) 60%, transparent));
+        --msg-subtle: color-mix(in srgb, var(--msg-text) 42%, transparent);
         display: flex;
         flex-direction: column;
-        width: min(1100px, calc(100vw - 32px));
-        height: min(780px, calc(100dvh - 48px));
+        width: min(1120px, calc(100vw - 32px));
+        height: min(800px, calc(100dvh - 48px));
         max-height: calc(100dvh - 48px);
         min-height: 0;
         position: relative;
@@ -118,15 +104,15 @@ export async function avviaMotoreMessaggi(db, auth) {
         animation: msgPopIn .2s cubic-bezier(.16,1,.3,1);
       }
       :is([data-theme="dark"], .dark, .dark-mode) #modal-messaggi-main {
-        --msg-panel: var(--surface, #161c27);
+        --msg-panel: var(--surface, #1a1d24);
         --msg-text: var(--text-main, #f1f5f9);
-        --msg-bg: var(--surface-hover, #1e2636);
+        --msg-bg: var(--surface-hover, #232833);
       }
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) #modal-messaggi-main {
-          --msg-panel: var(--surface, #161c27);
+          --msg-panel: var(--surface, #1a1d24);
           --msg-text: var(--text-main, #f1f5f9);
-          --msg-bg: var(--surface-hover, #1e2636);
+          --msg-bg: var(--surface-hover, #232833);
         }
       }
       @keyframes msgPopIn {
@@ -142,39 +128,40 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-shell {
         height: 100%; width: 100%; flex: 1; min-height: 0; display: flex; overflow: hidden;
         border: 1px solid var(--msg-border); border-radius: 22px;
-        background: var(--msg-panel); box-shadow: 0 26px 80px rgba(0, 0, 0, .38);
+        background: var(--msg-panel); box-shadow: 0 26px 80px rgba(0, 0, 0, .42);
       }
       #modal-messaggi-main .msg-side {
-        width: 350px; flex: 0 0 350px; display: flex; flex-direction: column; min-width: 0;
+        width: 370px; flex: 0 0 370px; display: flex; flex-direction: column; min-width: 0;
         background: var(--msg-panel); border-right: 1px solid var(--msg-border);
       }
       #modal-messaggi-main .msg-side-head {
-        padding: 20px 18px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 18px 18px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
       }
-      #modal-messaggi-main .msg-brand { display: flex; align-items: center; gap: 12px; }
+      #modal-messaggi-main .msg-brand { display: flex; align-items: center; gap: 13px; }
       #modal-messaggi-main .msg-brand-icon {
-        width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
-        background: color-mix(in srgb, var(--msg-accent) 15%, transparent); color: var(--msg-accent);
+        width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+        background: linear-gradient(145deg, #fb923c, #ea580c);
+        color: #ffffff; font-size: 19px;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, .3);
       }
-      #modal-messaggi-main .msg-title { font-size: 20px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; }
-      #modal-messaggi-main .msg-subtitle { font-size: 12px; color: var(--msg-muted); margin-top: 2px; }
+      #modal-messaggi-main .msg-title { font-size: 23px; font-weight: 800; letter-spacing: -.4px; line-height: 1.15; }
 
       #modal-messaggi-main .msg-close {
-        width: 36px; height: 36px; border: 1px solid var(--msg-border); border-radius: 11px;
-        background: var(--msg-bg); color: var(--msg-muted); cursor: pointer;
+        width: 40px; height: 40px; border: 1px solid var(--msg-border); border-radius: 12px;
+        background: var(--msg-bg); color: var(--msg-muted); font-size: 17px; cursor: pointer;
         display: grid; place-items: center; transition: all .16s ease; flex-shrink: 0;
       }
-      #modal-messaggi-main .msg-close:hover { background: #e5484d; border-color: #e5484d; color: #fff; }
+      #modal-messaggi-main .msg-close:hover { background: var(--danger, #e53935); border-color: var(--danger, #e53935); color: #fff; }
 
-      #modal-messaggi-main .msg-search-wrap { padding: 4px 16px 12px; position: relative; }
+      #modal-messaggi-main .msg-search-wrap { padding: 2px 16px 12px; position: relative; }
       #modal-messaggi-main .msg-search-icon {
-        position: absolute; left: 29px; top: 50%; transform: translateY(-62%);
-        color: var(--msg-muted); pointer-events: none; display: grid; place-items: center;
+        position: absolute; left: 30px; top: 50%; transform: translateY(-60%);
+        color: var(--msg-muted); pointer-events: none; font-size: 15px;
       }
       #modal-messaggi-main .msg-search {
-        width: 100%; height: 42px; border: 1px solid var(--msg-border); border-radius: 13px;
-        background: var(--msg-bg); padding: 0 14px 0 38px; color: var(--msg-text);
-        font: inherit; font-size: 13.5px; outline: none; transition: border-color .18s, box-shadow .18s, background .18s;
+        width: 100%; height: 46px; border: 1px solid var(--msg-border); border-radius: 14px;
+        background: var(--msg-bg); padding: 0 16px 0 42px; color: var(--msg-text);
+        font: inherit; font-size: 15.5px; outline: none; transition: border-color .18s, box-shadow .18s, background .18s;
       }
       #modal-messaggi-main .msg-search::placeholder { color: var(--msg-subtle); }
       #modal-messaggi-main .msg-search:focus {
@@ -183,94 +170,96 @@ export async function avviaMotoreMessaggi(db, auth) {
       }
 
       #modal-messaggi-main .msg-tabs {
-        display: flex; gap: 6px; padding: 0 16px 12px; border-bottom: 1px solid var(--msg-border);
+        display: flex; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid var(--msg-border);
       }
       #modal-messaggi-main .msg-tab {
         border: 1px solid transparent; background: transparent; color: var(--msg-muted);
-        padding: 7px 13px; border-radius: 10px; font: inherit; font-size: 12.5px; font-weight: 700;
-        cursor: pointer; transition: all .15s ease;
+        padding: 8px 14px; border-radius: 11px; font: inherit; font-size: 14px; font-weight: 700;
+        cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 7px;
       }
       #modal-messaggi-main .msg-tab:hover { color: var(--msg-text); background: var(--msg-bg); }
       #modal-messaggi-main .msg-tab.active {
         background: color-mix(in srgb, var(--msg-accent) 14%, transparent);
-        border-color: color-mix(in srgb, var(--msg-accent) 22%, transparent);
+        border-color: color-mix(in srgb, var(--msg-accent) 24%, transparent);
         color: var(--msg-accent);
       }
 
       #modal-messaggi-main .msg-list {
-        overflow-y: auto; flex: 1; padding: 8px 10px 14px; overscroll-behavior: contain;
-        display: flex; flex-direction: column;
+        overflow-y: auto; flex: 1; padding: 10px 12px 16px; overscroll-behavior: contain;
+        display: flex; flex-direction: column; gap: 6px;
       }
       #modal-messaggi-main .msg-empty {
         margin: auto; text-align: center; color: var(--msg-muted);
-        padding: 32px 24px; font-size: 13.5px; line-height: 1.55; max-width: 300px;
+        padding: 32px 24px; font-size: 15px; line-height: 1.55; max-width: 320px;
       }
 
       #modal-messaggi-main .msg-swipe {
-        position: relative; overflow: hidden; border-radius: 14px; margin: 2px 0; touch-action: pan-y;
+        position: relative; overflow: hidden; border-radius: 15px; touch-action: pan-y; flex-shrink: 0;
       }
       #modal-messaggi-main .msg-swipe-actions {
-        position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: stretch; width: 148px;
+        position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: stretch; width: 156px;
       }
       #modal-messaggi-main .msg-swipe-actions button {
-        flex: 1; border: 0; color: #fff; font-size: 11px; font-weight: 700;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+        flex: 1; border: 0; color: #fff; font: inherit; font-size: 12px; font-weight: 700;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
       }
+      #modal-messaggi-main .msg-swipe-actions button i { font-size: 15px; }
       #modal-messaggi-main .msg-swipe-actions .archive { background: #64748b; }
-      #modal-messaggi-main .msg-swipe-actions .delete { background: #e11d48; }
+      #modal-messaggi-main .msg-swipe-actions .delete { background: var(--danger, #e53935); }
 
       #modal-messaggi-main .msg-contact {
-        position: relative; z-index: 1; display: flex; gap: 12px; align-items: center;
-        padding: 11px 12px; border-radius: 14px; background: var(--msg-panel); cursor: pointer;
-        border: 1px solid transparent; transition: transform .2s ease, background .15s, border-color .15s;
+        position: relative; z-index: 1; display: flex; gap: 13px; align-items: center;
+        padding: 13px 14px; border-radius: 15px; background: var(--msg-bg); cursor: pointer;
+        border: 1px solid var(--msg-border); transition: transform .2s ease, background .15s, border-color .15s;
       }
-      #modal-messaggi-main .msg-contact:hover { background: var(--msg-bg); }
+      #modal-messaggi-main .msg-contact:hover {
+        border-color: color-mix(in srgb, var(--msg-accent) 40%, var(--msg-border));
+      }
       #modal-messaggi-main .msg-contact.active {
-        background: color-mix(in srgb, var(--msg-accent) 11%, var(--msg-panel));
-        border-color: color-mix(in srgb, var(--msg-accent) 26%, transparent);
+        background: color-mix(in srgb, var(--msg-accent) 13%, var(--msg-panel));
+        border-color: color-mix(in srgb, var(--msg-accent) 42%, transparent);
       }
       #modal-messaggi-main .msg-row-quick {
-        display: none; gap: 4px; margin-left: 4px;
+        display: none; gap: 5px; margin-left: 4px;
       }
       @media (hover: hover) {
         #modal-messaggi-main .msg-contact:hover .msg-row-quick { display: flex; }
         #modal-messaggi-main .msg-contact:hover .msg-date { display: none; }
       }
       #modal-messaggi-main .msg-quick-btn {
-        width: 28px; height: 28px; border: 1px solid var(--msg-border); border-radius: 8px;
-        background: var(--msg-panel); color: var(--msg-muted); display: grid; place-items: center;
+        width: 30px; height: 30px; border: 1px solid var(--msg-border); border-radius: 9px;
+        background: var(--msg-panel); color: var(--msg-muted); font-size: 13px; display: grid; place-items: center;
         cursor: pointer; transition: all .15s;
       }
       #modal-messaggi-main .msg-quick-btn:hover { color: var(--msg-accent); border-color: var(--msg-accent); }
-      #modal-messaggi-main .msg-quick-btn.del:hover { color: #e11d48; border-color: #e11d48; }
+      #modal-messaggi-main .msg-quick-btn.del:hover { color: var(--danger, #e53935); border-color: var(--danger, #e53935); }
 
       #modal-messaggi-main .msg-avatar {
-        width: 44px; height: 44px; border-radius: 14px; flex: 0 0 44px;
+        width: 48px; height: 48px; border-radius: 14px; flex: 0 0 48px;
         display: grid; place-items: center;
-        background: linear-gradient(145deg, var(--msg-accent), color-mix(in srgb, var(--msg-accent) 68%, #1e293b));
-        color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .3px;
+        background: linear-gradient(145deg, var(--msg-accent), color-mix(in srgb, var(--msg-accent) 68%, #0f172a));
+        color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .3px;
         box-shadow: 0 3px 10px color-mix(in srgb, var(--msg-accent) 24%, transparent);
       }
       #modal-messaggi-main .msg-contact-main { min-width: 0; flex: 1; }
       #modal-messaggi-main .msg-contact-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      #modal-messaggi-main .msg-contact-name { font-size: 13.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      #modal-messaggi-main .msg-preview { font-size: 12px; color: var(--msg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-      #modal-messaggi-main .msg-date { font-size: 11px; color: var(--msg-subtle); white-space: nowrap; }
+      #modal-messaggi-main .msg-contact-name { font-size: 15.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #modal-messaggi-main .msg-preview { font-size: 13.5px; color: var(--msg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+      #modal-messaggi-main .msg-date { font-size: 12px; color: var(--msg-subtle); white-space: nowrap; }
       #modal-messaggi-main .msg-count {
-        min-width: 20px; height: 20px; border-radius: 20px; padding: 0 6px;
-        background: var(--msg-accent); color: #fff; display: grid; place-items: center;
-        font-size: 11px; font-weight: 800;
+        min-width: 22px; height: 22px; border-radius: 20px; padding: 0 7px;
+        background: var(--danger, #e53935); color: #fff; display: grid; place-items: center;
+        font-size: 12px; font-weight: 800;
       }
 
       #modal-messaggi-main .msg-results {
-        max-height: 250px; overflow-y: auto; border-bottom: 1px solid var(--msg-border);
-        background: var(--msg-bg); padding-bottom: 6px;
+        max-height: 270px; overflow-y: auto; border-bottom: 1px solid var(--msg-border);
+        background: var(--msg-bg); padding: 4px 12px 10px; display: flex; flex-direction: column; gap: 6px;
       }
       #modal-messaggi-main .msg-results:empty { display: none; }
-      #modal-messaggi-main .msg-results .msg-contact { background: transparent; margin: 2px 8px; }
-      #modal-messaggi-main .msg-results .msg-contact:hover { background: var(--msg-panel); }
+      #modal-messaggi-main .msg-results .msg-contact { background: var(--msg-panel); }
       #modal-messaggi-main .msg-result-label {
-        padding: 10px 18px 4px; color: var(--msg-muted); font-size: 10.5px;
+        padding: 8px 6px 2px; color: var(--msg-muted); font-size: 11.5px;
         text-transform: uppercase; letter-spacing: .8px; font-weight: 800;
       }
 
@@ -278,93 +267,94 @@ export async function avviaMotoreMessaggi(db, auth) {
         display: flex; flex: 1; min-width: 0; flex-direction: column; background: var(--msg-bg);
       }
       #modal-messaggi-main .msg-welcome {
-        margin: auto; text-align: center; max-width: 340px; padding: 30px; color: var(--msg-muted);
-        font-size: 13.5px; line-height: 1.55;
+        margin: auto; text-align: center; max-width: 360px; padding: 32px; color: var(--msg-muted);
+        font-size: 15px; line-height: 1.55;
       }
       #modal-messaggi-main .msg-welcome-icon {
-        width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 24px;
-        background: color-mix(in srgb, var(--msg-accent) 14%, var(--msg-panel));
-        color: var(--msg-accent); display: grid; place-items: center;
-        border: 1px solid color-mix(in srgb, var(--msg-accent) 20%, transparent);
+        width: 76px; height: 76px; margin: 0 auto 18px; border-radius: 22px;
+        background: linear-gradient(145deg, #fb923c, #ea580c);
+        color: #fff; display: grid; place-items: center; font-size: 32px;
+        box-shadow: 0 10px 26px rgba(249, 115, 22, .28);
       }
 
       #modal-messaggi-main .msg-chathead {
-        padding: 12px 18px; min-height: 70px; border-bottom: 1px solid var(--msg-border);
-        display: flex; align-items: center; gap: 12px; background: var(--msg-panel);
+        padding: 13px 18px; min-height: 74px; border-bottom: 1px solid var(--msg-border);
+        display: flex; align-items: center; gap: 13px; background: var(--msg-panel);
       }
-      #modal-messaggi-main .msg-chat-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #modal-messaggi-main .msg-chat-title { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #modal-messaggi-main .msg-chat-sub { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
-      #modal-messaggi-main .msg-chat-presence { font-size: 12px; color: var(--msg-muted); }
+      #modal-messaggi-main .msg-chat-presence { font-size: 13px; color: var(--msg-muted); }
       #modal-messaggi-main .msg-timer-badge {
-        display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
-        font-size: 11px; font-weight: 700;
-        background: color-mix(in srgb, var(--msg-accent) 14%, transparent); color: var(--msg-accent);
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
+        font-size: 12px; font-weight: 700;
+        background: color-mix(in srgb, var(--msg-accent) 15%, transparent); color: var(--msg-accent);
       }
 
       #modal-messaggi-main .msg-icon-btn {
-        width: 38px; height: 38px; border: 1px solid var(--msg-border); border-radius: 12px;
-        background: var(--msg-bg); color: var(--msg-muted); cursor: pointer;
+        width: 42px; height: 42px; border: 1px solid var(--msg-border); border-radius: 12px;
+        background: var(--msg-bg); color: var(--msg-muted); font-size: 16px; cursor: pointer;
         display: grid; place-items: center; transition: all .15s ease; flex-shrink: 0;
       }
       #modal-messaggi-main .msg-icon-btn:hover { color: var(--msg-accent); border-color: var(--msg-accent); background: var(--msg-panel); }
 
       #modal-messaggi-main .msg-chatbody {
         flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column;
-        gap: 8px; overscroll-behavior: contain;
+        gap: 9px; overscroll-behavior: contain;
       }
       #modal-messaggi-main .msg-day {
         align-self: center; background: var(--msg-panel); color: var(--msg-muted);
-        border: 1px solid var(--msg-border); font-size: 11px; font-weight: 700;
-        padding: 4px 12px; border-radius: 99px; margin: 8px 0 6px;
+        border: 1px solid var(--msg-border); font-size: 12px; font-weight: 700;
+        padding: 5px 14px; border-radius: 99px; margin: 8px 0 6px;
       }
       #modal-messaggi-main .msg-bubble {
-        align-self: flex-start; max-width: min(76%, 560px); padding: 10px 14px;
+        align-self: flex-start; max-width: min(78%, 580px); padding: 12px 16px;
         border-radius: 18px 18px 18px 5px; background: var(--msg-panel); color: var(--msg-text);
         border: 1px solid var(--msg-border); overflow-wrap: anywhere;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, .06); font-size: 13.5px; line-height: 1.48;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .07); font-size: 15.5px; line-height: 1.5;
       }
       #modal-messaggi-main .msg-bubble.grouped { margin-top: -4px; }
       #modal-messaggi-main .msg-bubble.mine {
         align-self: flex-end;
-        background: linear-gradient(135deg, var(--msg-accent), color-mix(in srgb, var(--msg-accent) 82%, #0f172a));
+        background: linear-gradient(135deg, var(--msg-accent), color-mix(in srgb, var(--msg-accent) 80%, #0f172a));
         color: #ffffff; border-color: transparent; border-radius: 18px 18px 5px 18px;
-        box-shadow: 0 3px 12px color-mix(in srgb, var(--msg-accent) 26%, transparent);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--msg-accent) 28%, transparent);
       }
       #modal-messaggi-main .msg-bubble.system {
-        align-self: center; max-width: 88%; font-size: 11.5px; color: var(--msg-muted);
+        align-self: center; max-width: 90%; font-size: 13px; color: var(--msg-muted);
         background: var(--msg-panel); border: 1px solid var(--msg-border);
-        border-radius: 14px; text-align: center; padding: 6px 14px; margin: 4px 0;
+        border-radius: 14px; text-align: center; padding: 7px 15px; margin: 4px 0;
       }
       #modal-messaggi-main .msg-time {
-        font-size: 10px; color: var(--msg-muted); text-align: right; margin-top: 4px; opacity: .88;
+        font-size: 11px; color: var(--msg-muted); text-align: right; margin-top: 5px; opacity: .88;
+        display: flex; align-items: center; justify-content: flex-end; gap: 4px;
       }
-      #modal-messaggi-main .msg-bubble.mine .msg-time { color: rgba(255, 255, 255, .82); }
+      #modal-messaggi-main .msg-bubble.mine .msg-time { color: rgba(255, 255, 255, .85); }
 
-      #modal-messaggi-main .msg-attach { max-width: 100%; max-height: 300px; border-radius: 12px; display: block; }
-      #modal-messaggi-main video.msg-attach { width: min(400px, 100%); }
+      #modal-messaggi-main .msg-attach { max-width: 100%; max-height: 310px; border-radius: 12px; display: block; }
+      #modal-messaggi-main video.msg-attach { width: min(420px, 100%); }
       #modal-messaggi-main .msg-file {
-        display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px;
+        display: flex; align-items: center; gap: 12px; padding: 11px 13px; border-radius: 13px;
         background: color-mix(in srgb, var(--msg-bg) 85%, transparent);
-        border: 1px solid var(--msg-border); text-decoration: none; color: inherit; font-size: 12.5px;
+        border: 1px solid var(--msg-border); text-decoration: none; color: inherit; font-size: 14px;
       }
       #modal-messaggi-main .msg-bubble.mine .msg-file {
-        background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .22); color: #fff;
+        background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .24); color: #fff;
       }
       #modal-messaggi-main .msg-file-icon {
-        width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center;
-        background: color-mix(in srgb, var(--msg-accent) 15%, transparent); color: var(--msg-accent);
+        width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0; display: grid; place-items: center;
+        background: color-mix(in srgb, var(--msg-accent) 16%, transparent); color: var(--msg-accent); font-size: 18px;
       }
-      #modal-messaggi-main .msg-bubble.mine .msg-file-icon { background: rgba(255, 255, 255, .2); color: #fff; }
+      #modal-messaggi-main .msg-bubble.mine .msg-file-icon { background: rgba(255, 255, 255, .22); color: #fff; }
 
       #modal-messaggi-main .msg-compose {
         padding: 12px 16px; display: flex; gap: 10px; align-items: flex-end;
         background: var(--msg-panel); border-top: 1px solid var(--msg-border);
       }
       #modal-messaggi-main .msg-compose textarea {
-        flex: 1; resize: none; min-height: 42px; max-height: 124px;
+        flex: 1; resize: none; min-height: 46px; max-height: 132px;
         border: 1px solid var(--msg-border); border-radius: 14px;
-        padding: 10px 14px; background: var(--msg-bg); color: var(--msg-text);
-        font: inherit; font-size: 13.5px; line-height: 1.4; outline: none;
+        padding: 11px 15px; background: var(--msg-bg); color: var(--msg-text);
+        font: inherit; font-size: 15.5px; line-height: 1.42; outline: none;
         transition: border-color .16s, background .16s, box-shadow .16s;
       }
       #modal-messaggi-main .msg-compose textarea::placeholder { color: var(--msg-subtle); }
@@ -373,15 +363,15 @@ export async function avviaMotoreMessaggi(db, auth) {
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--msg-accent) 14%, transparent);
       }
       #modal-messaggi-main .msg-attach-btn {
-        height: 42px; width: 42px; border: 1px solid var(--msg-border); border-radius: 13px;
-        background: var(--msg-bg); color: var(--msg-muted); cursor: pointer;
+        height: 46px; width: 46px; border: 1px solid var(--msg-border); border-radius: 14px;
+        background: var(--msg-bg); color: var(--msg-muted); font-size: 17px; cursor: pointer;
         display: grid; place-items: center; flex-shrink: 0; transition: all .15s;
       }
       #modal-messaggi-main .msg-attach-btn:hover { color: var(--msg-accent); border-color: var(--msg-accent); background: var(--msg-panel); }
       #modal-messaggi-main .msg-send {
-        height: 42px; padding: 0 16px; border: 0; border-radius: 13px;
-        background: var(--msg-accent); color: #fff; font: inherit; font-weight: 750; font-size: 13px;
-        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 46px; padding: 0 18px; border: 0; border-radius: 14px;
+        background: var(--msg-accent); color: #fff; font: inherit; font-weight: 750; font-size: 14.5px;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         flex-shrink: 0; transition: transform .12s, opacity .15s, filter .15s;
         box-shadow: 0 4px 14px color-mix(in srgb, var(--msg-accent) 28%, transparent);
       }
@@ -390,45 +380,45 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-send:disabled { opacity: .55; cursor: wait; }
 
       #modal-messaggi-main .msg-dialog-backdrop {
-        position: absolute; inset: 0; z-index: 20; background: rgba(8, 13, 24, .64);
+        position: absolute; inset: 0; z-index: 20; background: rgba(8, 13, 24, .66);
         display: grid; place-items: center; padding: 16px; border-radius: 22px;
         backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
       }
       #modal-messaggi-main .msg-dialog {
-        width: min(410px, 100%); background: var(--msg-panel); color: var(--msg-text);
+        width: min(430px, 100%); background: var(--msg-panel); color: var(--msg-text);
         border: 1px solid var(--msg-border); border-radius: 20px; padding: 22px;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .48);
       }
-      #modal-messaggi-main .msg-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 6px; }
-      #modal-messaggi-main .msg-dialog-title { font-size: 17px; font-weight: 800; }
-      #modal-messaggi-main .msg-dialog-desc { font-size: 12.5px; color: var(--msg-muted); line-height: 1.5; margin: 6px 0 14px; }
+      #modal-messaggi-main .msg-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; }
+      #modal-messaggi-main .msg-dialog-title { font-size: 19px; font-weight: 800; }
+      #modal-messaggi-main .msg-dialog-desc { font-size: 14px; color: var(--msg-muted); line-height: 1.5; margin: 6px 0 16px; }
       #modal-messaggi-main .msg-timer-option {
-        width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
-        padding: 11px 12px; border: 1px solid var(--msg-border); border-radius: 13px;
-        background: var(--msg-bg); color: inherit; margin: 6px 0; cursor: pointer; transition: all .15s;
+        width: 100%; display: flex; align-items: center; gap: 13px; text-align: left;
+        padding: 12px 14px; border: 1px solid var(--msg-border); border-radius: 14px;
+        background: var(--msg-bg); color: inherit; font: inherit; margin: 7px 0; cursor: pointer; transition: all .15s;
       }
       #modal-messaggi-main .msg-timer-option:hover { border-color: color-mix(in srgb, var(--msg-accent) 45%, var(--msg-border)); }
       #modal-messaggi-main .msg-timer-option.selected {
         border-color: var(--msg-accent);
-        background: color-mix(in srgb, var(--msg-accent) 12%, var(--msg-panel));
+        background: color-mix(in srgb, var(--msg-accent) 13%, var(--msg-panel));
       }
       #modal-messaggi-main .msg-radio {
-        width: 18px; height: 18px; border: 1.5px solid var(--msg-muted); border-radius: 50%;
-        display: grid; place-items: center; flex: 0 0 18px;
+        width: 20px; height: 20px; border: 2px solid var(--msg-muted); border-radius: 50%;
+        display: grid; place-items: center; flex: 0 0 20px;
       }
       #modal-messaggi-main .msg-timer-option.selected .msg-radio { border-color: var(--msg-accent); }
       #modal-messaggi-main .msg-timer-option.selected .msg-radio:after {
-        content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--msg-accent);
+        content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--msg-accent);
       }
-      #modal-messaggi-main .msg-timer-name { display: block; font-size: 13px; font-weight: 750; }
-      #modal-messaggi-main .msg-timer-detail { display: block; font-size: 11px; color: var(--msg-muted); margin-top: 2px; }
-      #modal-messaggi-main .msg-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+      #modal-messaggi-main .msg-timer-name { display: block; font-size: 15px; font-weight: 750; }
+      #modal-messaggi-main .msg-timer-detail { display: block; font-size: 12.5px; color: var(--msg-muted); margin-top: 2px; }
+      #modal-messaggi-main .msg-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
       #modal-messaggi-main .msg-dialog-btn {
-        padding: 10px 15px; border: 1px solid var(--msg-border); border-radius: 11px;
-        background: var(--msg-bg); color: inherit; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        padding: 11px 16px; border: 1px solid var(--msg-border); border-radius: 12px;
+        background: var(--msg-bg); color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
       }
       #modal-messaggi-main .msg-dialog-btn.primary { background: var(--msg-accent); border-color: var(--msg-accent); color: #fff; }
-      #modal-messaggi-main .msg-dialog-btn.danger { background: #e11d48; border-color: #e11d48; color: #fff; }
+      #modal-messaggi-main .msg-dialog-btn.danger { background: var(--danger, #e53935); border-color: var(--danger, #e53935); color: #fff; }
 
       @media (max-width: 720px) {
         #modal-messaggi-main { width: 100vw; height: 100dvh; max-height: 100dvh; }
@@ -443,15 +433,17 @@ export async function avviaMotoreMessaggi(db, auth) {
         #modal-messaggi-main .msg-shell.chat-open .msg-main { display: flex; }
         #modal-messaggi-main .msg-chathead {
           padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-          min-height: 64px;
+          min-height: 68px;
         }
         #modal-messaggi-main .msg-chatbody { padding: 14px 12px; }
-        #modal-messaggi-main .msg-bubble { max-width: 86%; }
+        #modal-messaggi-main .msg-bubble { max-width: 86%; font-size: 15.5px; }
         #modal-messaggi-main .msg-compose {
           padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
         }
+        #modal-messaggi-main .msg-compose textarea,
+        #modal-messaggi-main .msg-search { font-size: 16px; }
         #modal-messaggi-main .msg-send-label { display: none; }
-        #modal-messaggi-main .msg-send { width: 42px; padding: 0; }
+        #modal-messaggi-main .msg-send { width: 46px; padding: 0; font-size: 16px; }
         #modal-messaggi-main .msg-dialog-backdrop { border-radius: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -462,30 +454,27 @@ export async function avviaMotoreMessaggi(db, auth) {
       <aside class="msg-side">
         <div class="msg-side-head">
           <div class="msg-brand">
-            <div class="msg-brand-icon">${ICONS.mail}</div>
-            <div>
-              <div class="msg-title">Messaggi</div>
-              <div class="msg-subtitle">La tua messaggistica Utility</div>
-            </div>
+            <div class="msg-brand-icon"><i class="fa-solid fa-comments"></i></div>
+            <div class="msg-title">Messaggi</div>
           </div>
-          <button class="msg-close" id="msg-close" title="Chiudi" aria-label="Chiudi">${ICONS.close}</button>
+          <button class="msg-close" id="msg-close" title="Chiudi" aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="msg-search-wrap">
-          <span class="msg-search-icon">${ICONS.search}</span>
+          <i class="fa-solid fa-magnifying-glass msg-search-icon"></i>
           <input class="msg-search" id="msg-search" placeholder="Cerca chat o un collega…" autocomplete="off">
         </div>
         <div class="msg-tabs">
-          <button class="msg-tab active" data-tab="chat">Conversazioni</button>
-          <button class="msg-tab" data-tab="archivio">Archiviate</button>
+          <button class="msg-tab active" data-tab="chat"><i class="fa-solid fa-comment-dots"></i> Conversazioni</button>
+          <button class="msg-tab" data-tab="archivio"><i class="fa-solid fa-box-archive"></i> Archiviate</button>
         </div>
         <div class="msg-results" id="msg-results"></div>
-        <div class="msg-list" id="msg-list"><div class="msg-empty">Caricamento conversazioni…</div></div>
+        <div class="msg-list" id="msg-list"><div class="msg-empty"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i> Caricamento conversazioni…</div></div>
       </aside>
       <section class="msg-main">
         <div class="msg-welcome">
-          <div class="msg-welcome-icon">${ICONS.mailLg}</div>
-          <div style="font-size:18px;font-weight:800;color:var(--msg-text);margin-bottom:6px">Tutto parte da qui</div>
-          <div>Seleziona una conversazione oppure cerca un collega dalla barra a sinistra per iniziare a scrivere.</div>
+          <div class="msg-welcome-icon"><i class="fa-solid fa-comments"></i></div>
+          <div style="font-size:20px;font-weight:800;color:var(--msg-text);margin-bottom:8px">Nessuna chat selezionata</div>
+          <div>Scegli una conversazione o cerca un collega dalla barra a sinistra per iniziare a scrivere.</div>
         </div>
       </section>
     </div>`;
@@ -503,7 +492,8 @@ export async function avviaMotoreMessaggi(db, auth) {
     const aggiornaBadgeModulo = () => {
         if (s.archiviate) return;
         const nonLetti = s.conversazioni.reduce((tot, c) => tot + (Number(c.non_letti) || 0), 0);
-        window.aggiornaBadgeUI?.('messaggi', nonLetti);
+        const appId = (window.DYNAMIC_APPS || []).find(a => a.moduleName === 'messaggi')?.id || 'messaggi';
+        window.aggiornaBadgeUI?.(appId, nonLetti);
     };
 
     const chiediConfermaElimina = id => {
@@ -513,12 +503,12 @@ export async function avviaMotoreMessaggi(db, auth) {
           <div class="msg-dialog" role="dialog" aria-modal="true">
             <div class="msg-dialog-head">
               <div class="msg-dialog-title">Elimina conversazione</div>
-              <button class="msg-close" data-close aria-label="Chiudi">${ICONS.close}</button>
+              <button class="msg-close" data-close aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="msg-dialog-desc">Vuoi eliminare questa chat dalla tua lista? L’altro collega continuerà a vedere la propria cronologia.</div>
             <div class="msg-dialog-actions">
               <button class="msg-dialog-btn" data-close>Annulla</button>
-              <button class="msg-dialog-btn danger" data-confirm-del>Elimina</button>
+              <button class="msg-dialog-btn danger" data-confirm-del><i class="fa-solid fa-trash-can" style="margin-right:6px"></i>Elimina</button>
             </div>
           </div>`;
         host.append(backdrop);
@@ -530,14 +520,14 @@ export async function avviaMotoreMessaggi(db, auth) {
             if (e.target.closest('[data-confirm-del]')) {
                 const btn = backdrop.querySelector('[data-confirm-del]');
                 btn.disabled = true;
-                btn.textContent = 'Eliminazione…';
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i>Eliminazione…';
                 try {
                     await api(`/conversazioni/${encodeURIComponent(id)}`, { method: 'DELETE' });
                     backdrop.remove();
                     if (s.attiva === id) {
                         s.attiva = null;
                         shell.classList.remove('chat-open');
-                        main.innerHTML = `<div class="msg-welcome"><div class="msg-welcome-icon">${ICONS.mailLg}</div><div style="font-weight:800;color:var(--msg-text)">Conversazione eliminata</div></div>`;
+                        main.innerHTML = `<div class="msg-welcome"><div class="msg-welcome-icon"><i class="fa-solid fa-comments"></i></div><div style="font-size:19px;font-weight:800;color:var(--msg-text)">Conversazione eliminata</div></div>`;
                     }
                     await caricaConversazioni();
                 } catch (err) {
@@ -557,8 +547,8 @@ export async function avviaMotoreMessaggi(db, auth) {
         list.innerHTML = arr.length ? arr.map(c => `
           <div class="msg-swipe" data-swipe="${esc(c.id)}">
             <div class="msg-swipe-actions">
-              <button class="archive" data-action="archive" data-id="${esc(c.id)}">${ICONS.archive}<span>${s.archiviate ? 'Ripristina' : 'Archivia'}</span></button>
-              <button class="delete" data-action="delete" data-id="${esc(c.id)}">${ICONS.trash}<span>Elimina</span></button>
+              <button class="archive" data-action="archive" data-id="${esc(c.id)}"><i class="fa-solid ${s.archiviate ? 'fa-rotate-left' : 'fa-box-archive'}"></i><span>${s.archiviate ? 'Ripristina' : 'Archivia'}</span></button>
+              <button class="delete" data-action="delete" data-id="${esc(c.id)}"><i class="fa-solid fa-trash-can"></i><span>Elimina</span></button>
             </div>
             <div class="msg-contact ${s.attiva === c.id ? 'active' : ''}" data-id="${esc(c.id)}">
               <div class="msg-avatar">${avatar(c.nome)}</div>
@@ -567,8 +557,8 @@ export async function avviaMotoreMessaggi(db, auth) {
                   <div class="msg-contact-name">${esc(c.nome)}</div>
                   <div class="msg-date">${formatUltimo(c)}</div>
                   <div class="msg-row-quick">
-                    <button class="msg-quick-btn" data-action="archive" data-id="${esc(c.id)}" title="${s.archiviate ? 'Ripristina' : 'Archivia'}">${ICONS.archive}</button>
-                    <button class="msg-quick-btn del" data-action="delete" data-id="${esc(c.id)}" title="Elimina">${ICONS.trash}</button>
+                    <button class="msg-quick-btn" data-action="archive" data-id="${esc(c.id)}" title="${s.archiviate ? 'Ripristina' : 'Archivia'}"><i class="fa-solid ${s.archiviate ? 'fa-rotate-left' : 'fa-box-archive'}"></i></button>
+                    <button class="msg-quick-btn del" data-action="delete" data-id="${esc(c.id)}" title="Elimina"><i class="fa-solid fa-trash-can"></i></button>
                   </div>
                 </div>
                 <div class="msg-preview">${esc(c.ultimo?.testo || 'Nessun messaggio')}</div>
@@ -577,7 +567,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             </div>
           </div>`).join('') : `
           <div class="msg-empty">
-            <strong style="color:var(--msg-text);display:block;margin-bottom:4px">${s.archiviate ? 'Archivio vuoto' : 'Nessuna conversazione'}</strong>
+            <strong style="color:var(--msg-text);display:block;font-size:16px;margin-bottom:5px">${s.archiviate ? 'Archivio vuoto' : 'Nessuna conversazione'}</strong>
             <span>${s.archiviate ? 'Non hai chat archiviate al momento.' : 'Cerca un collega qui sopra per iniziare a scrivere.'}</span>
           </div>`;
         bindSwipe();
@@ -593,10 +583,10 @@ export async function avviaMotoreMessaggi(db, auth) {
         }
         return `
           <a class="msg-file" href="${url}?download=1" target="_blank" rel="noopener">
-            <span class="msg-file-icon">${ICONS.file}</span>
+            <span class="msg-file-icon"><i class="fa-solid fa-file-pdf"></i></span>
             <span style="min-width:0;overflow-wrap:anywhere">
               <strong style="display:block;font-weight:750">${esc(a.nome_originale)}</strong>
-              <small style="display:block;opacity:.75;margin-top:2px">PDF · ${Math.max(1, Math.round(a.dimensione / 1024))} KB · Tocca per aprire</small>
+              <small style="display:block;opacity:.78;margin-top:2px;font-size:12px">PDF · ${Math.max(1, Math.round(a.dimensione / 1024))} KB · Tocca per aprire</small>
             </span>
           </a>`;
     };
@@ -605,7 +595,7 @@ export async function avviaMotoreMessaggi(db, auth) {
         const sub = main.querySelector('#msg-chat-sub');
         if (!sub || !c) return;
         const t = TIMER.find(x => x.valore === (c.timer_sec || 0));
-        sub.innerHTML = `<span class="msg-chat-presence">Conversazione privata</span>${t && t.valore > 0 ? `<span class="msg-timer-badge">${ICONS.timer} ${t.etichetta}</span>` : ''}`;
+        sub.innerHTML = `<span class="msg-chat-presence">Conversazione privata</span>${t && t.valore > 0 ? `<span class="msg-timer-badge"><i class="fa-solid fa-stopwatch"></i> ${t.etichetta}</span>` : ''}`;
     };
 
     const renderChat = async id => {
@@ -617,20 +607,20 @@ export async function avviaMotoreMessaggi(db, auth) {
 
         main.innerHTML = `
           <div class="msg-chathead">
-            <button class="msg-icon-btn" id="msg-back" aria-label="Torna alle conversazioni" title="Indietro" style="display:none">${ICONS.back}</button>
+            <button class="msg-icon-btn" id="msg-back" aria-label="Torna alle conversazioni" title="Indietro" style="display:none"><i class="fa-solid fa-chevron-left"></i></button>
             <div class="msg-avatar">${avatar(c.nome)}</div>
             <div style="min-width:0;flex:1">
               <div class="msg-chat-title">${esc(c.nome)}</div>
               <div class="msg-chat-sub" id="msg-chat-sub"></div>
             </div>
-            <button class="msg-icon-btn" id="msg-settings" title="Messaggi effimeri" aria-label="Impostazioni chat">${ICONS.settings}</button>
+            <button class="msg-icon-btn" id="msg-settings" title="Messaggi effimeri" aria-label="Impostazioni chat"><i class="fa-solid fa-gear"></i></button>
           </div>
-          <div class="msg-chatbody" id="msg-chatbody"><div class="msg-empty">Caricamento messaggi…</div></div>
+          <div class="msg-chatbody" id="msg-chatbody"><div class="msg-empty"><i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i> Caricamento messaggi…</div></div>
           <div class="msg-compose">
-            <button class="msg-attach-btn" id="msg-file" title="Allega foto, video o PDF" aria-label="Allega">${ICONS.plus}</button>
+            <button class="msg-attach-btn" id="msg-file" title="Allega foto, video o PDF" aria-label="Allega"><i class="fa-solid fa-paperclip"></i></button>
             <input id="msg-file-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,application/pdf" hidden>
             <textarea id="msg-text" placeholder="Scrivi un messaggio…" rows="1"></textarea>
-            <button class="msg-send" id="msg-send">${ICONS.send}<span class="msg-send-label">Invia</span></button>
+            <button class="msg-send" id="msg-send"><i class="fa-solid fa-paper-plane"></i><span class="msg-send-label">Invia</span></button>
           </div>`;
 
         aggiornaHeaderChat(c);
@@ -645,7 +635,7 @@ export async function avviaMotoreMessaggi(db, auth) {
         const textarea = main.querySelector('#msg-text');
         textarea.addEventListener('input', () => {
             textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 124) + 'px';
+            textarea.style.height = Math.min(textarea.scrollHeight, 132) + 'px';
         });
         textarea.addEventListener('keydown', e => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -671,7 +661,7 @@ export async function avviaMotoreMessaggi(db, auth) {
         if (!body) return;
 
         if (!s.messaggi.length) {
-            body.innerHTML = `<div class="msg-empty"><strong style="color:var(--msg-text);display:block;margin-bottom:4px">Nessun messaggio ancora</strong><span>Scrivi qui sotto per iniziare la conversazione.</span></div>`;
+            body.innerHTML = `<div class="msg-empty"><strong style="color:var(--msg-text);display:block;font-size:16px;margin-bottom:5px">Nessun messaggio ancora</strong><span>Scrivi qui sotto per iniziare la conversazione.</span></div>`;
         } else {
             let ultimoGiorno = '';
             let ultimoMittente = '';
@@ -693,7 +683,10 @@ export async function avviaMotoreMessaggi(db, auth) {
                 const contenuto = m.tipo === 'file' && m.allegato
                     ? htmlAllegato(m.allegato)
                     : esc(m.testo).replace(/\n/g, '<br>');
-                return `${dayBadge}<div class="msg-bubble ${mio ? 'mine' : ''} ${grouped ? 'grouped' : ''}">${contenuto}<div class="msg-time">${ora(m.creato)}${mio ? (m.stato === 'letto' ? ' · ✓✓' : ' · ✓') : ''}</div></div>`;
+                const spunta = mio
+                    ? (m.stato === 'letto' ? '<i class="fa-solid fa-check-double"></i>' : '<i class="fa-solid fa-check"></i>')
+                    : '';
+                return `${dayBadge}<div class="msg-bubble ${mio ? 'mine' : ''} ${grouped ? 'grouped' : ''}">${contenuto}<div class="msg-time"><span>${ora(m.creato)}</span>${spunta}</div></div>`;
             }).join('');
         }
 
@@ -772,12 +765,10 @@ export async function avviaMotoreMessaggi(db, auth) {
             backdrop.innerHTML = `
               <div class="msg-dialog" role="dialog" aria-modal="true" aria-labelledby="msg-timer-title">
                 <div class="msg-dialog-head">
-                  <div>
-                    <div class="msg-dialog-title" id="msg-timer-title">Messaggi effimeri</div>
-                    <div class="msg-dialog-desc">Scegli dopo quanto tempo eliminare automaticamente i messaggi di questa chat. Vale per entrambi dal momento dell’invio.</div>
-                  </div>
-                  <button class="msg-close" data-close aria-label="Chiudi">${ICONS.close}</button>
+                  <div class="msg-dialog-title" id="msg-timer-title"><i class="fa-solid fa-stopwatch" style="color:var(--msg-accent);margin-right:8px"></i>Messaggi effimeri</div>
+                  <button class="msg-close" data-close aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
                 </div>
+                <div class="msg-dialog-desc">Scegli dopo quanto tempo eliminare automaticamente i messaggi di questa chat. Vale per entrambi dal momento dell’invio.</div>
                 ${TIMER.map(t => `
                   <button class="msg-timer-option ${selezionato === t.valore ? 'selected' : ''}" data-timer="${t.valore}">
                     <span class="msg-radio"></span>
@@ -788,7 +779,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                   </button>`).join('')}
                 <div class="msg-dialog-actions">
                   <button class="msg-dialog-btn" data-close>Annulla</button>
-                  <button class="msg-dialog-btn primary" data-save>Salva impostazione</button>
+                  <button class="msg-dialog-btn primary" data-save><i class="fa-solid fa-check" style="margin-right:6px"></i>Salva</button>
                 </div>
               </div>`;
         };
@@ -803,7 +794,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             if (!e.target.closest('[data-save]')) return;
             const b = backdrop.querySelector('[data-save]');
             b.disabled = true;
-            b.textContent = 'Salvataggio…';
+            b.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i>Salvataggio…';
             try {
                 await api(`/conversazioni/${encodeURIComponent(s.attiva)}/timer`, {
                     method: 'PUT',
@@ -817,7 +808,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             } catch (err) {
                 alert(err.message);
                 b.disabled = false;
-                b.textContent = 'Salva impostazione';
+                b.innerHTML = '<i class="fa-solid fa-check" style="margin-right:6px"></i>Salva';
             }
         });
     };
@@ -835,7 +826,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                       <div class="msg-contact-name">${esc(u.nome)}</div>
                       <div class="msg-preview">${esc(u.matricola ? 'Matricola ' + u.matricola : 'Tocca per aprire una chat')}</div>
                     </div>
-                    <span style="color:var(--msg-accent);display:grid;place-items:center">${ICONS.plus}</span>
+                    <span style="color:var(--msg-accent);font-size:17px"><i class="fa-solid fa-plus"></i></span>
                   </div>`).join('')
                 : '<div class="msg-empty" style="padding:18px">Nessun collega trovato</div>';
         } catch (e) {
@@ -875,7 +866,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                     if (s.attiva === id) {
                         s.attiva = null;
                         shell.classList.remove('chat-open');
-                        main.innerHTML = `<div class="msg-welcome"><div class="msg-welcome-icon">${ICONS.mailLg}</div><div style="font-weight:800;color:var(--msg-text)">Conversazione aggiornata</div></div>`;
+                        main.innerHTML = `<div class="msg-welcome"><div class="msg-welcome-icon"><i class="fa-solid fa-comments"></i></div><div style="font-size:19px;font-weight:800;color:var(--msg-text)">Conversazione aggiornata</div></div>`;
                     }
                     await caricaConversazioni();
                 } catch (err) {
@@ -918,14 +909,14 @@ export async function avviaMotoreMessaggi(db, auth) {
                 if (!tracking) return;
                 const x = e.clientX - startX, y = e.clientY - startY;
                 if (Math.abs(y) > Math.abs(x) + 4) return;
-                dx = Math.max(-148, Math.min(0, x));
+                dx = Math.max(-156, Math.min(0, x));
                 if (dx < 0) card.style.transform = `translateX(${dx}px)`;
             });
             const end = () => {
                 if (!tracking) return;
                 tracking = false;
                 const reveal = dx < -64;
-                card.style.transform = reveal ? 'translateX(-148px)' : '';
+                card.style.transform = reveal ? 'translateX(-156px)' : '';
                 if (reveal) { swiped = true; setTimeout(() => { swiped = false; }, 450); }
             };
             card.addEventListener('click', e => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } }, true);

@@ -77,19 +77,17 @@
         "splitModule": false
     },
     {
-        "id": "messaggi",
-        "label": "Utility Messenger",
-        "icon": "fa-solid fa-comments",
-        "defaultColor": "#fd7e14",
+        "id": "bachecaturni",
+        "label": "Bacheca Turni",
+        "icon": "fa-solid fa-handshake-angle",
+        "defaultColor": "#e83e8c",
         "conditions": [
-            "admin",
-            "vip"
+            "tutti"
         ],
-        "excludeConditions": [],
         "isModule": true,
-        "moduleId": "messaggi",
-        "moduleName": "messaggi",
-        "splitModule": false
+        "moduleId": "bachecaturni",
+        "moduleName": "bacheca_turni",
+        "splitModule": true
     },
     {
         "id": "barcadvisor",
@@ -128,19 +126,6 @@
         "isModule": true,
         "moduleId": "ferie",
         "moduleName": "rotazione_ferie",
-        "splitModule": true
-    },
-    {
-        "id": "bachecaturni",
-        "label": "Bacheca Turni",
-        "icon": "fa-solid fa-handshake-angle",
-        "defaultColor": "#e83e8c",
-        "conditions": [
-            "tutti"
-        ],
-        "isModule": true,
-        "moduleId": "bachecaturni",
-        "moduleName": "bacheca_turni",
         "splitModule": true
     },
     {
@@ -281,6 +266,7 @@
         "moduleId": "annunci",
         "moduleName": "bacheca",
         "splitModule": false,
+        "folder": "Altre funzioni"
     },
     {
         "id": "link",
@@ -294,6 +280,7 @@
         "moduleId": "link",
         "moduleName": "link",
         "splitModule": true,
+        "folder": "Altre funzioni"
     },
     {
         "id": "dds",
@@ -307,6 +294,7 @@
         "moduleId": "dds",
         "moduleName": "dds",
         "splitModule": true,
+        "folder": "Altre funzioni"
     },
     {
         "id": "controllo_turni",
@@ -321,6 +309,7 @@
         "moduleId": "controllo_turni",
         "moduleName": "controllo_turni",
         "splitModule": false,
+        "folder": "Altre funzioni"
     },
     {
         "id": "contatti",
@@ -417,12 +406,28 @@
         "icon": "fa-solid fa-book-open",
         "defaultColor": "#6f42c1",
         "conditions": [
-            "admin"
+            "admin",
+            "vip"
         ],
         "excludeConditions": [],
         "isModule": true,
         "moduleId": "vademecum",
         "moduleName": "vademecum",
+        "splitModule": false
+    },
+    {
+        "id": "messaggi",
+        "label": "Utility messenger",
+        "icon": "fa-regular fa-message",
+        "defaultColor": "#fd7e14",
+        "conditions": [
+            "admin",
+            "vip"
+        ],
+        "excludeConditions": [],
+        "isModule": true,
+        "moduleId": "messaggi",
+        "moduleName": "messaggi",
         "splitModule": false
     }
 ]

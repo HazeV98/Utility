@@ -414,5 +414,20 @@
         "moduleId": "vademecum",
         "moduleName": "vademecum",
         "splitModule": false
+    },
+    {
+        "id": "messaggi",
+        "label": "Utility messenger",
+        "icon": "fa-regular fa-message",
+        "defaultColor": "#fd7e14",
+        "conditions": [
+            "admin",
+            "vip"
+        ],
+        "excludeConditions": [],
+        "isModule": true,
+        "moduleId": "messaggi",
+        "moduleName": "messaggi",
+        "splitModule": false
     }
 ]

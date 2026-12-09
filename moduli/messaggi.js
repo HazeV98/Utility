@@ -9,6 +9,8 @@ const TIMER = [
     { valore: 7776000, etichetta: '90 giorni', dettaglio: 'Si eliminano dopo tre mesi' }
 ];
 
+const KEY_SKIP_NOTIFICHE = 'msg_notifiche_non_chiedere';
+
 let stato = null;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dataOra = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -390,8 +392,8 @@ export async function avviaMotoreMessaggi(db, auth) {
         box-shadow: 0 24px 70px rgba(0, 0, 0, .48);
       }
       #modal-messaggi-main .msg-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; }
-      #modal-messaggi-main .msg-dialog-title { font-size: 19px; font-weight: 800; }
-      #modal-messaggi-main .msg-dialog-desc { font-size: 14px; color: var(--msg-muted); line-height: 1.5; margin: 6px 0 16px; }
+      #modal-messaggi-main .msg-dialog-title { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+      #modal-messaggi-main .msg-dialog-desc { font-size: 14.5px; color: var(--msg-muted); line-height: 1.52; margin: 6px 0 16px; }
       #modal-messaggi-main .msg-timer-option {
         width: 100%; display: flex; align-items: center; gap: 13px; text-align: left;
         padding: 12px 14px; border: 1px solid var(--msg-border); border-radius: 14px;
@@ -413,12 +415,28 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-timer-name { display: block; font-size: 15px; font-weight: 750; }
       #modal-messaggi-main .msg-timer-detail { display: block; font-size: 12.5px; color: var(--msg-muted); margin-top: 2px; }
       #modal-messaggi-main .msg-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+      #modal-messaggi-main .msg-dialog-actions.split { display: grid; grid-template-columns: 1fr 1fr; }
       #modal-messaggi-main .msg-dialog-btn {
         padding: 11px 16px; border: 1px solid var(--msg-border); border-radius: 12px;
-        background: var(--msg-bg); color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        background: var(--msg-bg); color: inherit; font: inherit; font-size: 14.5px; font-weight: 700;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       }
+      #modal-messaggi-main .msg-dialog-btn:disabled { opacity: .6; cursor: wait; }
       #modal-messaggi-main .msg-dialog-btn.primary { background: var(--msg-accent); border-color: var(--msg-accent); color: #fff; }
       #modal-messaggi-main .msg-dialog-btn.danger { background: var(--danger, #e53935); border-color: var(--danger, #e53935); color: #fff; }
+      #modal-messaggi-main .msg-dont-ask {
+        display: flex; align-items: center; justify-content: center; gap: 9px;
+        margin-top: 15px; padding-top: 13px; border-top: 1px solid var(--msg-border);
+        font-size: 13.5px; color: var(--msg-muted); cursor: pointer; user-select: none;
+      }
+      #modal-messaggi-main .msg-dont-ask input {
+        width: 17px; height: 17px; accent-color: var(--msg-accent); cursor: pointer; margin: 0;
+      }
+      #modal-messaggi-main .msg-notif-warn {
+        margin-top: 12px; padding: 10px 12px; border-radius: 11px; font-size: 13px; line-height: 1.45;
+        background: color-mix(in srgb, var(--danger, #e53935) 12%, transparent);
+        color: var(--danger, #e53935); border: 1px solid color-mix(in srgb, var(--danger, #e53935) 28%, transparent);
+      }
 
       @media (max-width: 720px) {
         #modal-messaggi-main { width: 100vw; height: 100dvh; max-height: 100dvh; }
@@ -496,6 +514,77 @@ export async function avviaMotoreMessaggi(db, auth) {
         window.aggiornaBadgeUI?.(appId, nonLetti);
     };
 
+    const verificaNotificheAllApertura = async () => {
+        try {
+            if (localStorage.getItem(KEY_SKIP_NOTIFICHE) === '1') return;
+            if (typeof window.statoNotificheDispositivo !== 'function') return;
+            const st = await window.statoNotificheDispositivo();
+            if (!st || !st.supportate || st.attive || s.chiuso) return;
+
+            const backdrop = document.createElement('div');
+            backdrop.className = 'msg-dialog-backdrop';
+            backdrop.innerHTML = `
+              <div class="msg-dialog" role="dialog" aria-modal="true" aria-labelledby="msg-notif-title">
+                <div class="msg-dialog-head">
+                  <div class="msg-dialog-title" id="msg-notif-title"><i class="fa-solid fa-bell" style="color:var(--msg-accent)"></i>Notifiche</div>
+                  <button class="msg-close" data-close aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="msg-dialog-desc">La funzione messaggi funziona meglio con l'attivazione delle notifiche, vuoi attivarle?</div>
+                <div class="msg-dialog-actions split">
+                  <button class="msg-dialog-btn" data-no>No</button>
+                  <button class="msg-dialog-btn primary" data-si><i class="fa-solid fa-bell"></i>Sì</button>
+                </div>
+                <div class="msg-notif-warn" id="msg-notif-warn" hidden>Permesso negato: abilita le notifiche dalle impostazioni del dispositivo o del browser.</div>
+                <label class="msg-dont-ask">
+                  <input type="checkbox" id="msg-notif-skip">
+                  <span>Non chiedere più</span>
+                </label>
+              </div>`;
+            host.append(backdrop);
+
+            const chiudiAvviso = () => {
+                if (backdrop.querySelector('#msg-notif-skip')?.checked) {
+                    localStorage.setItem(KEY_SKIP_NOTIFICHE, '1');
+                }
+                backdrop.remove();
+            };
+
+            backdrop.addEventListener('click', async e => {
+                if (e.target === backdrop || e.target.closest('[data-close]') || e.target.closest('[data-no]')) {
+                    chiudiAvviso();
+                    return;
+                }
+                if (e.target.closest('[data-si]')) {
+                    const btnSi = backdrop.querySelector('[data-si]');
+                    const btnNo = backdrop.querySelector('[data-no]');
+                    btnSi.disabled = true;
+                    btnNo.disabled = true;
+                    btnSi.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Attivazione…';
+                    try {
+                        const ok = typeof window.attivaNotificheDispositivo === 'function'
+                            ? await window.attivaNotificheDispositivo()
+                            : false;
+                        if (ok) {
+                            backdrop.remove();
+                        } else {
+                            backdrop.querySelector('#msg-notif-warn').hidden = false;
+                            btnSi.disabled = false;
+                            btnNo.disabled = false;
+                            btnSi.innerHTML = '<i class="fa-solid fa-bell"></i>Sì';
+                        }
+                    } catch (_) {
+                        backdrop.querySelector('#msg-notif-warn').hidden = false;
+                        btnSi.disabled = false;
+                        btnNo.disabled = false;
+                        btnSi.innerHTML = '<i class="fa-solid fa-bell"></i>Sì';
+                    }
+                }
+            });
+        } catch (e) {
+            console.warn('Controllo notifiche messaggi:', e);
+        }
+    };
+
     const chiediConfermaElimina = id => {
         const backdrop = document.createElement('div');
         backdrop.className = 'msg-dialog-backdrop';
@@ -508,7 +597,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             <div class="msg-dialog-desc">Vuoi eliminare questa chat dalla tua lista? L’altro collega continuerà a vedere la propria cronologia.</div>
             <div class="msg-dialog-actions">
               <button class="msg-dialog-btn" data-close>Annulla</button>
-              <button class="msg-dialog-btn danger" data-confirm-del><i class="fa-solid fa-trash-can" style="margin-right:6px"></i>Elimina</button>
+              <button class="msg-dialog-btn danger" data-confirm-del><i class="fa-solid fa-trash-can"></i>Elimina</button>
             </div>
           </div>`;
         host.append(backdrop);
@@ -520,7 +609,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             if (e.target.closest('[data-confirm-del]')) {
                 const btn = backdrop.querySelector('[data-confirm-del]');
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i>Eliminazione…';
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Eliminazione…';
                 try {
                     await api(`/conversazioni/${encodeURIComponent(id)}`, { method: 'DELETE' });
                     backdrop.remove();
@@ -765,7 +854,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             backdrop.innerHTML = `
               <div class="msg-dialog" role="dialog" aria-modal="true" aria-labelledby="msg-timer-title">
                 <div class="msg-dialog-head">
-                  <div class="msg-dialog-title" id="msg-timer-title"><i class="fa-solid fa-stopwatch" style="color:var(--msg-accent);margin-right:8px"></i>Messaggi effimeri</div>
+                  <div class="msg-dialog-title" id="msg-timer-title"><i class="fa-solid fa-stopwatch" style="color:var(--msg-accent)"></i>Messaggi effimeri</div>
                   <button class="msg-close" data-close aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 <div class="msg-dialog-desc">Scegli dopo quanto tempo eliminare automaticamente i messaggi di questa chat. Vale per entrambi dal momento dell’invio.</div>
@@ -779,7 +868,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                   </button>`).join('')}
                 <div class="msg-dialog-actions">
                   <button class="msg-dialog-btn" data-close>Annulla</button>
-                  <button class="msg-dialog-btn primary" data-save><i class="fa-solid fa-check" style="margin-right:6px"></i>Salva</button>
+                  <button class="msg-dialog-btn primary" data-save><i class="fa-solid fa-check"></i>Salva</button>
                 </div>
               </div>`;
         };
@@ -794,7 +883,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             if (!e.target.closest('[data-save]')) return;
             const b = backdrop.querySelector('[data-save]');
             b.disabled = true;
-            b.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="margin-right:6px"></i>Salvataggio…';
+            b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Salvataggio…';
             try {
                 await api(`/conversazioni/${encodeURIComponent(s.attiva)}/timer`, {
                     method: 'PUT',
@@ -808,7 +897,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             } catch (err) {
                 alert(err.message);
                 b.disabled = false;
-                b.innerHTML = '<i class="fa-solid fa-check" style="margin-right:6px"></i>Salva';
+                b.innerHTML = '<i class="fa-solid fa-check"></i>Salva';
             }
         });
     };
@@ -926,6 +1015,7 @@ export async function avviaMotoreMessaggi(db, auth) {
     }
 
     overlay.addEventListener('click', e => { if (e.target === overlay) chiudi(); });
+    verificaNotificheAllApertura();
     await caricaConversazioni();
     s.polling = setInterval(async () => {
         if (document.hidden || s.chiuso) return;

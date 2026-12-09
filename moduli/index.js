@@ -170,7 +170,7 @@ window.eseguiAzioneApp = async (appId) => {
     'bachecaturni':'bacheca_turni', 'barcadvisor':'barcadvisor', 'rubrica':'rubrica', 
     'ferie':'rotazione_ferie', 'orari':'orari', 'documenti':'documenti', 'link':'link', 
     'contatti':'contatti', 'buoni':'buoni_pasto', 'buoni_pasto':'buoni_pasto', 'promemoria':'promemoria', 
-    'dds':'dds', 'report':'report', 'admin':'admin' 
+    'dds':'dds', 'report':'report', 'messaggi':'messaggi', 'admin':'admin' 
 };
 
         moduleName = legacyMap[appId];
@@ -346,6 +346,18 @@ window.controllaRichiesteSospese = async () => {
     } catch(e) { console.error("Errore badge rotazioni:", e); }
 };
 
+// --- MESSAGGI: totale dei messaggi privati non letti (rubrica e conteggio gestiti dal backend locale) ---
+window.controllaMessaggi = async () => {
+    if (!auth.currentUser) { window.aggiornaBadgeUI('messaggi', 0); return; }
+    try {
+        const token = await auth.currentUser.getIdToken();
+        const risposta = await fetch(`${BACKEND_URL}/api/messaggi/badge`, { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!risposta.ok) throw new Error('Server messaggi: errore ' + risposta.status);
+        const { non_letti } = await risposta.json();
+        window.aggiornaBadgeUI('messaggi', non_letti);
+    } catch(e) { console.error('Errore badge messaggi:', e); }
+};
+
 // --- REPORT (Assistenza): numero di chat con messaggi non letti (nuovi messaggi per l'admin, nuove risposte per l'utente) ---
 // Il conteggio arriva dal backend; si azzera quando la chat viene aperta (gestito da report.js).
 window.controllaSegnalazioni = async () => {
@@ -433,6 +445,7 @@ window.segnaStorieLette = async () => {
 
 // Esegue un refresh di tutti i badge dei moduli monitorati.
 window.aggiornaTuttiIBadge = () => {
+    window.controllaMessaggi();
     window.controllaRichiesteSospese();
     window.controllaSegnalazioni();
     window.controllaPromemoria();
@@ -512,6 +525,7 @@ function registraListenerPrimoPiano() {
     listenerPrimoPianoRegistrato = true;
     const aggiornaBacheca = () => {
         if (window.controllaBacheca) window.controllaBacheca();
+        if (window.controllaMessaggi) window.controllaMessaggi();
         if (window.controllaSegnalazioni) window.controllaSegnalazioni();
         if (window.aggiornaAssistenza) window.aggiornaAssistenza();
     };

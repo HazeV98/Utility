@@ -371,6 +371,20 @@ window.controllaSegnalazioni = async () => {
     } catch(e) { console.error("Errore badge report:", e); }
 };
 
+// --- MESSAGGI: numero totale di messaggi non letti nelle chat attive ---
+window.controllaMessaggi = async () => {
+    if (!auth.currentUser) { window.aggiornaBadgeUI('messaggi', 0); return; }
+    try {
+        const token = await auth.currentUser.getIdToken();
+        const risposta = await fetch(`${BACKEND_URL}/api/messaggi/conversazioni`, { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!risposta.ok) throw new Error('Server messaggi: errore ' + risposta.status);
+        const { conversazioni = [] } = await risposta.json();
+        const nonLetti = conversazioni.reduce((tot, c) => tot + (Number(c.non_letti) || 0), 0);
+        window.aggiornaBadgeUI('messaggi', nonLetti);
+    } catch (e) { console.error("Errore badge messaggi:", e); }
+};
+
+
 // --- PROMEMORIA: numero di promemoria attualmente impostati (non scaduti) ---
 window.controllaPromemoria = async () => {
     try {
@@ -445,12 +459,13 @@ window.segnaStorieLette = async () => {
 
 // Esegue un refresh di tutti i badge dei moduli monitorati.
 window.aggiornaTuttiIBadge = () => {
-    window.controllaMessaggi();
     window.controllaRichiesteSospese();
     window.controllaSegnalazioni();
     window.controllaPromemoria();
     window.controllaStorie();
+    window.controllaMessaggi();
 };
+
 
 // ============================================================================
 // GESTIONE NOTIFICHE (APP NATIVA / WEB PUSH): toggle generale + toggle Annunci Bacheca
@@ -528,6 +543,7 @@ function registraListenerPrimoPiano() {
         if (window.controllaMessaggi) window.controllaMessaggi();
         if (window.controllaSegnalazioni) window.controllaSegnalazioni();
         if (window.aggiornaAssistenza) window.aggiornaAssistenza();
+        if (window.controllaMessaggi) window.controllaMessaggi();
     };
     try {
         if (isNativePush()) window.Capacitor.Plugins.PushNotifications.addListener('pushNotificationReceived', aggiornaBacheca);

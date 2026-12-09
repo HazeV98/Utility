@@ -77,17 +77,19 @@
         "splitModule": false
     },
     {
-        "id": "bachecaturni",
-        "label": "Bacheca Turni",
-        "icon": "fa-solid fa-handshake-angle",
-        "defaultColor": "#e83e8c",
+        "id": "messaggi",
+        "label": "Utility Messenger",
+        "icon": "fa-solid fa-comments",
+        "defaultColor": "#fd7e14",
         "conditions": [
-            "tutti"
+            "admin",
+            "vip"
         ],
+        "excludeConditions": [],
         "isModule": true,
-        "moduleId": "bachecaturni",
-        "moduleName": "bacheca_turni",
-        "splitModule": true
+        "moduleId": "messaggi",
+        "moduleName": "messaggi",
+        "splitModule": false
     },
     {
         "id": "barcadvisor",
@@ -126,6 +128,19 @@
         "isModule": true,
         "moduleId": "ferie",
         "moduleName": "rotazione_ferie",
+        "splitModule": true
+    },
+    {
+        "id": "bachecaturni",
+        "label": "Bacheca Turni",
+        "icon": "fa-solid fa-handshake-angle",
+        "defaultColor": "#e83e8c",
+        "conditions": [
+            "tutti"
+        ],
+        "isModule": true,
+        "moduleId": "bachecaturni",
+        "moduleName": "bacheca_turni",
         "splitModule": true
     },
     {
@@ -412,21 +427,6 @@
         "isModule": true,
         "moduleId": "vademecum",
         "moduleName": "vademecum",
-        "splitModule": false
-    },
-    {
-        "id": "messaggi",
-        "label": "Utility Messenger",
-        "icon": "fa-solid fa-comments",
-        "defaultColor": "#fd7e14",
-        "conditions": [
-            "admin",
-            "vip"
-        ],
-        "excludeConditions": [],
-        "isModule": true,
-        "moduleId": "messaggi",
-        "moduleName": "messaggi",
         "splitModule": false
     }
 ]

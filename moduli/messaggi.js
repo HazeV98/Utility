@@ -28,6 +28,27 @@ const etichettaGiorno = v => {
     return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', ...(d.getFullYear() !== oggi.getFullYear() ? { year: 'numeric' } : {}) });
 };
 
+const formatUltimoAccesso = (online, ts) => {
+    if (online) return '<span class="msg-online-status"><span class="msg-online-dot"></span>Online</span>';
+    if (!ts) return '<span class="msg-chat-presence">Conversazione privata</span>';
+    const d = new Date(ts);
+    if (isNaN(d)) return '<span class="msg-chat-presence">Conversazione privata</span>';
+    const oggi = new Date();
+    const ieri = new Date();
+    ieri.setDate(oggi.getDate() - 1);
+    const stessaData = (a, b) => a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+    const hhmm = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    let giorno;
+    if (stessaData(d, oggi)) giorno = 'oggi';
+    else if (stessaData(d, ieri)) giorno = 'ieri';
+    else giorno = 'il ' + d.toLocaleDateString('it-IT', {
+        day: 'numeric',
+        month: 'short',
+        ...(d.getFullYear() !== oggi.getFullYear() ? { year: 'numeric' } : {})
+    });
+    return `<span class="msg-chat-presence">ultimo accesso ${esc(giorno)} alle ${esc(hhmm)}</span>`;
+};
+
 const chiaveGiorno = v => {
     const d = new Date(v);
     return isNaN(d) ? '' : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -38,7 +59,14 @@ export async function avviaMotoreMessaggi(db, auth) {
     stato?.stop?.();
     const overlay = creaOverlay();
     const host = overlay.querySelector('#modal-messaggi-main');
-    const s = { auth, host, overlay, conversazioni: [], attiva: null, messaggi: [], utenti: [], polling: null, ricercaTimer: null, busy: false, archiviate: false, chiudi: null };
+    const s = {
+        auth, host, overlay,
+        conversazioni: [], attiva: null, messaggi: [], utenti: [],
+        polling: null, pollingChat: null, ricercaTimer: null,
+        busy: false, archiviate: false, chiudi: null,
+        ultimoTypingInviato: 0, typingStopTimer: null,
+        altroStaScrivendo: false, firmaMessaggi: ''
+    };
     stato = s;
 
     const token = async () => {
@@ -60,17 +88,67 @@ export async function avviaMotoreMessaggi(db, auth) {
     };
     s.api = api;
 
+    const segnalaPresenza = attivo => {
+        if (!auth?.currentUser) return;
+        api('/presenza', {
+            method: 'POST',
+            body: JSON.stringify({ attivo }),
+            keepalive: true
+        }).catch(() => {});
+    };
+
+    const segnalaScrivendo = attivo => {
+        const chatId = s.attiva;
+        if (!chatId) return;
+        clearTimeout(s.typingStopTimer);
+        if (attivo) {
+            s.typingStopTimer = setTimeout(() => segnalaScrivendo(false), 4000);
+            if (Date.now() - s.ultimoTypingInviato < 3000) return;
+            s.ultimoTypingInviato = Date.now();
+            api(`/conversazioni/${encodeURIComponent(chatId)}/scrivendo`, {
+                method: 'POST',
+                body: JSON.stringify({ attivo: true })
+            }).catch(() => {});
+        } else {
+            if (!s.ultimoTypingInviato) return;
+            s.ultimoTypingInviato = 0;
+            api(`/conversazioni/${encodeURIComponent(chatId)}/scrivendo`, {
+                method: 'POST',
+                body: JSON.stringify({ attivo: false })
+            }).catch(() => {});
+        }
+    };
+
+    const onVisibility = () => {
+        if (s.chiuso) return;
+        if (document.hidden) {
+            segnalaScrivendo(false);
+            segnalaPresenza(false);
+        } else {
+            segnalaPresenza(true);
+        }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const chiudi = () => {
         if (s.chiuso) return;
+        segnalaScrivendo(false);
+        segnalaPresenza(false);
         s.chiuso = true;
         s.stop();
         document.removeEventListener('keydown', onEsc);
+        document.removeEventListener('visibilitychange', onVisibility);
         document.body.style.overflow = s.overflowPrecedente || '';
         overlay.remove();
         if (stato === s) stato = null;
     };
     s.chiudi = chiudi;
-    s.stop = () => { clearInterval(s.polling); clearTimeout(s.ricercaTimer); };
+    s.stop = () => {
+        clearInterval(s.polling);
+        clearInterval(s.pollingChat);
+        clearTimeout(s.ricercaTimer);
+        clearTimeout(s.typingStopTimer);
+    };
 
     const onEsc = e => {
         if (e.key === 'Escape') {
@@ -287,6 +365,18 @@ export async function avviaMotoreMessaggi(db, auth) {
       #modal-messaggi-main .msg-chat-title { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #modal-messaggi-main .msg-chat-sub { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
       #modal-messaggi-main .msg-chat-presence { font-size: 13px; color: var(--msg-muted); }
+      #modal-messaggi-main .msg-online-status {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 13px; color: #16a34a; font-weight: 700;
+      }
+      :is([data-theme="dark"], .dark, .dark-mode) #modal-messaggi-main .msg-online-status { color: #4ade80; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) #modal-messaggi-main .msg-online-status { color: #4ade80; }
+      }
+      #modal-messaggi-main .msg-online-dot {
+        width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0;
+      }
+      #modal-messaggi-main .msg-typing-status { font-size: 13px; color: var(--msg-accent); font-weight: 700; }
       #modal-messaggi-main .msg-timer-badge {
         display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
         font-size: 12px; font-weight: 700;
@@ -327,6 +417,23 @@ export async function avviaMotoreMessaggi(db, auth) {
         align-self: center; max-width: 90%; font-size: 13px; color: var(--msg-muted);
         background: var(--msg-panel); border: 1px solid var(--msg-border);
         border-radius: 14px; text-align: center; padding: 7px 15px; margin: 4px 0;
+      }
+      #modal-messaggi-main .msg-typing-bubble {
+        padding: 13px 16px; display: inline-flex; align-items: center;
+      }
+      #modal-messaggi-main .msg-typing-dots {
+        display: inline-flex; align-items: center; gap: 5px; height: 14px;
+      }
+      #modal-messaggi-main .msg-typing-dots span {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: var(--msg-muted); opacity: .55;
+        animation: msgTypingBounce 1.3s infinite ease-in-out;
+      }
+      #modal-messaggi-main .msg-typing-dots span:nth-child(2) { animation-delay: .18s; }
+      #modal-messaggi-main .msg-typing-dots span:nth-child(3) { animation-delay: .36s; }
+      @keyframes msgTypingBounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+        30% { transform: translateY(-4px); opacity: 1; }
       }
       #modal-messaggi-main .msg-time {
         font-size: 11px; color: var(--msg-muted); text-align: right; margin-top: 5px; opacity: .88;
@@ -631,6 +738,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                     await api(`/conversazioni/${encodeURIComponent(id)}`, { method: 'DELETE' });
                     backdrop.remove();
                     if (s.attiva === id) {
+                        segnalaScrivendo(false);
                         s.attiva = null;
                         shell.classList.remove('chat-open');
                         main.innerHTML = `<div class="msg-welcome"><div class="msg-welcome-icon"><i class="fa-solid fa-comments"></i></div><div style="font-size:19px;font-weight:800;color:var(--msg-text)">Conversazione eliminata</div></div>`;
@@ -667,7 +775,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                     <button class="msg-quick-btn del" data-action="delete" data-id="${esc(c.id)}" title="Elimina"><i class="fa-solid fa-trash-can"></i></button>
                   </div>
                 </div>
-                <div class="msg-preview">${esc(c.ultimo?.testo || 'Nessun messaggio')}</div>
+                <div class="msg-preview">${c.sta_scrivendo ? '<span class="msg-typing-status">sta scrivendo…</span>' : esc(c.ultimo?.testo || 'Nessun messaggio')}</div>
               </div>
               ${c.non_letti ? `<span class="msg-count">${c.non_letti}</span>` : ''}
             </div>
@@ -700,7 +808,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             return `<video class="msg-attach" controls preload="metadata"><source src="${url}" type="${esc(a.mime)}"></video>`;
         }
         return `
-          <a class="msg-file" href="${downloadUrl}" target="_blank" rel="noopener">
+          <a class="msg-file" href="${url}" target="_blank" rel="noopener">
             <span class="msg-file-icon"><i class="fa-solid fa-file-pdf"></i></span>
             <span style="min-width:0;overflow-wrap:anywhere">
               <strong style="display:block;font-weight:750">${esc(a.nome_originale)}</strong>
@@ -713,11 +821,34 @@ export async function avviaMotoreMessaggi(db, auth) {
         const sub = main.querySelector('#msg-chat-sub');
         if (!sub || !c) return;
         const t = TIMER.find(x => x.valore === (c.timer_sec || 0));
-        sub.innerHTML = `<span class="msg-chat-presence">Conversazione privata</span>${t && t.valore > 0 ? `<span class="msg-timer-badge"><i class="fa-solid fa-stopwatch"></i> ${t.etichetta}</span>` : ''}`;
+        const statoTesto = s.altroStaScrivendo
+            ? '<span class="msg-typing-status">sta scrivendo…</span>'
+            : formatUltimoAccesso(c.online, c.ultimo_accesso);
+        sub.innerHTML = `${statoTesto}${t && t.valore > 0 ? `<span class="msg-timer-badge"><i class="fa-solid fa-stopwatch"></i> ${t.etichetta}</span>` : ''}`;
+    };
+
+    const aggiornaIndicatoreScrittura = body => {
+        if (!body) return;
+        let bolla = body.querySelector('#msg-typing-bubble');
+        if (s.altroStaScrivendo) {
+            if (!bolla) {
+                bolla = document.createElement('div');
+                bolla.id = 'msg-typing-bubble';
+                bolla.className = 'msg-bubble msg-typing-bubble';
+                bolla.setAttribute('aria-label', 'Sta scrivendo');
+                bolla.innerHTML = '<span class="msg-typing-dots"><span></span><span></span><span></span></span>';
+            }
+            body.append(bolla);
+        } else if (bolla) {
+            bolla.remove();
+        }
     };
 
     const renderChat = async id => {
+        if (s.attiva && s.attiva !== id) segnalaScrivendo(false);
         s.attiva = id;
+        s.altroStaScrivendo = false;
+        s.firmaMessaggi = '';
         shell.classList.add('chat-open');
         const c = s.conversazioni.find(x => x.id === id);
         if (!c) return;
@@ -745,8 +876,10 @@ export async function avviaMotoreMessaggi(db, auth) {
         const back = main.querySelector('#msg-back');
         back.style.display = matchMedia('(max-width:720px)').matches ? 'grid' : 'none';
         back.onclick = () => {
+            segnalaScrivendo(false);
             shell.classList.remove('chat-open');
             s.attiva = null;
+            s.altroStaScrivendo = false;
             list.querySelectorAll('.msg-contact').forEach(el => el.classList.remove('active'));
         };
 
@@ -754,7 +887,10 @@ export async function avviaMotoreMessaggi(db, auth) {
         textarea.addEventListener('input', () => {
             textarea.style.height = 'auto';
             textarea.style.height = Math.min(textarea.scrollHeight, 132) + 'px';
+            if (textarea.value.trim().length > 0) segnalaScrivendo(true);
+            else segnalaScrivendo(false);
         });
+        textarea.addEventListener('blur', () => segnalaScrivendo(false));
         textarea.addEventListener('keydown', e => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -762,14 +898,14 @@ export async function avviaMotoreMessaggi(db, auth) {
             }
         });
 
-        await caricaMessaggi(true);
+        await caricaMessaggi(true, true);
         main.querySelector('#msg-send').onclick = inviaTesto;
         main.querySelector('#msg-file').onclick = () => main.querySelector('#msg-file-input').click();
         main.querySelector('#msg-file-input').onchange = inviaFile;
         main.querySelector('#msg-settings').onclick = impostazioni;
     };
 
-    const caricaMessaggi = async segna => {
+    const caricaMessaggi = async (segna, forzaRender = false) => {
         if (!s.attiva) return;
         const id = s.attiva;
         const r = await api(`/conversazioni/${encodeURIComponent(id)}/messaggi?limite=100`);
@@ -778,42 +914,60 @@ export async function avviaMotoreMessaggi(db, auth) {
         const body = main.querySelector('#msg-chatbody');
         if (!body) return;
 
-        if (!s.messaggi.length) {
-            body.innerHTML = `<div class="msg-empty"><strong style="color:var(--msg-text);display:block;font-size:16px;margin-bottom:5px">Nessun messaggio ancora</strong><span>Scrivi qui sotto per iniziare la conversazione.</span></div>`;
-        } else {
-            let ultimoGiorno = '';
-            let ultimoMittente = '';
-            body.innerHTML = s.messaggi.map(m => {
-                let dayBadge = '';
-                const gKey = chiaveGiorno(m.creato);
-                if (gKey && gKey !== ultimoGiorno) {
-                    ultimoGiorno = gKey;
-                    ultimoMittente = '';
-                    dayBadge = `<div class="msg-day">${esc(etichettaGiorno(m.creato))}</div>`;
-                }
-                if (m.tipo === 'sistema') {
-                    ultimoMittente = '';
-                    return `${dayBadge}<div class="msg-bubble system">${esc(m.testo)}</div>`;
-                }
-                const mio = m.mittente_uid === auth.currentUser.uid;
-                const grouped = ultimoMittente === m.mittente_uid;
-                ultimoMittente = m.mittente_uid;
-                const contenuto = m.tipo === 'file' && m.allegato
-                    ? htmlAllegato(m.allegato)
-                    : esc(m.testo).replace(/\n/g, '<br>');
-                const spunta = mio
-                    ? (m.stato === 'letto' ? '<i class="fa-solid fa-check-double"></i>' : '<i class="fa-solid fa-check"></i>')
-                    : '';
-                return `${dayBadge}<div class="msg-bubble ${mio ? 'mine' : ''} ${grouped ? 'grouped' : ''}">${contenuto}<div class="msg-time"><span>${ora(m.creato)}</span>${spunta}</div></div>`;
-            }).join('');
+        const nuovaFirma = s.messaggi.map(m => `${m.id}:${m.stato || ''}`).join('|');
+        const eraInFondo = forzaRender || (body.scrollHeight - body.scrollTop - body.clientHeight < 120);
+
+        if (forzaRender || nuovaFirma !== s.firmaMessaggi) {
+            s.firmaMessaggi = nuovaFirma;
+            if (!s.messaggi.length) {
+                body.innerHTML = `<div class="msg-empty"><strong style="color:var(--msg-text);display:block;font-size:16px;margin-bottom:5px">Nessun messaggio ancora</strong><span>Scrivi qui sotto per iniziare la conversazione.</span></div>`;
+            } else {
+                let ultimoGiorno = '';
+                let ultimoMittente = '';
+                body.innerHTML = s.messaggi.map(m => {
+                    let dayBadge = '';
+                    const gKey = chiaveGiorno(m.creato);
+                    if (gKey && gKey !== ultimoGiorno) {
+                        ultimoGiorno = gKey;
+                        ultimoMittente = '';
+                        dayBadge = `<div class="msg-day">${esc(etichettaGiorno(m.creato))}</div>`;
+                    }
+                    if (m.tipo === 'sistema') {
+                        ultimoMittente = '';
+                        return `${dayBadge}<div class="msg-bubble system">${esc(m.testo)}</div>`;
+                    }
+                    const mio = m.mittente_uid === auth.currentUser.uid;
+                    const grouped = ultimoMittente === m.mittente_uid;
+                    ultimoMittente = m.mittente_uid;
+                    const contenuto = m.tipo === 'file' && m.allegato
+                        ? htmlAllegato(m.allegato)
+                        : esc(m.testo).replace(/\n/g, '<br>');
+                    const spunta = mio
+                        ? (m.stato === 'letto' ? '<i class="fa-solid fa-check-double"></i>' : '<i class="fa-solid fa-check"></i>')
+                        : '';
+                    return `${dayBadge}<div class="msg-bubble ${mio ? 'mine' : ''} ${grouped ? 'grouped' : ''}">${contenuto}<div class="msg-time"><span>${ora(m.creato)}</span>${spunta}</div></div>`;
+                }).join('');
+            }
         }
 
+        s.altroStaScrivendo = !!r.sta_scrivendo;
+        const convAttiva = s.conversazioni.find(x => x.id === id);
+        if (convAttiva) {
+            convAttiva.online = !!r.online;
+            convAttiva.ultimo_accesso = r.ultimo_accesso || null;
+            aggiornaHeaderChat(convAttiva);
+        }
+        aggiornaIndicatoreScrittura(body);
+
         if (segna && s.messaggi.length) {
-            await api(`/conversazioni/${encodeURIComponent(id)}/letto`, {
-                method: 'POST',
-                body: JSON.stringify({ ultimo_id: s.messaggi[s.messaggi.length - 1].id })
-            });
+            const ultimoId = s.messaggi[s.messaggi.length - 1].id;
             const conv = s.conversazioni.find(x => x.id === id);
+            if (forzaRender || (conv && conv.non_letti)) {
+                await api(`/conversazioni/${encodeURIComponent(id)}/letto`, {
+                    method: 'POST',
+                    body: JSON.stringify({ ultimo_id: ultimoId })
+                });
+            }
             if (conv && conv.non_letti) {
                 conv.non_letti = 0;
                 list.querySelector(`.msg-contact[data-id="${CSS.escape(id)}"] .msg-count`)?.remove();
@@ -821,13 +975,14 @@ export async function avviaMotoreMessaggi(db, auth) {
             }
             window.controllaMessaggi?.();
         }
-        body.scrollTop = body.scrollHeight;
+        if (eraInFondo) body.scrollTop = body.scrollHeight;
     };
 
     const inviaTesto = async () => {
         const input = main.querySelector('#msg-text');
         const testo = input?.value.trim();
         if (!testo || s.busy) return;
+        segnalaScrivendo(false);
         s.busy = true;
         const btn = main.querySelector('#msg-send');
         if (btn) btn.disabled = true;
@@ -838,7 +993,7 @@ export async function avviaMotoreMessaggi(db, auth) {
             });
             input.value = '';
             input.style.height = 'auto';
-            await caricaMessaggi(false);
+            await caricaMessaggi(false, true);
             await caricaConversazioni();
         } catch (e) {
             alert(e.message);
@@ -866,7 +1021,7 @@ export async function avviaMotoreMessaggi(db, auth) {
         }
         try {
             await api(`/conversazioni/${encodeURIComponent(s.attiva)}/allegati`, { method: 'POST', body: fd });
-            await caricaMessaggi(false);
+            await caricaMessaggi(false, true);
             await caricaConversazioni();
         } catch (e) {
             alert(e.message);
@@ -928,7 +1083,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                 await caricaConversazioni();
                 const agg = s.conversazioni.find(x => x.id === s.attiva);
                 if (agg) aggiornaHeaderChat(agg);
-                await caricaMessaggi(false);
+                await caricaMessaggi(false, true);
             } catch (err) {
                 alert(err.message);
                 b.disabled = false;
@@ -988,6 +1143,7 @@ export async function avviaMotoreMessaggi(db, auth) {
                         body: JSON.stringify({ archiviata: !s.archiviate })
                     });
                     if (s.attiva === id) {
+                        segnalaScrivendo(false);
                         s.attiva = null;
                         shell.classList.remove('chat-open');
                         main.innerHTML = `<div class="msg-welcome"><div class="msg-welcome-icon"><i class="fa-solid fa-comments"></i></div><div style="font-size:19px;font-weight:800;color:var(--msg-text)">Conversazione aggiornata</div></div>`;
@@ -1056,11 +1212,18 @@ export async function avviaMotoreMessaggi(db, auth) {
         if (document.hidden || s.chiuso) return;
         try {
             await caricaConversazioni();
-            if (s.attiva) await caricaMessaggi(true);
         } catch (e) {
             console.warn('Messaggi: aggiornamento:', e.message);
         }
     }, 12000);
+    s.pollingChat = setInterval(async () => {
+        if (document.hidden || s.chiuso || !s.attiva) return;
+        try {
+            await caricaMessaggi(true, false);
+        } catch (e) {
+            console.warn('Messaggi: aggiornamento chat:', e.message);
+        }
+    }, 2500);
 }
 
 function creaOverlay() {
@@ -1073,4 +1236,3 @@ function creaOverlay() {
     document.body.append(overlay);
     return overlay;
 }
- 

@@ -752,6 +752,50 @@ export async function avviaMotoreMessaggi(db, auth) {
         });
     };
 
+    const chiediConfermaNuovaChat = utente => {
+        const backdrop = document.createElement('div');
+        backdrop.className = 'msg-dialog-backdrop';
+        backdrop.innerHTML = `
+          <div class="msg-dialog" role="dialog" aria-modal="true" aria-labelledby="msg-newchat-title">
+            <div class="msg-dialog-head">
+              <div class="msg-dialog-title" id="msg-newchat-title"><i class="fa-solid fa-comments" style="color:var(--msg-accent)"></i>Nuova chat</div>
+              <button class="msg-close" data-close aria-label="Chiudi"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="msg-dialog-desc">Vuoi iniziare una chat con <strong>${esc(utente.nome)}</strong>?</div>
+            <div class="msg-dialog-actions">
+              <button class="msg-dialog-btn" data-close>Annulla</button>
+              <button class="msg-dialog-btn primary" data-confirm-chat><i class="fa-solid fa-check"></i>Inizia chat</button>
+            </div>
+          </div>`;
+        host.append(backdrop);
+        backdrop.addEventListener('click', async e => {
+            if (e.target === backdrop || e.target.closest('[data-close]')) {
+                backdrop.remove();
+                return;
+            }
+            if (e.target.closest('[data-confirm-chat]')) {
+                const btn = backdrop.querySelector('[data-confirm-chat]');
+                const btnAnnulla = backdrop.querySelector('.msg-dialog-btn[data-close]');
+                btn.disabled = true;
+                if (btnAnnulla) btnAnnulla.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>Apertura…';
+                try {
+                    const r = await api('/conversazioni', { method: 'POST', body: JSON.stringify({ uid: utente.uid }) });
+                    backdrop.remove();
+                    results.innerHTML = '';
+                    search.value = '';
+                    s.archiviate = false;
+                    host.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === 'chat'));
+                    await caricaConversazioni();
+                    await renderChat(r.id);
+                } catch (err) {
+                    alert(err.message);
+                    backdrop.remove();
+                }
+            }
+        });
+    };
+
     const caricaConversazioni = async () => {
         const r = await api('/conversazioni' + (s.archiviate ? '?archiviate=1' : ''));
         s.conversazioni = r.conversazioni || [];
@@ -1159,17 +1203,12 @@ export async function avviaMotoreMessaggi(db, auth) {
         }
         const user = e.target.closest('[data-user]');
         if (user) {
-            try {
-                const r = await api('/conversazioni', { method: 'POST', body: JSON.stringify({ uid: user.dataset.user }) });
-                results.innerHTML = '';
-                search.value = '';
-                s.archiviate = false;
-                host.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === 'chat'));
-                await caricaConversazioni();
-                await renderChat(r.id);
-            } catch (err) {
-                alert(err.message);
-            }
+            const uid = user.dataset.user;
+            const trovato = s.utenti.find(u => u.uid === uid) || {
+                uid,
+                nome: user.querySelector('.msg-contact-name')?.textContent?.trim() || 'questo collega'
+            };
+            chiediConfermaNuovaChat(trovato);
             return;
         }
         const chat = e.target.closest('.msg-contact[data-id]');

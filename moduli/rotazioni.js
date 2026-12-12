@@ -178,6 +178,9 @@ export function initUIRotazioni() {
                         <button id="rot-btn-miei-dati" class="rot-header-icon-btn" style="display:none;" onclick="window.apriMieiDatiModalRotazioni()" title="I Miei Dati">
                             <i class="fa-solid fa-user-pen"></i>
                         </button>
+                        <button id="rot-btn-importa-excel" class="rot-header-icon-btn" style="display:none;" onclick="window.apriImportaExcelRot()" title="Aggiungi rotazione da Excel">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
                         <button id="rot-btn-gestione-accessi" class="rot-header-icon-btn" style="display:none;" onclick="window.apriGestioneAccessiModalRot()" title="Gestione">
                             <i class="fa-solid fa-users-gear"></i>
                             <span id="rot-badge-header" class="rot-badge-req" style="display:none; position:absolute; top:-6px; right:-6px;"></span>
@@ -433,6 +436,35 @@ export function initUIRotazioni() {
             </div>
         </div>
 
+        <div id="rot-modal-importa" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-modal-importa')">
+            <div class="modal-content" style="max-width: 420px; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column; padding: 20px; position: relative; text-align: left;">
+                <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModalRotazioni('rot-modal-importa')"></i>
+                <h3 style="margin-top: 0; margin-bottom: 16px; color: var(--primary); font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0; display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-file-excel"></i> Aggiungi rotazione</h3>
+                <p style="font-size: 14px; color: var(--text-muted); margin: 0 0 16px 0; font-weight: 500;">Carica l'Excel di una rotazione: viene aggiunta al JSON del mese scelto (che viene creato se manca). Se la rotazione è già presente, viene sostituita.</p>
+
+                <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">FILE EXCEL *</label>
+                <input type="file" id="rot-imp-file" class="rot-input" accept=".xlsx,.xls" onchange="window.sceltoFileImportaRot()">
+
+                <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">NOME DELLA ROTAZIONE NEL JSON *</label>
+                <input type="text" id="rot-imp-nome" class="rot-input" list="rot-imp-nomi" placeholder="es. Spezzati Lido" autocomplete="off">
+                <datalist id="rot-imp-nomi"></datalist>
+
+                <div style="display: flex; gap: 12px;">
+                    <div style="flex: 1.5; min-width: 0;">
+                        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">MESE *</label>
+                        <select id="rot-imp-mese" class="rot-select"></select>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 8px;">ANNO *</label>
+                        <input type="number" id="rot-imp-anno" class="rot-input" min="2000" max="2100" inputmode="numeric">
+                    </div>
+                </div>
+
+                <button class="rot-btn" id="rot-btn-importa" style="background-color: var(--success);" onclick="window.importaExcelRot()"><i class="fa-solid fa-upload"></i> Carica e aggiorna JSON</button>
+                <div id="rot-imp-msg" class="rot-error-msg"></div>
+            </div>
+        </div>
+
         <div id="rot-modal-mese" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-modal-mese')">
             <div class="modal-content" style="max-width: 380px; height: 75vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
                 <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModalRotazioni('rot-modal-mese')"></i>
@@ -469,8 +501,8 @@ export function avviaMotoreRotazioni(db, auth) {
         const token = await user.getIdToken();
         const res = await fetch(BACKEND_URL + '/api/rotazioni' + percorso, {
             method: metodo,
-            headers: { 'Authorization': 'Bearer ' + token, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
-            body: corpo ? JSON.stringify(corpo) : undefined
+            headers: { 'Authorization': 'Bearer ' + token, ...(corpo && !(corpo instanceof FormData) ? { 'Content-Type': 'application/json' } : {}) },
+            body: corpo ? (corpo instanceof FormData ? corpo : JSON.stringify(corpo)) : undefined
         });
         let dati = null;
         try { dati = await res.json(); } catch (_) { /* risposta senza corpo */ }
@@ -620,6 +652,8 @@ export function avviaMotoreRotazioni(db, auth) {
                 // Stato dell'utente dal server: permessi, richiesta in corso e dati personali
                 const me = await chiamaServerRot('GET', '/me');
                 isAdmin = me.admin === true;
+                const btnImporta = document.getElementById('rot-btn-importa-excel');
+                if (btnImporta) btnImporta.style.display = isAdmin ? 'flex' : 'none';
                 const uData = me.utente || {};
                 currentUserDoc = { ...uData };
 
@@ -1114,6 +1148,66 @@ export function avviaMotoreRotazioni(db, auth) {
         window.chiudiModalRotazioni('rot-modal-mese');
         aggiornaBarraMeseRot();
         window.caricaRotazioniMain();
+    };
+
+    // ---------- Aggiunta di una rotazione da Excel (solo admin): il server legge il file e aggiorna il JSON del mese ----------
+    window.apriImportaExcelRot = () => {
+        if (!isAdmin) return;
+        const { m, y } = meseSelezionatoRot || meseCorrenteRot();
+        document.getElementById('rot-imp-file').value = '';
+        document.getElementById('rot-imp-nome').value = '';
+        document.getElementById('rot-imp-anno').value = y;
+        document.getElementById('rot-imp-mese').innerHTML = NOMI_MESI_ROT.map((n, i) => `<option value="${i + 1}"${i + 1 === m ? ' selected' : ''}>${n.charAt(0).toUpperCase() + n.slice(1)}</option>`).join('');
+        document.getElementById('rot-imp-nomi').innerHTML = Object.values(ROTAZIONI_TITOLI_JSON).map(t => `<option value="${escRot(t)}"></option>`).join('');
+        document.getElementById('rot-imp-msg').innerHTML = '';
+        const btn = document.getElementById('rot-btn-importa');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-upload"></i> Carica e aggiorna JSON';
+        document.getElementById('rot-modal-importa').style.display = 'flex';
+    };
+
+    // Scelto il file, il nome della rotazione si precompila con quello del file (come fa il Toolbox): si puo' correggere
+    window.sceltoFileImportaRot = () => {
+        const f = document.getElementById('rot-imp-file').files[0];
+        if (f) document.getElementById('rot-imp-nome').value = f.name.replace(/\.[^/.]+$/, '').trim();
+    };
+
+    window.importaExcelRot = async () => {
+        if (!isAdmin) return;
+        const file = document.getElementById('rot-imp-file').files[0];
+        const nome = document.getElementById('rot-imp-nome').value.trim();
+        const mese = parseInt(document.getElementById('rot-imp-mese').value, 10);
+        const anno = parseInt(document.getElementById('rot-imp-anno').value, 10);
+        const msg = document.getElementById('rot-imp-msg');
+        const btn = document.getElementById('rot-btn-importa');
+        const errore = (t) => { msg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${t}`; };
+
+        if (!file) return errore('Seleziona il file Excel.');
+        if (!/\.(xlsx|xls)$/i.test(file.name)) return errore('Il file deve essere un Excel (.xlsx o .xls).');
+        if (!nome) return errore('Indica il nome della rotazione.');
+        if (!(mese >= 1 && mese <= 12) || !(anno >= 2000 && anno <= 2100)) return errore('Controlla mese e anno.');
+
+        msg.innerHTML = '';
+        btn.disabled = true;
+        btn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Caricamento in corso...";
+        try {
+            const fd = new FormData();
+            fd.append('nome', nome);
+            fd.append('mese', mese);
+            fd.append('anno', anno);
+            fd.append('file', file);
+            const r = await chiamaServerRot('POST', '/gestione/importa-excel', fd);
+
+            window.chiudiModalRotazioni('rot-modal-importa');
+            meseSelezionatoRot = { m: mese, y: anno };   // si mostra subito il mese appena aggiornato
+            aggiornaBarraMeseRot();
+            window.caricaRotazioniMain();
+            alert(`Rotazione "${r.nome}" ${r.aggiornata ? 'aggiornata' : 'aggiunta'} in ${nomeMeseRot(mese, anno)} (${r.agenti} agenti)${r.creato ? '.\nÈ stato creato il JSON del mese.' : '.'}`);
+        } catch (e) {
+            errore(messaggioErroreRot(e, 'Errore durante il caricamento. Riprova.'));
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-upload"></i> Carica e aggiorna JSON';
+        }
     };
 
     window.caricaRotazioniMain = async () => {

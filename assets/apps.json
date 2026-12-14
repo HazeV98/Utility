@@ -279,8 +279,7 @@
         "isModule": true,
         "moduleId": "annunci",
         "moduleName": "bacheca",
-        "splitModule": false,
-        "folder": "Altre funzioni"
+        "splitModule": false
     },
     {
         "id": "link",

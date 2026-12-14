@@ -800,6 +800,18 @@
         </div>
     </div>
 
+    <div id="modal-promo-notifiche" class="modal-overlay">
+        <div class="modal-content" style="text-align: center; max-width: 400px;">
+            <h3 style="color:var(--primary); margin-top:0; font-weight:800;"><i class="fa-solid fa-comments"></i> Utility Messenger</h3>
+            <p style="font-size: 14px; line-height: 1.5; color: var(--text-main); margin-bottom: 20px;">Ciao, è stata recentemente aggiunta la funzione Utility Messenger pensata per far comunicare in modo più semplice due colleghi senza dover trovare il numero, per funzionare al meglio è importante che più persone possibile ricevano le notifiche, vuoi attivarle?</p>
+            <button id="btn-promo-notifiche-attiva" class="btn-action" onclick="window.promoNotificheAttiva()"><i class="fa-solid fa-bell"></i> Attiva</button>
+            <button class="btn-modal" style="margin-top:10px; background: white; color: #333; border: 1px solid #ddd; box-shadow: var(--shadow-sm);" onclick="window.promoNotificheNonOra()">Non ora</button>
+            <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; font-size:13px; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="promo-notifiche-non-chiedere"> Non chiedere più
+            </label>
+        </div>
+    </div>
+
     <div id="modal-gestione" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'modal-gestione')">
         <div class="modal-content" style="max-width: 440px;">
             <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 24px; top: 24px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModal('modal-gestione')"></i>

@@ -718,6 +718,50 @@ window.cambiaNotificheGenerali = async (attiva) => {
 // Per i moduli (es. Assistenza): chiede il permesso e collega questo dispositivo; true se riuscito
 window.attivaNotificheDispositivo = () => window.cambiaNotificheGenerali(true);
 
+// ---------- Promo Utility Messenger: invito ad attivare le notifiche a chi le ha disattivate ----------
+// Compare all'apertura dell'app (una volta per sessione) se le notifiche di questo dispositivo non sono attive.
+// "Non ora" la nasconde per PROMO_NOTIFICHE_GIORNI giorni; "Non chiedere piu'" la nasconde per sempre.
+// Entrambi si ricordano per utente su questo dispositivo (localStorage).
+const PROMO_NOTIFICHE_GIORNI = 3;
+let promoNotificheMostrata = false;
+const chiavePromoNotifiche = () => `promo_messenger_non_chiedere_${auth.currentUser ? auth.currentUser.uid : ''}`;
+const chiavePromoRinvio = () => `promo_messenger_rinvio_${auth.currentUser ? auth.currentUser.uid : ''}`;
+
+window.mostraPromoNotificheMessenger = async (userData) => {
+    if (promoNotificheMostrata || !auth.currentUser) return;
+    try {
+        if (localStorage.getItem(chiavePromoNotifiche()) === '1') return;
+        const rinvio = parseInt(localStorage.getItem(chiavePromoRinvio()), 10);
+        if (rinvio && Date.now() - rinvio < PROMO_NOTIFICHE_GIORNI * 86400000) return;
+        const stato = await leggiStatoNotifiche(userData);
+        if (!stato.supportate || stato.attive || stato.bloccate) return;   // bloccate: il permesso va riattivato dalle impostazioni, la finestra non servirebbe
+        // Non sovrapporre la finestra dei dati obbligatori
+        const obbl = document.getElementById('modal-dati-obbligatori');
+        if (obbl && obbl.style.display === 'flex') return;
+        promoNotificheMostrata = true;
+        const chk = document.getElementById('promo-notifiche-non-chiedere');
+        if (chk) chk.checked = false;
+        window.apriModal('modal-promo-notifiche');
+    } catch (e) { console.warn("Promo notifiche non mostrata:", e); }
+};
+
+window.promoNotificheAttiva = async () => {
+    const btn = document.getElementById('btn-promo-notifiche-attiva');
+    if (btn) btn.disabled = true;
+    try { await window.cambiaNotificheGenerali(true); } catch (e) {}
+    if (btn) btn.disabled = false;
+    window.chiudiModal('modal-promo-notifiche');
+};
+
+window.promoNotificheNonOra = () => {
+    const chk = document.getElementById('promo-notifiche-non-chiedere');
+    try {
+        if (chk && chk.checked) localStorage.setItem(chiavePromoNotifiche(), '1');
+        else localStorage.setItem(chiavePromoRinvio(), String(Date.now()));
+    } catch (e) {}
+    window.chiudiModal('modal-promo-notifiche');
+};
+
 window.salvaPreferenzeNotifiche = async () => {
     if (!auth.currentUser) return;
     const prefUtility = document.getElementById('pref-notif-utility');
@@ -1832,6 +1876,7 @@ onAuthStateChanged(auth, async (user) => {
 
             if (profiloOk) sincronizzaProfiloSulServer(safeData);   // copia sul server, in background
             if (profiloOk && window.inizializzaNotificheSeNativa) window.inizializzaNotificheSeNativa(safeData);
+            if (profiloOk && window.mostraPromoNotificheMessenger) window.mostraPromoNotificheMessenger(safeData);
         } catch(e) {}
     } else { 
         vLoad.style.display = 'none'; window.LayoutEngine.init(); vGuest.style.display = 'flex'; vApp.style.display = 'none';

@@ -9,421 +9,162 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        const datiImportati = urlParams.get('dati');
-        if (datiImportati) {
-            localStorage.setItem('myTurniApp', datiImportati);
-            window.history.replaceState({}, document.title, window.location.pathname);
-        }
-    </script>
+    <!-- CSS minimo per mostrare subito lo scheletro di caricamento; il resto è in moduli/index.js -->
+    <style>
+:root { 
+    --primary: #0066cc; 
+    --primary-hover: #0052a3;
+    --primary-glow: rgba(0, 102, 204, 0.2);
+    --bg-color: #f0f2f5; 
+    --surface: #ffffff;
+    --surface-hover: #f8f9fa;
+    --text-main: #1a1a1a; 
+    --text-muted: #5f6368;
+    --border-color: #e0e0e0;
+    --success: #0f9d58; 
+    --danger: #d93025;
+    --danger-light: #fce8e6;
+    --danger-border: #fad2cf;
+    --info: #0088ff;
+    --info-light: #e6f3ff;
+    --warning: #ff9800;
+    --warning-light: #fff3e0;
+    --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    --shadow-md: 0 10px 20px -5px rgba(0,0,0,0.12), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.15), 0 10px 10px -5px rgba(0,0,0,0.04);
+    --radius-md: 14px;
+    --radius-lg: 24px;
+    --label-size: 14px;
+    --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-    <script data-goatcounter="https://hazev.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-    <script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-                .then(registration => {
-                    console.log('[Service Worker] Registrato con successo.');
-                    // Controlla in background se c'è una versione aggiornata di sw.js sul server
-                    registration.update();
-                })
-                .catch(error => {
-                    console.error('[Service Worker] Errore di registrazione:', error);
-                });
-        });
+:root[data-theme="dark"] {
+    --primary: #4da3ff;
+    --primary-hover: #73b9ff;
+    --primary-glow: rgba(77, 163, 255, 0.25);
+    --bg-color: #0f1115;
+    --surface: #1a1d24;
+    --surface-hover: #232730;
+    --text-main: #e8eaed;
+    --text-muted: #9aa0a6;
+    --border-color: #2f333d;
+    --success: #34a853;
+    --danger: #ea4335;
+    --danger-light: rgba(234, 67, 53, 0.15);
+    --danger-border: rgba(234, 67, 53, 0.3);
+    --info: #33aaff;
+    --info-light: rgba(51, 170, 255, 0.15);
+    --warning: #ffb74d;
+    --warning-light: rgba(255, 152, 0, 0.15);
+    --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.3);
+    --shadow-md: 0 10px 20px -5px rgba(0,0,0,0.4);
+    --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --primary: #4da3ff;
+        --primary-hover: #73b9ff;
+        --primary-glow: rgba(77, 163, 255, 0.25);
+        --bg-color: #0f1115;
+        --surface: #1a1d24;
+        --surface-hover: #232730;
+        --text-main: #e8eaed;
+        --text-muted: #9aa0a6;
+        --border-color: #2f333d;
+        --success: #34a853;
+        --danger: #ea4335;
+        --danger-light: rgba(234, 67, 53, 0.15);
+        --danger-border: rgba(234, 67, 53, 0.3);
+        --warning: #ffb74d;
+        --warning-light: rgba(255, 152, 0, 0.15);
+        --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.3);
+        --shadow-md: 0 10px 20px -5px rgba(0,0,0,0.4);
+        --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
     }
-</script>
+}
 
-    <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.0/dist/panzoom.min.js"></script>
-    
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body { 
+    font-family: 'Inter', -apple-system, sans-serif;
+    background-color: var(--bg-color); 
+    background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat;
+    color: var(--text-main); margin: 0; padding: 20px; 
+    display: flex; flex-direction: column; align-items: center; 
+    min-height: 100vh; overflow-x: hidden;
+    transition: background-image 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease;
+}
+
+/* --- ANIMAZIONI GENERALI --- */
+@keyframes fadeSlideIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes slideInUpBouncy { 0% { opacity: 0; transform: translateY(35px) scale(0.9); } 65% { opacity: 1; transform: translateY(-4px) scale(1.02); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes modalPop { 0% { opacity: 0; transform: scale(0.92) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes slideInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+#profileModal .modal-content { transform-origin: 15% -10%; animation: expandFromProfileBtn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards; }
+@keyframes expandFromProfileBtn { 0% { opacity: 0; transform: scale(0.05); border-radius: 60px; } 100% { opacity: 1; transform: scale(1); border-radius: var(--radius-lg); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); opacity: 0.8; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); box-shadow: var(--shadow-md); } 50% { transform: scale(1.02); box-shadow: var(--shadow-lg); } }
+
+.skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--border-color) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; opacity: 0.7;}
+:root[data-theme="dark"] .skeleton { background: linear-gradient(90deg, var(--surface) 25%, #2f333d 50%, var(--surface) 75%); background-size: 200% 100%; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* --- CONTENITORI RESPONSIVI --- */
+.view-container { width: 100%; max-width: 1200px; display: none; flex-direction: column; align-items: center; animation: fadeSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+#view-app { position: fixed !important; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 1200px; height: 100vh; height: 100dvh; margin: 0; padding: 0; z-index: 50; }
+.card-panel { width: 100%; max-width: 440px; margin: 0 auto; }
+
+#view-app .header { position: absolute; top: 0; left: 0; width: 100%; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 10px 20px; margin: 0; box-sizing: border-box; z-index: 100; background: transparent; display: flex; justify-content: space-between; align-items: center; }
+
+.scroll-area { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; padding: calc(95px + env(safe-area-inset-top, 0px)) 20px 40px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; -webkit-mask-image: linear-gradient(to bottom, transparent 0px, transparent calc(65px + env(safe-area-inset-top, 0px)), black calc(120px + env(safe-area-inset-top, 0px)), black 100%); mask-image: linear-gradient(to bottom, transparent 0px, transparent calc(65px + env(safe-area-inset-top, 0px)), black calc(120px + env(safe-area-inset-top, 0px)), black 100%); -ms-overflow-style: none; scrollbar-width: none; }
+.scroll-area::-webkit-scrollbar { display: none; }
+
+.header-side { flex: 1; display: flex; align-items: center; gap: 10px; }
+.header-side.right { justify-content: flex-end; }
+h2 { margin: 0; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; letter-spacing: -0.5px; color: var(--primary); user-select: none; }
+h2 img { height: 36px; margin-right: 4px; margin-bottom: 2px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); }
+
+#install-btn { display: none; background-color: var(--success); color: white; border: none; padding: 10px 16px; font-size: 13px; font-weight: 700; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(15,157,88,0.3); white-space: nowrap; animation: pulse 2s infinite; align-items:center; gap:6px;}
+
+.btn-header-alt, .btn-action, .btn-modal { position: relative; overflow: hidden; }
+.btn-header-alt::after, .btn-action::after, .btn-modal::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.3); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.btn-header-alt:active::after, .btn-action:active::after, .btn-modal:active::after { opacity: 1; transition: 0s; }
+
+.btn-header-alt { background-color: var(--surface); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 20px; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+.btn-header-alt:active { transform: scale(0.92) translateY(2px); }
+.btn-header-alt:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 6px 12px var(--primary-glow); }
+
+#app-container { width: 100%; max-width: 1200px; margin: 0 auto; }
+.app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 0; justify-items: center; padding: 10px 0; width: 100%; }
+    </style>
+
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-512.png">
     <meta name="theme-color" content="#0066cc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <style>
-        :root { 
-            --primary: #0066cc; 
-            --primary-hover: #0052a3;
-            --primary-glow: rgba(0, 102, 204, 0.2);
-            --bg-color: #f0f2f5; 
-            --surface: #ffffff;
-            --surface-hover: #f8f9fa;
-            --text-main: #1a1a1a; 
-            --text-muted: #5f6368;
-            --border-color: #e0e0e0;
-            --success: #0f9d58; 
-            --danger: #d93025;
-            --danger-light: #fce8e6;
-            --danger-border: #fad2cf;
-            --info: #0088ff;
-            --info-light: #e6f3ff;
-            --warning: #ff9800;
-            --warning-light: #fff3e0;
-            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
-            --shadow-md: 0 10px 20px -5px rgba(0,0,0,0.12), 0 4px 6px -2px rgba(0,0,0,0.05);
-            --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.15), 0 10px 10px -5px rgba(0,0,0,0.04);
-            --radius-md: 14px;
-            --radius-lg: 24px;
-            --label-size: 14px;
-            --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    <script>
+        // Dati importati da link (?dati=...): vanno salvati prima che parta qualsiasi modulo
+        const urlParams = new URLSearchParams(window.location.search);
+        const datiImportati = urlParams.get('dati');
+        if (datiImportati) {
+            localStorage.setItem('myTurniApp', datiImportati);
+            window.history.replaceState({}, document.title, window.location.pathname);
         }
+        // L'evento di installazione può arrivare prima che i moduli siano pronti: lo conserviamo per index.js
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__installPrompt = e; });
+    </script>
 
-        :root[data-theme="dark"] {
-            --primary: #4da3ff;
-            --primary-hover: #73b9ff;
-            --primary-glow: rgba(77, 163, 255, 0.25);
-            --bg-color: #0f1115;
-            --surface: #1a1d24;
-            --surface-hover: #232730;
-            --text-main: #e8eaed;
-            --text-muted: #9aa0a6;
-            --border-color: #2f333d;
-            --success: #34a853;
-            --danger: #ea4335;
-            --danger-light: rgba(234, 67, 53, 0.15);
-            --danger-border: rgba(234, 67, 53, 0.3);
-            --info: #33aaff;
-            --info-light: rgba(51, 170, 255, 0.15);
-            --warning: #ffb74d;
-            --warning-light: rgba(255, 152, 0, 0.15);
-            --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.3);
-            --shadow-md: 0 10px 20px -5px rgba(0,0,0,0.4);
-            --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --primary: #4da3ff;
-                --primary-hover: #73b9ff;
-                --primary-glow: rgba(77, 163, 255, 0.25);
-                --bg-color: #0f1115;
-                --surface: #1a1d24;
-                --surface-hover: #232730;
-                --text-main: #e8eaed;
-                --text-muted: #9aa0a6;
-                --border-color: #2f333d;
-                --success: #34a853;
-                --danger: #ea4335;
-                --danger-light: rgba(234, 67, 53, 0.15);
-                --danger-border: rgba(234, 67, 53, 0.3);
-                --warning: #ffb74d;
-                --warning-light: rgba(255, 152, 0, 0.15);
-                --shadow-sm: 0 4px 6px -1px rgba(0,0,0,0.3);
-                --shadow-md: 0 10px 20px -5px rgba(0,0,0,0.4);
-                --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
-            }
-        }
-
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-        body { 
-            font-family: 'Inter', -apple-system, sans-serif;
-            background-color: var(--bg-color); 
-            background-size: cover; background-position: center top; background-attachment: fixed; background-repeat: no-repeat;
-            color: var(--text-main); margin: 0; padding: 20px; 
-            display: flex; flex-direction: column; align-items: center; 
-            min-height: 100vh; overflow-x: hidden;
-            transition: background-image 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease;
-        }
-
-        /* --- ANIMAZIONI GENERALI --- */
-        @keyframes fadeSlideIn { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
-        @keyframes slideInUpBouncy { 0% { opacity: 0; transform: translateY(35px) scale(0.9); } 65% { opacity: 1; transform: translateY(-4px) scale(1.02); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes modalPop { 0% { opacity: 0; transform: scale(0.92) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-        @keyframes slideInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        
-        #profileModal .modal-content { transform-origin: 15% -10%; animation: expandFromProfileBtn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards; }
-        @keyframes expandFromProfileBtn { 0% { opacity: 0; transform: scale(0.05); border-radius: 60px; } 100% { opacity: 1; transform: scale(1); border-radius: var(--radius-lg); } }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); opacity: 0.8; } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes breathe { 0%, 100% { transform: scale(1); box-shadow: var(--shadow-md); } 50% { transform: scale(1.02); box-shadow: var(--shadow-lg); } }
-
-        .skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--border-color) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; opacity: 0.7;}
-        :root[data-theme="dark"] .skeleton { background: linear-gradient(90deg, var(--surface) 25%, #2f333d 50%, var(--surface) 75%); background-size: 200% 100%; }
-        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-        /* --- CONTENITORI RESPONSIVI --- */
-        .view-container { width: 100%; max-width: 1200px; display: none; flex-direction: column; align-items: center; animation: fadeSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        #view-app { position: fixed !important; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 1200px; height: 100vh; height: 100dvh; margin: 0; padding: 0; z-index: 50; }
-        .card-panel { width: 100%; max-width: 440px; margin: 0 auto; }
-        
-        #view-app .header { position: absolute; top: 0; left: 0; width: 100%; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 10px 20px; margin: 0; box-sizing: border-box; z-index: 100; background: transparent; display: flex; justify-content: space-between; align-items: center; }
-
-        .scroll-area { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; padding: calc(95px + env(safe-area-inset-top, 0px)) 20px 40px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; -webkit-mask-image: linear-gradient(to bottom, transparent 0px, transparent calc(65px + env(safe-area-inset-top, 0px)), black calc(120px + env(safe-area-inset-top, 0px)), black 100%); mask-image: linear-gradient(to bottom, transparent 0px, transparent calc(65px + env(safe-area-inset-top, 0px)), black calc(120px + env(safe-area-inset-top, 0px)), black 100%); -ms-overflow-style: none; scrollbar-width: none; }
-        .scroll-area::-webkit-scrollbar { display: none; }
-
-        .header-side { flex: 1; display: flex; align-items: center; gap: 10px; }
-        .header-side.right { justify-content: flex-end; }
-        h2 { margin: 0; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; letter-spacing: -0.5px; color: var(--primary); user-select: none; }
-        h2 img { height: 36px; margin-right: 4px; margin-bottom: 2px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); }
-
-        #install-btn { display: none; background-color: var(--success); color: white; border: none; padding: 10px 16px; font-size: 13px; font-weight: 700; border-radius: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(15,157,88,0.3); white-space: nowrap; animation: pulse 2s infinite; align-items:center; gap:6px;}
-        
-        .btn-header-alt, .btn-action, .btn-modal { position: relative; overflow: hidden; }
-        .btn-header-alt::after, .btn-action::after, .btn-modal::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.3); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-        .btn-header-alt:active::after, .btn-action:active::after, .btn-modal:active::after { opacity: 1; transition: 0s; }
-
-        .btn-header-alt { background-color: var(--surface); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 20px; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
-        .btn-header-alt:active { transform: scale(0.92) translateY(2px); }
-        .btn-header-alt:hover { border-color: var(--primary); color: var(--primary); box-shadow: 0 6px 12px var(--primary-glow); }
-
-        #app-container { width: 100%; max-width: 1200px; margin: 0 auto; }
-        .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 0; justify-items: center; padding: 10px 0; width: 100%; }
-        
-        .app-grid .app-btn { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-decoration: none; cursor: pointer; position: relative; width: 100%; min-width: 0; animation: slideInUpBouncy 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-        .app-grid .app-btn:active .app-icon { transform: scale(0.88) translateY(4px); box-shadow: 0 1px 3px rgba(0,0,0,0.2), inset 0 6px 12px rgba(0,0,0,0.3); filter: brightness(0.9); transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1); }
-        .app-grid .app-btn:active .app-label { transform: scale(0.95); opacity: 0.7; transition: all 0.15s; }
-        
-        .app-grid .app-icon { width: 62px; height: 62px; margin: 0 auto 10px auto; border-radius: 18px; color: white; font-size: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 24px -6px rgba(0,0,0,0.3), 0 4px 8px -2px rgba(0,0,0,0.15), inset 0 -6px 12px rgba(0,0,0,0.25); border: 1px solid rgba(0,0,0,0.05); transition: var(--transition); overflow: visible; position: relative; }
-        .app-grid .app-icon::before { content: ""; position: absolute; border-radius: inherit; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.4); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 2; }
-        .app-grid .app-btn:active .app-icon::before { opacity: 1; transition: 0s; }
-        .app-grid .app-icon::after { display: none; }
-        .app-grid .app-label { font-size: var(--label-size); color: var(--text-main); font-weight: 600; text-align: center; line-height: 1.2; text-shadow: none; width: 100%; word-wrap: break-word; transition: var(--transition); }
-
-        .app-list { display: flex; flex-direction: column; gap: 12px; padding: 10px; width: 100%; }
-        .app-list .app-btn { display: flex; align-items: center; background: rgba(255,255,255,0.85); padding: 14px 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); text-decoration: none; position: relative; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.6); animation: slideInUpBouncy 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; width: 100%; transition: var(--transition); overflow:hidden;}
-        .app-list .app-btn:active { transform: scale(0.97); background: rgba(255,255,255,0.6); }
-        .app-list .app-btn::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.05); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-        .app-list .app-btn:active::after { opacity: 1; transition: 0s; }
-        .app-list .app-icon { width: 46px; height: 46px; margin: 0 16px 0 0; border-radius: 14px; color: white; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 12px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.1), inset 0 -4px 6px rgba(0,0,0,0.2); border: 1px solid rgba(0,0,0,0.04); overflow: visible; }
-        .app-list .app-label { font-size: calc(var(--label-size) + 2px); color: #1a1a1a; font-weight: 700; margin: 0; text-shadow: none; flex: 1; text-align: left; }
-
-        .transparent-icons .app-icon { background-color: transparent !important; box-shadow: none !important; border: none !important; color: var(--text-main) !important; }
-        .transparent-icons .app-icon::after, .transparent-icons .app-icon::before { display: none; }
-        .transparent-icons.app-grid .app-icon { font-size: 36px !important; } 
-        .transparent-icons.app-list .app-icon { font-size: 26px !important; }
-
-        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 5999; animation: fadeIn 0.3s ease; }
-        .sidebar { position: fixed; top: 0; left: -320px; width: 280px; height: 100%; background-color: var(--surface); box-shadow: var(--shadow-lg); z-index: 6000; transition: left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; overflow-y: auto;}
-        .sidebar.open { left: 0; }
-        .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 28px 24px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white; }
-        .sidebar-header h3 { margin:0; font-weight: 700; display: flex; align-items: center; gap: 10px;}
-        .sidebar-link { padding: 16px 24px; text-decoration: none; color: var(--text-main); font-size: 15px; font-weight: 500; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; transition: all 0.2s; }
-        .sidebar-link i { width: 28px; text-align: left; font-size: 18px; color: var(--text-muted); transition: color 0.2s;}
-        .sidebar-link:active, .sidebar-link:hover { background-color: var(--surface-hover); color: var(--primary); padding-left: 28px; }
-        .sidebar-link:active i, .sidebar-link:hover i { color: var(--primary); }
-
-        .btn-action { background-color: var(--success); color: white; border: none; padding: 16px; font-size: 16px; font-weight: 700; border-radius: var(--radius-md); cursor: pointer; width: 100%; margin-top: 10px; display:flex; justify-content:center; align-items:center; gap:8px; box-shadow: 0 8px 16px rgba(15,157,88,0.25); transition: var(--transition);}
-        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 12px 20px rgba(15,157,88,0.3); filter: brightness(1.05); }
-        .btn-action:active { transform: scale(0.96) translateY(2px); box-shadow: 0 4px 8px rgba(15,157,88,0.2); }
-        .btn-info { background-color: var(--info); box-shadow: 0 4px 12px rgba(23, 162, 184, 0.2); }
-        
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 7000; padding: 20px; box-sizing: border-box; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: fadeIn 0.3s ease; }
-        .modal-content { background: var(--surface); padding: 32px; border-radius: var(--radius-lg); width: 100%; max-width: 380px; text-align: left; box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,0.4) inset; border: 1px solid var(--border-color); position: relative; color: var(--text-main); max-height: 90vh; overflow-y: auto; animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        
-        .float-wrapper { position: relative; margin-bottom: 16px; width: 100%; }
-        .float-wrapper .input-field { margin-bottom: 0; padding: 22px 14px 10px 14px; }
-        .float-wrapper label { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; font-weight: 500; }
-        .float-wrapper .input-field:focus + label, .float-wrapper .input-field:not(:placeholder-shown) + label { top: 12px; font-size: 11px; color: var(--primary); font-weight: 700; }
-
-        .input-field { width: 100%; padding: 14px; margin-bottom: 16px; border: 2px solid var(--border-color); border-radius: var(--radius-md); box-sizing: border-box; font-size: 15px; background-color: var(--surface-hover); color: var(--text-main); font-family: inherit; transition: var(--transition); }
-        .input-field:focus { border-color: var(--primary); outline: none; background-color: var(--surface); transform: translateY(-2px); box-shadow: 0 8px 16px var(--primary-glow); }
-        .input-field::placeholder { color: var(--text-muted); opacity: 0.7; }
-        
-        .btn-modal { border: none; border-radius: 12px; padding: 14px; cursor: pointer; font-weight: 700; font-size: 15px; width: 100%; margin-top: 10px; display:flex; justify-content:center; align-items:center; gap:8px; transition: var(--transition);}
-        .btn-modal:active { transform: scale(0.96); }
-        .btn-outline { background-color: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 10px 16px; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;}
-        .btn-outline:hover { background-color: var(--primary); color: white; }
-        .btn-delete { position: absolute; top: 16px; right: 16px; background: var(--surface-hover); color: var(--danger); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
-        .btn-delete:hover { background: var(--danger); color: white; border-color: var(--danger); }
-        
-        .color-picker-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; background: var(--surface-hover); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color); transition: var(--transition); }
-        .color-picker-row:hover { border-color: var(--primary); }
-        .color-picker-row label { font-size: 13px; font-weight: 600; color: var(--text-main); }
-        input[type="color"] { width: 44px; height: 44px; border: none; border-radius: 10px; cursor: pointer; padding: 0; background: transparent; }
-        input[type="range"] { width: 100%; margin: 10px 0; accent-color: var(--primary); }
-
-        .app-icon .app-notif-badge { z-index: 5; pointer-events: none; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; min-width: 22px !important; height: 22px !important; padding: 0 6px !important; border-radius: 11px !important; font-size: 13px !important; line-height: 1 !important; top: -6px !important; right: -6px !important; text-align: center; font-variant-numeric: tabular-nums; }
-        .badge-notif { position: absolute; top: -6px; right: -6px; background: var(--danger); color: white; border-radius: 50%; font-size: 11px; font-weight: 800; min-width: 22px; height: 22px; padding: 0 5px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(217,48,37,0.4); border: 2px solid var(--surface); z-index: 20; pointer-events: none; }
-
-        .banner-alert { padding: 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 700; text-align: center; margin-bottom: 20px; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; cursor: pointer; box-shadow: var(--shadow-md); display:flex; align-items:center; justify-content:center; gap:10px; transition: var(--transition); animation: slideInUpBouncy 0.5s ease both, breathe 3s infinite ease-in-out 0.5s;}
-        .banner-alert:active { transform: scale(0.96); }
-        .banner-yellow { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-        .banner-red { background: var(--danger); color: white; }
-        .banner-blue { background: #17a2b8; color: white; }
-
-        /* ================================================================= */
-        /* --- STILI SPECIFICI PER I FILE E I MODULI INIETTATI ---           */
-        /* ================================================================= */
-        .folder-btn { background-color: var(--surface); color: var(--text-main); border: 2px solid var(--border-color); padding: 24px 20px; font-size: 16px; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; text-align: left; box-shadow: var(--shadow-sm); transition: all 0.2s; display: flex; align-items: center; gap: 16px; width: 100%; margin-bottom: 12px;}
-        .folder-btn i { font-size: 24px; color: var(--primary); transition: transform 0.2s; }
-        .folder-btn:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-        .folder-btn:hover i { transform: scale(1.1); }
-        
-        .file-row { display: flex; gap: 12px; width: 100%; align-items: stretch; margin-bottom: 12px;}
-        .file-btn { flex-grow: 1; background-color: var(--surface); color: var(--text-main); border: 1px solid var(--border-color); padding: 16px; font-size: 15px; border-radius: var(--radius-md); cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: flex-start; gap: 12px; font-weight: 600; transition: all 0.2s; box-shadow: var(--shadow-sm); }
-        .file-btn:hover { border-color: var(--primary); background-color: var(--surface-hover); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-        
-        .download-btn { background-color: var(--primary); color: white; border: none; padding: 14px; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 54px; font-size: 18px; box-shadow: 0 4px 10px rgba(0, 102, 204, 0.3); transition: all 0.2s; }
-        .download-btn:active { transform: scale(0.95); }
-
-        .icon-btn { width: 56px; background-color: var(--surface); color: var(--primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; transition: all 0.2s; box-shadow: var(--shadow-sm); }
-        .icon-btn:hover { background-color: var(--primary); color: white; border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-        
-        .btn-search-spec { background-color: var(--surface); color: var(--success); border: 1px solid var(--border-color); }
-        .btn-search-spec:hover { background-color: var(--success); color: white; border-color: var(--success); }
-        
-        .back-btn { background-color: transparent; color: var(--text-muted); border: 2px solid var(--border-color); padding: 14px; border-radius: var(--radius-md); cursor: pointer; width: 100%; font-weight: 600; font-size: 15px; margin-bottom: 12px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px;}
-        .back-btn:hover { background-color: var(--surface); color: var(--text-main); border-color: var(--text-main); }
-        
-        .search-container { position: relative; width: 100%; margin-bottom: 16px; }
-        .search-wrapper { position: relative; display: flex; align-items: center; }
-        .search-wrapper i { position: absolute; left: 16px; color: var(--text-muted); font-size: 16px; }
-        #shiftSearch { width: 100%; padding: 16px 16px 16px 44px; border: 2px solid var(--border-color); border-radius: var(--radius-md); font-size: 16px; box-sizing: border-box; outline: none; font-family: inherit; background: var(--surface); color: var(--text-main); transition: all 0.2s; box-shadow: var(--shadow-sm); }
-        #shiftSearch:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); }
-        
-        .suggestions-box { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); max-height: 250px; overflow-y: auto; z-index: 1000; box-shadow: var(--shadow-lg); display: none; margin-top: 8px; padding: 8px 0; }
-        .suggestion-item { padding: 14px 20px; cursor: pointer; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; font-weight: 500; transition: background-color 0.2s; }
-        .suggestion-item i { color: var(--primary); font-size: 18px; }
-        .suggestion-item:hover, .suggestion-item:active { background-color: var(--surface-hover); color: var(--primary); }
-        
-        .modal-overlay-search { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(8px); animation: fadeIn 0.3s ease;}
-        .modal-content-search { background: var(--surface); padding: 32px; border-radius: var(--radius-lg); max-width: 90%; width: 420px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: var(--shadow-lg); border: 1px solid var(--border-color); }
-        .tipo-toggle-container { display: flex; gap: 12px; margin-bottom: 24px; margin-top: 10px; }
-        .btn-tipo { flex: 1; padding: 16px; border: 2px solid var(--border-color); background: var(--surface); color: var(--text-muted); font-size: 15px; font-weight: 600; border-radius: var(--radius-md); cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px;}
-        .btn-tipo.active { border-color: var(--primary); background: var(--primary); color: white; box-shadow: 0 4px 12px var(--primary-glow); }
-        #sc-rest-form { opacity: 0.4; pointer-events: none; transition: opacity 0.3s ease; filter: grayscale(1); }
-        #sc-rest-form.unlocked { opacity: 1; pointer-events: auto; filter: grayscale(0); }
-        .sc-form-group { margin-bottom: 20px; display: flex; flex-direction: column; }
-        .sc-form-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-align: left; text-transform: uppercase; letter-spacing: 0.5px;}
-        .sc-form-group input, .sc-form-group select { width: 100%; padding: 16px; border: 2px solid var(--border-color); border-radius: var(--radius-md); box-sizing: border-box; font-size: 16px; font-family: inherit; background: var(--surface); color: var(--text-main); transition: all 0.2s; }
-        .sc-form-group input:focus, .sc-form-group select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px var(--primary-glow); }
-        .risultato-box { background: var(--surface-hover); border-left: 4px solid var(--primary); padding: 20px; margin-top: 24px; font-size: 15px; line-height: 1.6; border-radius: 0 var(--radius-md) var(--radius-md) 0; text-align: left; color: var(--text-main); border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); animation: fadeInUp 0.4s ease; box-shadow: var(--shadow-sm); }
-        #sc-suggestions { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border-color); border-radius: 0 0 var(--radius-md) var(--radius-md); max-height: 160px; overflow-y: auto; z-index: 10; box-shadow: var(--shadow-md); margin-top: -4px; border-top: none; }
-        .sc-suggestion-item { padding: 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; font-size: 16px; font-weight: 600; text-align: left; color: var(--text-main); }
-        .sc-suggestion-item:last-child { border-bottom: none; }
-        .sc-suggestion-item:hover, .sc-suggestion-item:active { background-color: var(--surface-hover); color: var(--primary); padding-left: 20px; transition: padding 0.2s;}
-        
-        .status-message { text-align: center; color: var(--text-muted); font-size: 15px; padding: 24px; background: var(--surface); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px;}
-
-        /* --- STILI SPECIFICI LINK, CONTATTI, BACHECA --- */
-        .category-block { display: flex; flex-direction: column; gap: 12px; text-align: left; margin-bottom: 10px; animation: slideInUp 0.4s ease both;}
-        .category-title { font-size: 13px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; margin-top: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; display: flex; align-items: center; gap: 8px;}
-        .link-row, .contact-row { display: flex; gap: 10px; width: 100%; align-items: stretch; }
-        .contact-row { animation: fadeInUp 0.4s ease forwards; }
-        .link-btn { flex-grow: 1; background-color: var(--surface); color: var(--text-main); border: 1px solid var(--border-color); padding: 16px; font-size: 15px; font-weight: 600; border-radius: 14px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; box-shadow: var(--shadow-sm); }
-        .link-btn:active { background-color: var(--surface-hover); transform: scale(0.98); border-color: var(--primary); color: var(--primary);}
-        .link-btn i.fa-arrow-up-right-from-square { color: var(--primary); font-size: 16px; }
-        .copy-btn { width: 54px; background-color: var(--surface); color: var(--primary); border: 1px solid var(--border-color); border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; box-shadow: var(--shadow-sm); transition: all 0.2s; }
-        .copy-btn:active { background-color: var(--surface-hover); transform: scale(0.95); border-color: var(--primary); color: white; background-color: var(--primary);}
-
-        /* Bacheca specific */
-        .card { background: var(--surface); padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); text-align: left; margin-bottom: 16px; position: relative; border-left: 4px solid var(--primary); transition: transform 0.2s; animation: fadeInUp 0.4s ease forwards;}
-        .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-        .card.card-dds { border-left-color: var(--danger); background-color: var(--danger-light); border: 1px solid var(--danger-border); border-left: 4px solid var(--danger);}
-        .msg-date { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; font-weight: 600; text-transform: uppercase; padding-right: 90px; min-height: 15px; display:flex; align-items:center; gap:6px;}
-        .msg-title-dds { font-size: 16px; color: var(--danger); font-weight: 700; margin-bottom: 8px; display:flex; align-items:center; gap:8px;}
-        .msg-text { font-size: 15px; line-height: 1.6; color: var(--text-main); white-space: pre-wrap; margin-bottom: 12px; }
-        .msg-link { display: inline-flex; align-items: center; gap: 8px; background: var(--surface-hover); color: var(--primary); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-size: 14px; text-decoration: none; font-weight: 600; margin-top: 5px; word-break: break-all; transition: 0.2s; }
-        .msg-link:hover { background: var(--primary); color: white; border-color: var(--primary); }
-
-        .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; }
-        .checkbox-grid label { background: var(--surface); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; color: var(--text-main); font-weight: 500;}
-        .checkbox-grid input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px;}
-        .date-tag { display: inline-flex; align-items: center; background-color: var(--danger); color: white; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 6px; box-shadow: var(--shadow-sm);}
-        .date-tag-remove { margin-left: 8px; cursor: pointer; font-weight: bold; color: rgba(255,255,255,0.7); transition: 0.2s;}
-        .date-tag-remove:hover { color: white; transform: scale(1.2);}
-        .editor-label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; text-align: left; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
-
-        /* ================================================================= */
-        /* --- STILI AGGIUNTIVI: BACHECA TURNI, BARCADVISOR E BUONI ---      */
-        /* ================================================================= */
-        
-        /* BACHECA TURNI */
-        .bt-card { background: var(--surface); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); text-align: left; position: relative; transition: transform 0.2s; animation: fadeInUp 0.4s ease forwards;}
-        .bt-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-md);}
-        .bt-card-suggested { background: var(--surface-hover); border: 2px solid var(--warning); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); text-align: left; position: relative; animation: fadeInUp 0.4s ease forwards;}
-        .bt-card-suggested::before { content: "✨ MATCH IDEALE"; position: absolute; top: -12px; right: 20px; background: var(--warning); color: #fff; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; box-shadow: 0 2px 8px rgba(245, 124, 0, 0.4); letter-spacing: 0.5px;}
-        .bt-tabs { display: flex; background: var(--surface-hover); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 24px; border: 1px solid var(--border-color); padding: 4px;}
-        .bt-tab-btn { flex: 1; padding: 12px; text-align: center; font-weight: 600; color: var(--text-muted); cursor: pointer; background: transparent; border: none; transition: 0.2s; border-radius: 10px; font-size: 14px;}
-        .bt-tab-btn.active { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
-        .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 6px; border: 1px solid; letter-spacing: 0.5px;}
-        .badge-primo { background: var(--info-light); color: var(--info); border-color: rgba(0, 136, 255, 0.3); } 
-        .badge-mezzo { background: rgba(52, 168, 83, 0.15); color: var(--success); border-color: rgba(52, 168, 83, 0.3); }
-        .badge-terzo { background: var(--danger-light); color: var(--danger); border-color: var(--danger-border); }
-        .badge-riposo { background: rgba(154, 160, 166, 0.15); color: var(--text-muted); border-color: rgba(154, 160, 166, 0.3); }
-
-        /* BARCADVISOR */
-        .ba-category-group { margin-bottom: 16px; animation: fadeInUp 0.4s ease forwards; width: 100%;}
-        .ba-category-header { background: var(--surface); padding: 18px 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; color: var(--primary); cursor: pointer; transition: all 0.2s; user-select: none; }
-        .ba-category-header:hover { border-color: var(--primary); }
-        .ba-category-content { padding: 12px 0 0 0; display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.3s ease; }
-        .ba-unit-card { background: var(--surface); border-radius: var(--radius-md); padding: 20px; margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); cursor: pointer; transition: all 0.2s; }
-        .ba-unit-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--primary); }
-        .ba-stars { display: flex; gap: 8px; font-size: 28px; color: var(--border-color); justify-content: space-between;}
-        .ba-star { cursor: pointer; transition: color 0.2s, transform 0.1s; }
-        .ba-star.active { color: var(--warning); }
-        .ba-star:active { transform: scale(0.8); }
-
-        /* BUONI PASTO */
-        .bp-counter-container { display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 8px; width: 100%; }
-        .bp-btn-counter { background-color: var(--surface); color: var(--primary); border: 2px solid var(--primary); font-size: 32px; width: 64px; height: 64px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm); transition: all 0.2s; }
-        .bp-btn-counter:active { transform: scale(0.9); background-color: var(--primary); color: white;}
-        .bp-count-display { font-size: 72px; font-weight: 800; color: var(--text-main); min-width: 100px; text-align: center; letter-spacing: -2px;}
-        .bp-quick-actions { display: flex; gap: 16px; width: 100%; justify-content: center; align-items: center; margin-bottom: 12px; position: relative; }
-        .bp-btn-quick { background-color: var(--surface); color: var(--danger); border: 2px solid var(--danger); width: 58px; height: 58px; border-radius: 50%; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: var(--shadow-sm); }
-        .bp-btn-quick:active { background-color: var(--danger); color: white; transform: scale(0.90); }
-        .bp-integration-box { background: var(--surface); padding: 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); margin-bottom: 8px;}
-        .bp-switch { position: relative; display: inline-block; width: 54px; min-width: 54px; height: 30px; flex: 0 0 54px; }
-        .bp-switch input { opacity: 0; width: 0; height: 0; }
-        .bp-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); transition: .4s; border-radius: 34px; }
-        .bp-slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);}
-        .bp-switch input:checked + .bp-slider { background-color: var(--success); }
-        .bp-switch input:checked + .bp-slider:before { transform: translateX(24px); }
-
-        /* ================================================================= */
-        /* --- RESPONSIVITÀ PER TABLET E DESKTOP ---                         */
-        /* ================================================================= */
-        @media (min-width: 576px) {
-            .app-grid { grid-template-columns: repeat(5, 1fr); gap: 32px 0; }
-        }
-        @media (min-width: 768px) {
-            .app-grid { grid-template-columns: repeat(6, 1fr); gap: 36px 0; }
-            .app-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; }
-            .app-list .app-btn { width: 100%; margin: 0; }
-        }
-        @media (min-width: 992px) {
-            .app-grid { grid-template-columns: repeat(8, 1fr); gap: 42px 0; }
-            .app-list { grid-template-columns: repeat(3, 1fr); }
-        }
-        @media (min-width: 1200px) {
-            .app-grid { grid-template-columns: repeat(10, 1fr); gap: 48px 0; }
-            .app-list { grid-template-columns: repeat(4, 1fr); }
-        }
-
-        /* --- STILI IMPOSTAZIONI COLLASSABILI --- */
-        .setting-category { margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--surface); }
-        .setting-header { padding: 16px; font-weight: 700; color: var(--text-main); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; transition: background 0.2s; border-radius: var(--radius-md); }
-        .setting-header:hover { background: var(--surface-hover); }
-        .setting-header i.fa-chevron-down { transition: transform 0.3s; }
-        .setting-header.open i.fa-chevron-down { transform: rotate(180deg); }
-        .setting-content { padding: 0 16px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; }
-        .setting-content.open { padding: 16px; max-height: 2000px; border-top: 1px solid var(--border-color); overflow: visible; }
-        
-            .home-dashboard{width:100%;margin:0 auto 12px;display:none;animation:slideInUpBouncy .45s ease both}
-#home-dashboard-date .dash-header{margin:0 0 8px;padding:3px 6px;border:none;background:transparent;box-shadow:none}
-#home-dashboard-turno .dash-card{margin:0 0 8px;text-align:left;padding:11px 12px;border-radius:14px}
-#home-dashboard-turno #dash-card-turno-oggi{border-left:4px solid var(--primary)}
-#home-dashboard-turno .dash-turno-title{font-size:11px;letter-spacing:.08em;text-align:left}
-.home-dashboard-meteo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.home-dashboard-meteo-card{display:block;width:100%;min-width:0;border:1px solid var(--border-color);border-radius:12px;padding:10px;background:var(--surface);color:var(--text-main);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
-.home-dashboard-meteo-label{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--text-muted);text-transform:uppercase}
-.home-dashboard-meteo-value{font-size:clamp(21px,5vw,28px);font-weight:900;color:var(--text-main);margin:5px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.home-dashboard-meteo-meta{font-size:11px;color:var(--text-muted);line-height:1.3}
-.home-dashboard-loading{font-size:12px;color:var(--text-muted);padding:8px;text-align:center}
-#home-dashboard[style*="block"] + #app-container{row-gap:18px;padding-top:4px}
-#home-dashboard[style*="block"] + #app-container .app-icon{margin-bottom:7px}
-@media(max-width:480px){.home-dashboard{margin-bottom:10px}.home-dashboard-meteo-card{padding:9px}}
-</style>
+    <script data-goatcounter="https://hazev.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.5.0/dist/panzoom.min.js"></script>
 </head>
 <body>
-
-    
+    <!-- Scheletro di caricamento (istantaneo): il resto dell'interfaccia viene montata da moduli/index.js -->
     <div id="view-loading" class="view-container" style="display: flex; justify-content: flex-start; align-items: center; height: 100vh; padding-top: 60px;">
         <div style="width: 100%; padding: 20px; display:flex; justify-content:space-between; align-items:center;">
             <div class="skeleton" style="width: 80px; height: 35px; border-radius: 20px;"></div>
@@ -454,414 +195,6 @@
         </div>
     </div>
 
-    <div id="view-guest" class="view-container" style="display: none; justify-content: center; height: 90vh;">
-        <div class="card-panel" style="text-align: center; padding: 40px 24px; background:var(--surface); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); border:1px solid var(--border-color);">
-            <h1 style="margin: 0 0 25px 0; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 800; letter-spacing: -1px;">
-                <img src="icon-512.png" alt="U" style="height: 50px; margin-right: 4px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));">tility
-            </h1>
-            <p style="color: var(--text-muted); font-size: 16px; line-height: 1.6; margin-bottom: 40px;">
-                Questa è un app non ufficiale gestita da un collega.<br>Accedi o registrati per continuare.
-            </p>
-            <button class="btn-action" style="padding: 18px;" onclick="window.apriModal('authModal', 'login')"><i class="fa-solid fa-right-to-bracket"></i> Accedi</button>
-            <div style="margin-top: 25px;">
-                <a href="#" onclick="window.apriModal('authModal', 'register'); return false;" style="font-size: 15px; color: var(--primary); font-weight: 600; text-decoration: none;">Non sei registrato? Registrati qui</a>
-            </div>
-        </div>
-    </div>
-
-    <div id="view-banned" class="view-container" style="display: none; justify-content: center; height: 90vh;">
-        <div class="card-panel" style="background: var(--danger-light); border: 2px solid var(--danger-border); text-align: center; border-radius:var(--radius-md); padding:40px 24px;">
-            <i class="fa-solid fa-ban" style="font-size: 48px; color: var(--danger); margin-bottom: 16px;"></i>
-            <h3 style="color: var(--danger); margin-top: 0; font-weight: 700;">Accesso Revocato</h3>
-            <p style="color: var(--text-main); font-size: 15px; margin-bottom: 24px;">Sei stato escluso da questa applicazione da un Amministratore.</p>
-            <button class="btn-action btn-danger" style="width: auto; padding: 12px 24px; margin: 0 auto;" onclick="window.logout()"><i class="fa-solid fa-right-from-bracket"></i> Esci dall'Account</button>
-        </div>
-    </div>
-
-    <div id="view-app" style="display: none;">
-        <div class="header">
-            <div class="header-side">
-                <button id="btnOpenLogin" class="btn-header-alt" style="display:none; color: var(--danger); border-color: var(--danger);" onclick="window.apriModal('authModal', 'login')"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <i id="btnOpenProfile" class="fa-solid fa-circle-user" style="font-size: 26px; cursor: pointer; color: var(--primary); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" onclick="window.apriModal('profileModal')"></i>
-                    <i class="fa-solid fa-circle-question" style="font-size: 26px; cursor: pointer; color: var(--primary); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" onclick="window.avviaMotoreGuidaDaIndex()"></i>
-                </div>
-            </div>
-            <div class="header-center">
-                <h2 id="main-title"><img src="icon-512.png" alt="U">tility</h2>
-            </div>
-            <div class="header-side right">
-                <button id="install-btn" style="margin-right: 10px;"><i class="fa-solid fa-download"></i> Installa</button>
-                <div style="display: flex; align-items: center; gap: 15px; margin-left: 15px;">
-                    <i class="fa-solid fa-gear" style="font-size: 26px; cursor: pointer; color: var(--primary); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" onclick="window.apriModal('settingsModal')"></i>
-                    
-                    <div style="position: relative; cursor: pointer; transition: transform 0.2s; display: flex; align-items: center;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'" onclick="window.avviaMotoreBachecaUtilityDaIndex()">
-                        <i class="fa-solid fa-bullhorn" style="font-size: 26px; color: var(--primary);"></i>
-                        <div id="badge-messaggi" class="badge-notif" style="display: none; top: -5px; right: -8px;">0</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="scroll-area">
-            <div id="banner-nuovo-messaggio" class="banner-alert banner-yellow" style="display: none;" onclick="window.avviaMotoreBachecaUtilityDaIndex()">
-    <i class="fa-solid fa-bell fa-shake"></i> Nuovo avviso in Bacheca Utility!
-</div>
-
-<div id="banner-dds-alert" class="banner-alert banner-red" style="display: none;" onclick="window.avviaMotoreBachecaUtilityDaIndex()">
-    <i class="fa-solid fa-triangle-exclamation"></i> Nuova DDS: <span id="titolo-dds-text"></span>
-</div>
-
-
-            <!-- MODIFICATO IL BANNER PROMEMORIA PER APRIRE LA MODALE -->
-            <div id="banner-promemoria-alert" class="banner-alert banner-blue" style="display: none;" onclick="window.eseguiAzioneApp('promemoria')">
-                <i class="fa-solid fa-stopwatch fa-beat"></i> Hai dei promemoria per oggi!
-            </div>
-            
-            <div id="banner-segnalazioni-alert" class="banner-alert" style="display: none; background: #e6f3ff; color: #0066cc; border: 1px solid #b3dfff;" onclick="window.eseguiAzioneApp('report')">
-                <i class="fa-solid fa-headset fa-bounce"></i> <span id="testo-segnalazione-banner"></span>
-            </div>
-
-            <section id="home-dashboard" class="home-dashboard" style="display:none;" aria-label="Dashboard principale">
-                <div id="home-dashboard-date"></div>
-                <div id="home-dashboard-turno"></div>
-                <div id="home-dashboard-meteo"><div class="home-dashboard-loading"><i class="fa-solid fa-spinner fa-spin"></i> Caricamento dati meteo…</div></div>
-            </section>
-            <div id="app-container" class="app-grid"></div>
-        </div>
-    </div> 
-
-    <!-- Tutte le modali base (Settings, App, Profilo, Auth, Gestione Accessi) -->
-    
-    <div id="settingsModal" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'settingsModal')">
-        <div class="modal-content">
-            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 24px; top: 24px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModal('settingsModal')"></i>
-            <h3 style="margin-top: 0; color: var(--text-main); font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-gear" style="color: var(--primary);"></i> Impostazioni</h3>
-
-            <!-- CATEGORIA NOTIFICHE -->
-            <div class="setting-category">
-                <div class="setting-header" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-                    <span><i class="fa-solid fa-bell" style="color:var(--primary); width:24px;"></i> Notifiche</span>
-                    <i class="fa-solid fa-chevron-down"></i>
-                </div>
-                <div class="setting-content">
-                    <div id="native-notifications-center" style="display: none; width: 100%;">
-                        <p id="notif-status-text" style="font-size: 13px; color: var(--text-muted); text-align: center; margin: 0 0 15px 0; font-weight: 500;">Controllo stato in corso...</p>
-
-                        <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; color: var(--text-main); font-weight: 600;">
-                            <span><i class="fa-solid fa-bell" style="color: var(--primary); width: 24px;"></i> Notifiche</span>
-                            <span class="bp-switch"><input type="checkbox" id="toggle-notifiche-generale" onchange="window.cambiaNotificheGenerali(this.checked)"><span class="bp-slider"></span></span>
-                        </label>
-
-                        <div id="notif-preferences-section" style="display: none; margin-top: 15px;">
-                            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 0 0 15px 0;">
-                            <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; color: var(--text-main); font-weight: 500;">
-                                <span><i class="fa-solid fa-bullhorn" style="color: var(--primary); width: 24px;"></i> Annunci Bacheca</span>
-                                <span class="bp-switch"><input type="checkbox" id="pref-notif-utility" onchange="window.salvaPreferenzeNotifiche()"><span class="bp-slider"></span></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CATEGORIA COLORI E TEMA -->
-<div class="setting-category">
-    <div class="setting-header" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-        <span><i class="fa-solid fa-palette" style="color:var(--primary); width:24px;"></i> Colori e Tema</span>
-        <i class="fa-solid fa-chevron-down"></i>
-    </div>
-    <div class="setting-content">
-        <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; display:block;">Tema dell'App:</label>
-        <select id="set-theme" class="input-field" style="cursor:pointer;">
-            <option value="system">Impostazioni di Sistema</option>
-            <option value="light">Chiaro</option>
-            <option value="dark">Scuro</option>
-        </select>
-        
-        <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; margin-top: 15px; display:block;">Colori Sfondo Onda:</label>
-        <div class="color-picker-row"><label>Colore Alto</label><input type="color" id="set-col1"></div>
-        <div class="color-picker-row"><label>Colore Centrale</label><input type="color" id="set-col2"></div>
-        <div class="color-picker-row"><label>Colore Basso</label><input type="color" id="set-col3"></div>
-    </div>
-</div>
-
-            <div class="setting-category">
-                <div class="setting-header" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-                    <span><i class="fa-solid fa-house-laptop" style="color:var(--primary); width:24px;"></i> Menu principale</span><i class="fa-solid fa-chevron-down"></i>
-                </div>
-                <div class="setting-content">
-                    <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;color:var(--text-main);font-weight:600;">
-                        <span style="display:flex;flex-direction:column;gap:4px;"><span>Mostra dashboard</span><small style="font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.4;">Mostra il turno, la visibilità e la marea direttamente nel menu e nasconde l'icona Dashboard.</small></span>
-                        <span class="bp-switch"><input type="checkbox" id="set-show-dashboard" checked><span class="bp-slider"></span></span>
-                    </label>
-                    <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
-                    <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;color:var(--text-main);font-weight:600;">
-                        <span style="display:flex;flex-direction:column;gap:4px;"><span>Mostra dati meteo</span><small style="font-size:12px;font-weight:400;color:var(--text-muted);line-height:1.4;">Mostra i riquadri con marea e visibilità nel menu principale.</small></span>
-                        <span class="bp-switch"><input type="checkbox" id="set-show-meteo" checked><span class="bp-slider"></span></span>
-                    </label>
-                </div>
-            </div>
-
-                        <!-- CATEGORIA SICUREZZA -->
-            <div class="setting-category">
-                <div class="setting-header" onclick="this.classList.toggle('open'); this.nextElementSibling.classList.toggle('open');">
-                    <span><i class="fa-solid fa-shield-halved" style="color:var(--primary); width:24px;"></i> Sicurezza</span>
-                    <i class="fa-solid fa-chevron-down"></i>
-                </div>
-                <div class="setting-content">
-                    <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; display:block;">Gestione Account:</label>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">Da qui puoi richiedere il reset della tua password o l'eliminazione definitiva del tuo account e di tutti i dati associati.</p>
-                    
-                    <button class="btn-modal" style="background: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); margin-bottom: 12px;" onclick="window.resetPasswordUtenteAutenticato()"><i class="fa-solid fa-key" style="color:var(--primary);"></i> Cambia / Recupera Password</button>
-
-                    <button class="btn-modal" style="background: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); margin-bottom: 12px;" onclick="window.apriCambioEmail()"><i class="fa-solid fa-envelope" style="color:var(--primary);"></i> Cambia indirizzo email</button>
-
-                    <button class="btn-modal" style="background: transparent; color: var(--danger); border: 2px solid var(--danger);" onclick="window.eliminaAccount()"><i class="fa-solid fa-user-xmark"></i> Elimina Account</button>
-                </div>
-            </div>
-
-
-
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 24px 0;">
-            <button class="btn-modal" style="background: var(--success); color: white;" onclick="window.LayoutEngine.salvaPreferenzeGlobali()"><i class="fa-solid fa-floppy-disk"></i> Salva Impostazioni</button>
-            <button class="btn-modal" style="background: transparent; color: var(--danger); border: 2px solid var(--danger);" onclick="window.LayoutEngine.ripristinaPredefiniti()"><i class="fa-solid fa-rotate-left"></i> Ripristina Predefiniti</button>
-        </div>
-    </div>
-
-    <div id="changeEmailModal" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'changeEmailModal')">
-        <div class="modal-content" style="text-align:left; max-width:440px;">
-            <i class="fa-solid fa-xmark close-modal" style="position:absolute; right:24px; top:24px; font-size:24px; cursor:pointer; color:var(--text-muted);" onclick="window.chiudiModal('changeEmailModal')"></i>
-            <h3 style="text-align:center; color:var(--text-main); margin-top:0; border-bottom:1px solid var(--border-color); padding-bottom:15px;">
-                <i class="fa-solid fa-envelope" style="color:var(--primary);"></i> Cambia email
-            </h3>
-            <p style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:16px;">
-                Inserisci il nuovo indirizzo email. Per proteggere il tuo account dovrai confermare nuovamente la tua identità. La modifica diventerà effettiva dopo aver verificato il nuovo indirizzo.
-            </p>
-            <label style="display:block; font-size:12px; color:var(--text-muted); font-weight:700; margin-bottom:6px;">Email attuale</label>
-            <input id="changeEmailCurrent" class="input-field" type="email" disabled style="margin-bottom:14px; opacity:.75;">
-            <label style="display:block; font-size:12px; color:var(--text-muted); font-weight:700; margin-bottom:6px;">Nuovo indirizzo email</label>
-            <input id="changeEmailNew" class="input-field" type="email" autocomplete="email" placeholder="nuova@email.it" style="margin-bottom:14px;">
-            <div id="changeEmailPasswordWrap">
-                <label style="display:block; font-size:12px; color:var(--text-muted); font-weight:700; margin-bottom:6px;">Password attuale</label>
-                <input id="changeEmailPassword" class="input-field" type="password" autocomplete="current-password" placeholder="Inserisci la tua password" style="margin-bottom:14px;">
-            </div>
-            <div id="changeEmailGoogleInfo" style="display:none; font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.4;">
-                Il tuo account usa Google: ti verrà chiesto di confermare l'accesso tramite la finestra Google.
-            </div>
-            <button id="changeEmailSubmit" class="btn-modal" style="background:var(--primary); color:white;" onclick="window.confermaCambioEmail()">
-                <i class="fa-solid fa-paper-plane"></i> Invia verifica
-            </button>
-            <button class="btn-modal" style="background:transparent; color:var(--text-muted); margin-top:8px;" onclick="window.chiudiModal('changeEmailModal')">Annulla</button>
-        </div>
-    </div>
-
-    <div id="profileModal" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'profileModal')">
-        <div class="modal-content" style="text-align: left;">
-            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 24px; top: 24px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModal('profileModal')"></i>
-            <h3 style="text-align: center; color: var(--text-main); margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;"><i class="fa-solid fa-id-badge" style="color:var(--primary);"></i> Il tuo Profilo</h3>
-            
-            <div id="adminBadge" style="display:none; text-align:center; background:var(--danger); color:white; padding:8px; border-radius:8px; margin-bottom:20px; font-weight:700; font-size: 13px; letter-spacing:1px;"><i class="fa-solid fa-shield-halved"></i> AMMINISTRATORE</div>
-            
-            
-            <div class="float-wrapper">
-                <input type="text" id="profileEmail" class="input-field" placeholder=" " disabled style="background: var(--bg-color); color:var(--text-muted);">
-                <label>Email Account</label>
-            </div>
-            
-            <div style="display: flex; gap: 12px;">
-                <div style="flex: 1;" class="float-wrapper">
-                    <input type="text" id="profileNome" class="input-field" placeholder=" ">
-                    <label>Nome</label>
-                </div>
-                <div style="flex: 1;" class="float-wrapper">
-                    <input type="text" id="profileCognome" class="input-field" placeholder=" ">
-                    <label>Cognome</label>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 12px;">
-                <div style="flex: 1;" class="float-wrapper">
-                    <input type="text" id="profileMatricola" class="input-field" placeholder=" " inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
-                    <label>Matricola</label>
-                </div>
-                <div style="flex: 1;" class="float-wrapper">
-                    <input type="text" id="profileProgressivo" class="input-field" placeholder=" ">
-                    <label>N° Omonimia</label>
-                </div>
-            </div>
-
-            <div class="float-wrapper">
-                <input type="text" id="profileSoprannome" class="input-field" placeholder=" ">
-                <label>Soprannome (Facoltativo)</label>
-            </div>
-
-            <div class="float-wrapper">
-                <input type="tel" id="profileTelefono" class="input-field" placeholder=" ">
-                <label>Telefono</label>
-            </div>
-
-            <label style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom:8px; display:block;">MANSIONE</label>
-            <select id="profileMansione" class="input-field" style="cursor:pointer;">
-                <option value="" disabled selected>Seleziona Mansione (Facoltativo)</option>
-                <option value="Preposto al comando">Preposto al comando</option>
-                <option value="Marinaio">Marinaio</option>
-                <option value="Comandante">Comandante</option>
-                <option value="Timoniere">Timoniere</option>
-                <option value="Marinaio polivalente">Marinaio polivalente</option>
-                <option value="Direttore di macchina">Direttore di macchina</option>
-            </select>
-
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 24px 0;">
-            
-            <button class="btn-modal" style="background: var(--success); color: white;" onclick="window.salvaProfilo()"><i class="fa-solid fa-floppy-disk"></i> Salva Modifiche</button>
-            <button class="btn-modal" style="background: transparent; color: var(--danger); border: 2px solid var(--danger); margin-top: 12px;" onclick="window.logout()"><i class="fa-solid fa-right-from-bracket"></i> Esci dall'Account</button>
-        </div>
-    </div>
-
-    <div id="authModal" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'authModal')">
-        <div class="modal-content" style="text-align: center; padding:40px 32px;">
-            <h2 id="authModalTitle" style="color:var(--primary); font-weight:800; margin-top:0; margin-bottom:24px; display:flex; align-items:center; justify-content:center; gap:10px;"><i class="fa-solid fa-cloud"></i> Accedi</h2>
-            
-            <div class="float-wrapper">
-                <input type="email" id="emailInput" placeholder=" " class="input-field">
-                <label>Indirizzo Email</label>
-            </div>
-            
-            <div class="float-wrapper">
-                <input type="password" id="passwordInput" placeholder=" " class="input-field">
-                <label>Password</label>
-            </div>
-            
-            <div id="forgotPasswordLink" style="margin-bottom: 20px; text-align: right;">
-                <a href="#" onclick="window.recuperaPassword(); return false;" style="font-size: 13px; color: var(--primary); font-weight:600; text-decoration:none;">Password dimenticata?</a>
-            </div>
-
-            <div id="registerFields" style="display: none; text-align: left;">
-                <div class="float-wrapper">
-                    <input type="text" id="regNome" class="input-field" placeholder=" ">
-                    <label>Nome *</label>
-                </div>
-                <div class="float-wrapper">
-                    <input type="text" id="regCognome" class="input-field" placeholder=" ">
-                    <label>Cognome *</label>
-                </div>
-                <div class="float-wrapper">
-                    <input type="text" id="regMatricola" class="input-field" placeholder=" " inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
-                    <label>Matricola *</label>
-                </div>
-                <div class="float-wrapper">
-                    <input type="text" id="regProg" class="input-field" placeholder=" ">
-                    <label>Numero Omonimia es. 02 (facoltativo)</label>
-                </div>
-            </div>
-            
-            <div id="authError" style="color: var(--danger); background: var(--danger-light); padding:10px; border-radius:8px; border:1px solid var(--danger-border); display: none; margin-bottom: 15px; font-size:13px; font-weight:600;"></div>
-            
-            <button id="btnEseguiAuth" class="btn-action" style="background: var(--primary); margin-top:0;" onclick="window.eseguiAuth()"><i class="fa-solid fa-right-to-bracket"></i> Accedi</button>
-            
-            <div style="margin-top: 20px;">
-                <a href="#" id="authSwitchLink" onclick="window.switchAuthMode(); return false;" style="font-size: 14px; color: var(--text-muted); font-weight:600; text-decoration:underline;">Non hai un account? Registrati qui</a>
-            </div>
-            
-            <div style="display:flex; align-items:center; gap:15px; margin:24px 0;">
-                <div style="flex:1; height:1px; background:var(--border-color);"></div>
-                <div style="color:var(--text-muted); font-size:12px; font-weight:600; text-transform:uppercase;">Oppure</div>
-                <div style="flex:1; height:1px; background:var(--border-color);"></div>
-            </div>
-            
-            <button class="btn-modal" style="background: white; color: #333; border: 1px solid #ddd; box-shadow: var(--shadow-sm);" onclick="window.loginGoogle()">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:18px; height:18px;"> Accedi con Google
-            </button>
-        </div>
-    </div>
-
-    <div id="modal-dati-obbligatori" class="modal-overlay">
-        <div class="modal-content" style="text-align: center;">
-            <h3 style="color:var(--primary); margin-top:0; font-weight:800;"><i class="fa-solid fa-clipboard-user"></i> Dati Obbligatori</h3>
-            <p style="font-size: 14px; color: var(--text-muted); margin-bottom:24px;">Per la sicurezza del database aziendale è richiesto l'inserimento dei dati reali.</p>
-            
-            <div class="float-wrapper">
-                <input type="text" id="obbl-nome" placeholder=" " class="input-field">
-                <label>Nome *</label>
-            </div>
-            <div class="float-wrapper">
-                <input type="text" id="obbl-cognome" placeholder=" " class="input-field">
-                <label>Cognome *</label>
-            </div>
-            <div class="float-wrapper">
-                <input type="text" id="obbl-matricola" placeholder=" " class="input-field" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
-                <label>Matricola *</label>
-            </div>
-            <div class="float-wrapper">
-                <input type="text" id="obbl-prog" placeholder=" " class="input-field">
-                <label>Numero Omonimia es. 02 (facoltativo)</label>
-            </div>
-            <button class="btn-action" style="margin-top:10px;" onclick="window.salvaDatiObbligatori()"><i class="fa-solid fa-check"></i> Salva e Continua</button>
-        </div>
-    </div>
-
-    <div id="modal-promo-notifiche" class="modal-overlay">
-        <div class="modal-content" style="text-align: center; max-width: 400px;">
-            <h3 style="color:var(--primary); margin-top:0; font-weight:800;"><i class="fa-solid fa-comments"></i> Utility Messenger</h3>
-            <p style="font-size: 14px; line-height: 1.5; color: var(--text-main); margin-bottom: 20px;">Ciao, è stata recentemente aggiunta la funzione Utility Messenger pensata per far comunicare in modo più semplice due colleghi senza dover trovare il numero, per funzionare al meglio è importante che più persone possibile ricevano le notifiche, vuoi attivarle?</p>
-            <button id="btn-promo-notifiche-attiva" class="btn-action" onclick="window.promoNotificheAttiva()"><i class="fa-solid fa-bell"></i> Attiva</button>
-            <button class="btn-modal" style="margin-top:10px; background: white; color: #333; border: 1px solid #ddd; box-shadow: var(--shadow-sm);" onclick="window.promoNotificheNonOra()">Non ora</button>
-            <label style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; font-size:13px; color:var(--text-muted); cursor:pointer;">
-                <input type="checkbox" id="promo-notifiche-non-chiedere"> Non chiedere più
-            </label>
-        </div>
-    </div>
-
-    <div id="modal-gestione" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'modal-gestione')">
-        <div class="modal-content" style="max-width: 440px;">
-            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 24px; top: 24px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModal('modal-gestione')"></i>
-            <h3 style="color: var(--text-main); margin-top: 0; font-weight:700; display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-users-gear" style="color:var(--primary);"></i> Utenti App</h3>
-            
-            <div style="display: flex; gap: 12px; margin-bottom: 20px;">
-                <div style="background: var(--surface-hover); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; flex: 1; text-align: center; box-shadow: var(--shadow-sm);">Totali: <span id="badge-totali" style="font-size:16px; color:var(--primary); display:block; margin-top:4px;">0</span></div>
-                <div style="background: rgba(15,157,88,0.1); border: 1px solid rgba(15,157,88,0.2); color: var(--success); padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 600; flex: 1; text-align: center; box-shadow: var(--shadow-sm);">Oggi: <span id="badge-oggi" style="font-size:16px; display:block; margin-top:4px;">0</span></div>
-            </div>
-            
-            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
-                <div style="position:relative; flex:1;">
-                    <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
-                    <input type="text" id="search-utenti-app" autocomplete="off" spellcheck="false" data-lpignore="true" placeholder="Cerca collega..." style="margin: 0; width:100%; padding: 12px 12px 12px 36px; font-size: 14px; border: 1px solid var(--border-color); border-radius: 10px; box-sizing: border-box; background: var(--surface); color:var(--text-main); outline:none;" onkeyup="window.filtraUtentiApp()">
-                </div>
-                <select id="sort-utenti-app" style="padding: 12px; font-size: 13px; margin: 0; border: 1px solid var(--border-color); border-radius: 10px; box-sizing: border-box; background: var(--surface); color:var(--text-main); cursor:pointer; outline:none;" onchange="window.renderGestioneAccessi()">
-                    <option value="recente">Recenti prima</option>
-                    <option value="alfabetico">Alfabetico</option>
-                    <option value="incompleti">Profilo incompleto</option>
-                </select>
-            </div>
-            
-            <div id="lista-utenti-accessi" style="max-height: 55vh; overflow-y: auto; padding-right:5px;"></div>
-        </div>
-    </div>
-
-    <div id="modal-dettaglio-utente" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'modal-dettaglio-utente')">
-        <div class="modal-content" style="max-width: 380px;">
-            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 24px; top: 24px; font-size: 24px; cursor: pointer; color: var(--text-muted);" onclick="window.chiudiModal('modal-dettaglio-utente')"></i>
-            <h3 style="margin-top: 0; color: var(--text-main); font-weight:700; text-align: center; border-bottom:1px solid var(--border-color); padding-bottom:15px;"><i class="fa-regular fa-address-card" style="color:var(--primary);"></i> Dettaglio Utente</h3>
-            
-            <div id="dettaglio-utente-body" style="font-size: 14px; line-height: 1.6; background: var(--surface-hover); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color); margin-bottom: 20px; color:var(--text-main);">
-            </div>
-            
-            <button id="btn-rendi-collab" class="btn-modal" style="background: #6f42c1; color: white; margin-bottom:10px;" onclick="window.cambiaRuoloUtente()"><i class="fa-solid fa-user-shield"></i> Rendi Collaboratore</button>
-            <button id="btn-rendi-collab-mappe" class="btn-modal" style="background: #0d9488; color: white; margin-bottom:10px;" onclick="window.cambiaRuoloUtente()"><i class="fa-solid fa-map-location-dot"></i> Rendi Collaboratore Mappe</button>
-            <button class="btn-modal" style="background: transparent; color: var(--text-muted); border: 2px solid var(--border-color);" onclick="window.chiudiModal('modal-dettaglio-utente')">Chiudi</button>
-        </div>
-    </div>
-    
-    <div id="modal-folder-view" class="modal-overlay" onclick="window.chiudiSuSfondo(event, 'modal-folder-view')">
-        <div class="modal-content" style="max-width: 500px; padding: 24px; text-align: center;">
-            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 24px; top: 24px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModal('modal-folder-view')"></i>
-            <h2 id="folder-modal-title" style="margin-top: 0; margin-bottom: 24px; font-size: 24px; color: var(--primary);">Raccolta</h2>
-            <div id="folder-app-container" class="app-grid" style="width: 100%; gap: 24px 0;"></div>
-        </div>
-    </div>
-
-    <!-- SCRIPT CHE GESTISCE TUTTA LA LOGICA E I MODULI -->
     <script type="module" src="./moduli/index.js"></script>
-
 </body>
 </html>

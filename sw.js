@@ -1,4 +1,4 @@
-const CACHE_NAME = 'utility-app-v164';
+const CACHE_NAME = 'utility-app-v165';
 
 // Elenco completo dei file dell'app basato su mappa_file.json
 const PRECACHE_ASSETS = [
@@ -38,22 +38,6 @@ const PRECACHE_ASSETS = [
     './moduli/turni.js',
     './moduli/turni-core.js',
     './moduli/turno-view.js',
-    './moduli/ui_admin.js',
-    './moduli/ui_bacheca_turni.js',
-    './moduli/ui_bacheca_utility.js',
-    './moduli/ui_barcadvisor.js',
-    './moduli/ui_buoni_pasto.js',
-    './moduli/ui_contatti.js',
-    './moduli/ui_dds.js',
-    './moduli/ui_documenti.js',
-    './moduli/ui_guida.js',
-    './moduli/ui_link.js',
-    './moduli/ui_orari.js',
-    './moduli/ui_promemoria.js',
-    './moduli/ui_rotazione_ferie.js',
-    './moduli/ui_rotazioni.js',
-    './moduli/ui_rubrica.js',
-    './moduli/ui_statistiche.js',
     './moduli/vademecum.js',
     './moduli/varianti.js',
     './moduli/varianti_admin.js',

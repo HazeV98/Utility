@@ -319,8 +319,7 @@
         "isModule": true,
         "moduleId": "controllo_turni",
         "moduleName": "controllo_turni",
-        "splitModule": false,
-        "folder": "Altre funzioni"
+        "splitModule": false
     },
     {
         "id": "contatti",

@@ -305,8 +305,7 @@
         "isModule": true,
         "moduleId": "dds",
         "moduleName": "dds",
-        "splitModule": true,
-        "folder": "Altre funzioni"
+        "splitModule": true
     },
     {
         "id": "controllo_turni",

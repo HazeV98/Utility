@@ -52,7 +52,7 @@
         "id": "turni",
         "label": "Turni",
         "icon": "fa-solid fa-rotate",
-        "defaultColor": "#20c997",
+        "defaultColor": "#28a745",
         "conditions": [
             "tutti"
         ],

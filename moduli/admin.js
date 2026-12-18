@@ -123,6 +123,10 @@ export function initUIAdmin() {
         .file-item:last-child { margin-bottom: 0; border-bottom: none; }
         .file-checkbox { margin-right: 12px; width: 16px; height: 16px; cursor: pointer; accent-color: var(--danger); }
 
+        .gt-barra { height: 8px; background: var(--border-color); border-radius: 8px; overflow: hidden; margin-top: 15px; display: none; }
+        .gt-barra > div { height: 100%; width: 0%; background: var(--success); transition: width .4s; }
+        .gt-log { display: none; max-height: 260px; overflow-y: auto; margin-top: 12px; padding: 10px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; color: var(--text-main); }
+
         #delete-confirm-list { list-style: none; padding: 0; margin: 15px 0; max-height: 200px; overflow-y: auto; background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; color: var(--text-muted); }
         #delete-confirm-list li { padding: 10px; border-bottom: 1px solid var(--border-color); word-break: break-all; }
         #delete-confirm-list li:last-child { border-bottom: none; }
@@ -206,9 +210,13 @@ export function initUIAdmin() {
                 <div class="admin-card-panel animate-pop" style="animation-delay: 0.4s;">
                     <h3><i class="fa-solid fa-trash-can" style="color:var(--danger);"></i> Pulizia Repository</h3>
                     <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Scansiona l'intero albero della repository per eliminare vecchi PDF o intere cartelle.
+                        Il server aggiorna la repository (pull) e te ne mostra file e cartelle. Le eliminazioni restano in attesa finché non premi Push: un solo commit e un solo push, con la mappa aggiornata.
                     </p>
-                    <button class="btn-action" style="background-color: #343a40;" onclick="window.caricaElencoFile()"><i class="fa-solid fa-magnifying-glass"></i> Carica Elenco File</button>
+
+                    <label class="editor-label">Token dashboard del server:</label>
+                    <input type="password" id="pr-token" class="input-field" placeholder="DASHBOARD_TOKEN (si ricorda con la spunta in alto)" autocomplete="off" oninput="window.sincronizzaTokenDash('pr-token','gt-token')">
+
+                    <button class="btn-action" id="pr-carica" style="background-color: #343a40;" onclick="window.caricaElencoFile()"><i class="fa-solid fa-cloud-arrow-down"></i> Carica Dati Repository</button>
 
                     <div id="file-manager-container" style="display: none; margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 20px;">
                         <input type="text" id="ricerca-file" class="input-field" placeholder="🔍 Cerca per nome (es. turni_2025)..." oninput="window.filtraElencoFile()" style="margin-bottom: 15px;">
@@ -226,9 +234,17 @@ export function initUIAdmin() {
                         <div id="file-list" style="max-height: 350px; overflow-y: auto; background: var(--bg-color); padding: 10px; border-radius: var(--radius-md); margin-bottom: 15px; border: 1px solid var(--border-color);">
                         </div>
                         
-                        <button class="btn-action btn-danger" onclick="window.preparaEliminazione()"><i class="fa-solid fa-eraser"></i> Elimina Selezionati</button>
+                        <button class="btn-action btn-danger" id="pr-elimina" onclick="window.preparaEliminazione()"><i class="fa-solid fa-eraser"></i> Elimina Selezionati</button>
+
+                        <div style="margin-top: 20px; padding: 14px; border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+                            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                                <span id="pr-pendenti-n" style="font-weight: 700; color: var(--warning); font-size: 15px;">0</span> file eliminati in attesa di Push
+                            </div>
+                            <button class="btn-action btn-success" id="pr-push" onclick="window.pubblicaPulizia()"><i class="fa-solid fa-cloud-arrow-up"></i> Push (aggiorna mappa e pubblica)</button>
+                            <button class="btn-action" id="pr-annulla" style="background-color: transparent; border: 2px solid var(--border-color); color: var(--text-main); box-shadow: none; margin-top: 10px;" onclick="window.annullaPulizia()"><i class="fa-solid fa-rotate-left"></i> Annulla eliminazioni in attesa</button>
+                        </div>
                     </div>
-                    
+
                     <div id="status-log-delete" class="status-log">In attesa...</div>
                 </div>
 
@@ -269,8 +285,44 @@ export function initUIAdmin() {
                 </div>
 
                 <div class="admin-card-panel animate-pop" style="animation-delay: 0.6s;">
-                    <h3><i class="fa-solid fa-toolbox" style="color:var(--text-muted);"></i> Strumenti Esterni</h3>
-                    <button class="btn-action" style="background-color: #ff4b4b;" onclick="window.open('http://100.80.221.32:8501/', '_blank')"><i class="fa-solid fa-arrow-up-right-from-square"></i> Apri Toolbox Turni</button>
+                    <h3><i class="fa-solid fa-toolbox" style="color:#ff4b4b;"></i> Gestione Turni</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
+                        Carica il PDF dei turni: il server lo elabora, aggiorna la repository (pull, file, mappa, push) e salva il JSON del parser nei dati del server. I file già presenti non vengono eliminati.
+                    </p>
+
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button class="btn-action" id="btn-gt-normale" style="padding: 12px; font-size: 14px;" onclick="window.setModoGestioneTurni('normale')">Normale</button>
+                        <button class="btn-action" id="btn-gt-varianti" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); box-shadow: none; padding: 12px; font-size: 14px;" onclick="window.setModoGestioneTurni('varianti')">Varianti</button>
+                    </div>
+
+                    <label class="editor-label">File PDF:</label>
+                    <input type="file" id="gt-pdf" class="input-field admin-input-field" accept="application/pdf,.pdf">
+
+                    <div id="gt-campi-normale">
+                        <label class="editor-label">Data validità:</label>
+                        <input type="text" id="gt-data" class="input-field" placeholder="Es. 01032026 oppure 01-03-2026" inputmode="numeric" autocomplete="off">
+                    </div>
+                    <div id="gt-campi-varianti" style="display: none;">
+                        <label class="editor-label">Nome evento:</label>
+                        <input type="text" id="gt-evento" class="input-field" placeholder="Es. Redentore" autocomplete="off">
+                        <label class="editor-label">Testo da inserire in nome.txt:</label>
+                        <input type="text" id="gt-testo" class="input-field" placeholder="Testo mostrato nell'app per questa variante" autocomplete="off">
+                    </div>
+
+                    <label class="editor-label">Nota PDF (opzionale):</label>
+                    <input type="text" id="gt-nota" class="input-field" placeholder="Es. Invernale" autocomplete="off">
+
+                    <label class="admin-checkbox-container">
+                        <input type="checkbox" id="gt-nascondi"> Non aggiungere i giorni al nome delle immagini esportate
+                    </label>
+
+                    <label class="editor-label">Token dashboard del server:</label>
+                    <input type="password" id="gt-token" class="input-field" placeholder="DASHBOARD_TOKEN (si ricorda con la spunta in alto)" autocomplete="off" oninput="window.sincronizzaTokenDash('gt-token','pr-token')">
+
+                    <button class="btn-action btn-success" id="gt-avvia" onclick="window.avviaGestioneTurni()"><i class="fa-solid fa-gears"></i> Elabora e Pubblica</button>
+                    <div class="gt-barra" id="gt-barra"><div id="gt-barra-riempimento"></div></div>
+                    <div id="status-log-gt" class="status-log">In attesa...</div>
+                    <div class="gt-log" id="gt-log"></div>
                 </div>
 
             </div>
@@ -288,7 +340,7 @@ export function initUIAdmin() {
             <div class="modal-content" style="max-width: 440px; position: relative; padding: 20px;">
                 <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModalElimina()"></i>
                 <h3 style="margin-top:0; color:var(--danger); border-bottom: 1px solid var(--border-color); padding-bottom: 15px; display:flex; align-items:center; gap:10px;"><i class="fa-solid fa-triangle-exclamation"></i> Conferma Azione</h3>
-                <p style="font-size: 14px; color: var(--text-main); margin-bottom: 15px; line-height: 1.5;">Stai per eliminare definitivamente <b id="delete-count-display" style="color:var(--danger); font-size:16px;"></b> file dalla repository. Questa operazione <b>non è reversibile</b>.</p>
+                <p style="font-size: 14px; color: var(--text-main); margin-bottom: 15px; line-height: 1.5;">Stai per rimuovere <b id="delete-count-display" style="color:var(--danger); font-size:16px;"></b> file dalla repository sul server. Verranno eliminati da GitHub solo premendo <b>Push</b>: fino ad allora puoi annullare.</p>
                 
                 <ul id="delete-confirm-list"></ul>
                 
@@ -655,43 +707,71 @@ export function avviaMotoreAdmin() {
         } catch (error) { statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Errore ZIP."; statusLog.style.color = "var(--danger)"; }
     };
 
-    window.caricaElencoFile = async () => {
-        const owner = document.getElementById('gh-owner').value.trim();
-        const repo = document.getElementById('gh-repo').value.trim();
-        const token = document.getElementById('gh-token').value.trim();
+    // ==========================================================================================
+    // PULIZIA REPOSITORY via server: pull, elimina in locale, un solo commit + push
+    // ==========================================================================================
+    let prInCorso = false;
+
+    window.sincronizzaTokenDash = (da, a) => {
+        const x = document.getElementById(da), y = document.getElementById(a);
+        if (x && y) y.value = x.value;
+    };
+
+    window.chiamaPulizia = async (azione, body) => {
+        const token = (document.getElementById('pr-token').value || document.getElementById('gt-token').value || '').trim();
+        if (!window.URL_BACKEND) throw new Error("Collegamento al server non disponibile: aggiorna l'app.");
+        if (!token) throw new Error('Inserisci il token dashboard del server.');
+        if (document.getElementById('remember-token').checked) localStorage.setItem('dash_admin_token', token);
+        else localStorage.removeItem('dash_admin_token');
+        const res = await fetch(window.URL_BACKEND + '/api/admin/repo-pulizia/' + azione, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body || {})
+        });
+        let j = null;
+        try { j = await res.json(); } catch (_) { /* risposta senza corpo */ }
+        if (!res.ok) throw new Error((j && j.errore) || ('Errore ' + res.status));
+        return j;
+    };
+
+    // Aggiorna elenco e contatore con lo stato restituito dal server
+    window.applicaStatoPulizia = (j) => {
+        if (j.file) cacheFileAlbero = j.file.map((p) => ({ path: p, sha: '' }));
+        document.getElementById('pr-pendenti-n').innerText = (j.pendenti || []).length;
+        window.filtraElencoFile();
+    };
+
+    // Esegue un'operazione alla volta, con messaggio di attesa e blocco dei pulsanti
+    window.eseguiPulizia = async (attesa, lavoro) => {
+        if (prInCorso) return;
         const statusLog = document.getElementById('status-log-delete');
-
-        if (!owner || !repo || !token) {
-            statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Compila Username, Repo e Token."; 
-            statusLog.style.color = "var(--danger)"; return;
-        }
-
-        window.gestisciMemoriaToken(token, document.getElementById('remember-token').checked);
-        statusLog.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Lettura repository..."; 
-        statusLog.style.color = "var(--text-main)";
-        document.getElementById('file-manager-container').style.display = 'none';
-
+        const ids = ['pr-carica', 'pr-elimina', 'pr-push', 'pr-annulla'];
+        prInCorso = true;
+        ids.forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = true; });
+        statusLog.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> ${attesa}`;
+        statusLog.style.color = 'var(--text-main)';
         try {
-            const resRepo = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: { "Authorization": `token ${token}` } });
-            if (!resRepo.ok) throw new Error("Errore lettura repository");
-            const repoData = await resRepo.json();
-
-            const urlTree = `https://api.github.com/repos/${owner}/${repo}/git/trees/${repoData.default_branch}?recursive=1`;
-            const resTree = await fetch(urlTree, { headers: { "Authorization": `token ${token}` } });
-            if (!resTree.ok) throw new Error("Errore lettura albero file");
-            const treeData = await resTree.json();
-
-            cacheFileAlbero = treeData.tree.filter(f => f.type === 'blob');
-            
-            window.disegnaElencoFile(cacheFileAlbero);
-            document.getElementById('file-manager-container').style.display = 'block';
-            statusLog.innerHTML = `<i class='fa-solid fa-circle-check'></i> Trovati ${cacheFileAlbero.length} file.`;
-            statusLog.style.color = "var(--success)";
-        } catch(e) {
-            statusLog.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${e.message}`; 
-            statusLog.style.color = "var(--danger)";
+            const r = await lavoro();
+            statusLog.innerHTML = `<i class='fa-solid fa-circle-check'></i> ${r.messaggio}`;
+            statusLog.style.color = r.avviso ? 'var(--warning)' : 'var(--success)';
+        } catch (e) {
+            statusLog.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${e.message}`;
+            statusLog.style.color = 'var(--danger)';
+        } finally {
+            prInCorso = false;
+            ids.forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = false; });
         }
     };
+
+    window.caricaElencoFile = () => window.eseguiPulizia('Aggiornamento della repository sul server (pull)...', async () => {
+        const j = await window.chiamaPulizia('carica');
+        window.applicaStatoPulizia(j);
+        document.getElementById('ricerca-file').value = '';
+        window.filtraElencoFile();
+        document.getElementById('file-manager-container').style.display = 'block';
+        if (j.pullFatto) return { messaggio: `Repository aggiornata: ${j.file.length} file.` };
+        return { messaggio: `${j.file.length} file. Ci sono eliminazioni in attesa: pull non eseguito, pubblicale o annullale per aggiornare.`, avviso: true };
+    });
 
     window.disegnaElencoFile = (lista, isSearch = false) => {
         const container = document.getElementById('file-list');
@@ -835,52 +915,40 @@ export function avviaMotoreAdmin() {
         document.getElementById('modal-delete-confirm').style.display = 'none';
     };
 
-    window.confermaEliminazione = async () => {
+    window.confermaEliminazione = () => {
         window.chiudiModalElimina();
-        const checkboxes = document.querySelectorAll('.chk-file-delete:checked');
-        
-        const owner = document.getElementById('gh-owner').value.trim();
-        const repo = document.getElementById('gh-repo').value.trim();
-        const token = document.getElementById('gh-token').value.trim();
-        const statusLog = document.getElementById('status-log-delete');
+        const percorsi = [...document.querySelectorAll('.chk-file-delete:checked')].map((c) => c.getAttribute('data-path'));
+        if (!percorsi.length) return;
+        return window.eseguiPulizia(`Rimozione di ${percorsi.length} file in locale sul server...`, async () => {
+            const j = await window.chiamaPulizia('elimina', { percorsi });
+            window.applicaStatoPulizia(j);
+            return { messaggio: `${percorsi.length} file rimossi in locale. Premi Push per pubblicarli su GitHub.` };
+        });
+    };
 
-        statusLog.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> Eliminazione di ${checkboxes.length} file in corso...`;
-        statusLog.style.color = "var(--text-main)";
+    window.pubblicaPulizia = () => {
+        const n = Number(document.getElementById('pr-pendenti-n').innerText) || 0;
+        const domanda = n > 0
+            ? `Pubblicare su GitHub l'eliminazione di ${n} file con un solo commit e aggiornare la mappa?`
+            : 'Nessuna eliminazione in attesa: eseguo comunque il push di eventuali commit rimasti indietro?';
+        if (!confirm(domanda)) return;
+        return window.eseguiPulizia('Aggiornamento mappa, commit e push in corso...', async () => {
+            const j = await window.chiamaPulizia('pubblica');
+            window.applicaStatoPulizia({ file: j.file, pendenti: [] });
+            if (j.commit) return { messaggio: `${j.eliminati} file eliminati e pubblicati con un solo commit!` };
+            return { messaggio: 'Push eseguito: nulla di nuovo da committare.' };
+        });
+    };
 
-        let success = 0; let errori = 0;
-
-        for (let i = 0; i < checkboxes.length; i++) {
-            const path = checkboxes[i].getAttribute('data-path');
-            const sha = checkboxes[i].getAttribute('data-sha');
-            
-            const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-            try {
-                const res = await fetch(url, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        message: `Admin: Bulk delete ${path}`,
-                        sha: sha
-                    })
-                });
-                if (res.ok) success++;
-                else errori++;
-            } catch(e) { errori++; }
-        }
-
-        statusLog.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> Aggiornamento Mappa...`;
-        await window.aggiornaMappaFiles(owner, repo, token);
-
-        if (errori === 0) {
-            statusLog.innerHTML = `<i class='fa-solid fa-circle-check'></i> ${success} file eliminati!`;
-            statusLog.style.color = "var(--success)";
-        } else {
-            statusLog.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${success} eliminati, ${errori} errori.`;
-            statusLog.style.color = "var(--warning)";
-        }
-
-        document.getElementById('ricerca-file').value = "";
-        await window.caricaElencoFile();
+    window.annullaPulizia = () => {
+        const n = Number(document.getElementById('pr-pendenti-n').innerText) || 0;
+        if (n === 0) { alert('Non ci sono eliminazioni in attesa.'); return; }
+        if (!confirm(`Annullare l'eliminazione di ${n} file? I file verranno ripristinati.`)) return;
+        return window.eseguiPulizia('Ripristino dei file...', async () => {
+            const j = await window.chiamaPulizia('annulla');
+            window.applicaStatoPulizia(j);
+            return { messaggio: `${j.ripristinati} file ripristinati.` };
+        });
     };
 
     window.initVarianti = (mode = 'multiple') => {
@@ -1027,6 +1095,117 @@ export function avviaMotoreAdmin() {
         }
     };
 
+    // ==========================================================================================
+    // GESTIONE TURNI: il server elabora il PDF (ex Toolbox), aggiorna la repository e fa il push
+    // ==========================================================================================
+    let gtModo = 'normale';
+    let gtInCorso = false;
+
+    window.setModoGestioneTurni = (modo) => {
+        gtModo = modo === 'varianti' ? 'varianti' : 'normale';
+        const attivo = (b) => { b.style.backgroundColor = 'var(--primary)'; b.style.color = 'white'; b.style.border = 'none'; };
+        const spento = (b) => { b.style.backgroundColor = 'var(--surface-hover)'; b.style.color = 'var(--text-main)'; b.style.border = '1px solid var(--border-color)'; };
+        const bN = document.getElementById('btn-gt-normale'), bV = document.getElementById('btn-gt-varianti');
+        if (!bN || !bV) return;
+        if (gtModo === 'normale') { attivo(bN); spento(bV); } else { attivo(bV); spento(bN); }
+        document.getElementById('gt-campi-normale').style.display = gtModo === 'normale' ? 'block' : 'none';
+        document.getElementById('gt-campi-varianti').style.display = gtModo === 'varianti' ? 'block' : 'none';
+    };
+
+    window.avviaGestioneTurni = async () => {
+        if (gtInCorso) return;
+        const stato = document.getElementById('status-log-gt');
+        const logBox = document.getElementById('gt-log');
+        const barra = document.getElementById('gt-barra');
+        const riemp = document.getElementById('gt-barra-riempimento');
+        const btn = document.getElementById('gt-avvia');
+        const errore = (msg) => { stato.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${msg}`; stato.style.color = 'var(--danger)'; };
+
+        const file = document.getElementById('gt-pdf').files[0];
+        const token = document.getElementById('gt-token').value.trim();
+        const data = document.getElementById('gt-data').value.trim();
+        const evento = document.getElementById('gt-evento').value.trim();
+        const testo = document.getElementById('gt-testo').value.trim();
+        const nota = document.getElementById('gt-nota').value.trim();
+        const nascondi = document.getElementById('gt-nascondi').checked;
+
+        if (!window.URL_BACKEND) return errore("Collegamento al server non disponibile: aggiorna l'app.");
+        if (!token) return errore('Inserisci il token dashboard del server.');
+        if (!file) return errore('Seleziona il file PDF.');
+        if (gtModo === 'normale' && !data) return errore('Inserisci la data di validità.');
+        if (gtModo === 'varianti' && !evento) return errore("Inserisci il nome dell'evento.");
+
+        const cosa = gtModo === 'normale' ? `turni dal ${data}` : `varianti "${evento}"`;
+        if (!confirm(`Elaborare "${file.name}" (${cosa}) e pubblicare sulla repository GitHub?\n\nI file già presenti non vengono eliminati.`)) return;
+
+        if (document.getElementById('remember-token').checked) localStorage.setItem('dash_admin_token', token);
+        else localStorage.removeItem('dash_admin_token');
+
+        const qs = new URLSearchParams({ modo: gtModo, nome: file.name, nota, nascondi: nascondi ? '1' : '0' });
+        if (gtModo === 'normale') qs.set('data', data); else { qs.set('evento', evento); qs.set('testo', testo); }
+        const intest = { 'Authorization': 'Bearer ' + token };
+
+        gtInCorso = true;
+        btn.disabled = true;
+        logBox.style.display = 'block'; logBox.textContent = '';
+        barra.style.display = 'block'; riemp.style.width = '0%';
+        stato.style.color = 'var(--text-main)';
+        stato.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Invio del PDF al server...";
+
+        const fine = () => { gtInCorso = false; btn.disabled = false; };
+        try {
+            const res = await fetch(window.URL_BACKEND + '/api/admin/turni-gestione/avvia?' + qs.toString(), {
+                method: 'POST', headers: { ...intest, 'Content-Type': 'application/pdf' }, body: file
+            });
+            let r = null;
+            try { r = await res.json(); } catch (_) { /* risposta senza corpo */ }
+            let jobId = r && r.jobId;
+            if (res.status === 409 && jobId) {
+                logBox.textContent += "C'era già un'elaborazione in corso: ne mostro l'avanzamento.\n";
+            } else if (!res.ok || !jobId) {
+                throw new Error((r && r.errore) || ('Errore ' + res.status));
+            }
+
+            stato.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Elaborazione in corso sul server (può servire qualche minuto)...";
+            let dopo = 0, erroriRete = 0;
+            while (true) {
+                await new Promise((ok) => setTimeout(ok, 1500));
+                let s;
+                try {
+                    const rr = await fetch(window.URL_BACKEND + '/api/admin/turni-gestione/job/' + jobId + '?dopo=' + dopo, { headers: intest });
+                    s = await rr.json();
+                    if (!rr.ok) throw new Error(s.errore || ('Errore ' + rr.status));
+                    erroriRete = 0;
+                } catch (e) {
+                    if (++erroriRete >= 8) throw new Error('Connessione al server persa: ' + e.message);
+                    continue;
+                }
+                if (s.righe && s.righe.length) {
+                    const staInFondo = logBox.scrollTop + logBox.clientHeight >= logBox.scrollHeight - 30;
+                    logBox.textContent += s.righe.map((x) => x.msg).join('\n') + '\n';
+                    if (staInFondo) logBox.scrollTop = logBox.scrollHeight;
+                    dopo = s.ultimo;
+                }
+                riemp.style.width = Math.round((s.progresso || 0) * 100) + '%';
+                if (s.stato === 'completato') {
+                    riemp.style.width = '100%';
+                    stato.innerHTML = "<i class='fa-solid fa-circle-check'></i> Turni elaborati e pubblicati!";
+                    stato.style.color = 'var(--success)';
+                    document.getElementById('gt-pdf').value = '';
+                    break;
+                }
+                if (s.stato === 'errore') {
+                    errore(s.errore || 'Elaborazione non riuscita.');
+                    break;
+                }
+            }
+        } catch (e) {
+            errore(e.message);
+        } finally {
+            fine();
+        }
+    };
+
     // ==========================================
     // AZIONI DI AVVIO DEL MOTORE ADMIN
     // ==========================================
@@ -1036,6 +1215,10 @@ export function avviaMotoreAdmin() {
             document.getElementById('gh-token').value = savedToken;
             document.getElementById('remember-token').checked = true;
         }
+        const savedDash = localStorage.getItem('dash_admin_token');
+        if (savedDash && document.getElementById('gt-token')) document.getElementById('gt-token').value = savedDash;
+        if (savedDash && document.getElementById('pr-token')) document.getElementById('pr-token').value = savedDash;
+        window.setModoGestioneTurni('normale');
         window.initVarianti('multiple');
     }, 500);
       } 

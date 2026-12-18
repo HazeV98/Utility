@@ -1,4 +1,4 @@
-const CACHE_NAME = 'utility-app-v167';
+const CACHE_NAME = 'utility-app-v168';
 
 // Elenco completo dei file dell'app basato su mappa_file.json
 const PRECACHE_ASSETS = [

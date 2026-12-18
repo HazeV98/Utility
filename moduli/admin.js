@@ -1,5 +1,5 @@
 // ==========================================================================================
-// MODULO ADMIN (unione di ui_admin.js + admin.js)
+// MODULO ADMIN (unione di ui_admin.js + admin.js) - elenco voci con finestre dedicate
 // - initUIAdmin(): inietta CSS, HTML del pannello e librerie esterne
 // - avviaMotoreAdmin(): logica del pannello (funzioni esposte su window)
 // ==========================================================================================
@@ -11,11 +11,6 @@ export function initUIAdmin() {
     if (document.getElementById('modal-admin-main')) return;
 
     // 1. Iniezione librerie esterne necessarie per l'Admin
-    if (!document.querySelector('script[src*="jszip"]')) {
-        const jsZip = document.createElement('script');
-        jsZip.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-        document.head.appendChild(jsZip);
-    }
     if (!document.querySelector('link[href*="flatpickr"]')) {
         const flatCss = document.createElement('link');
         flatCss.rel = "stylesheet";
@@ -37,8 +32,8 @@ export function initUIAdmin() {
     // 2. Iniezione CSS specifico per l'area Admin
     const style = document.createElement('style');
     style.innerHTML = `
-        /* FIX FORZATO: Modale a finestra al centro dello schermo (anche per la sottomodale di eliminazione) */
-        #modal-admin-main, #modal-delete-confirm {
+        /* FIX FORZATO: Modale a finestra al centro dello schermo (anche per le finestre delle voci e la conferma di eliminazione) */
+        #modal-admin-main, #modal-delete-confirm, .admin-win {
             background-color: rgba(0, 0, 0, 0.5) !important;
             align-items: center !important;
             justify-content: center !important;
@@ -104,14 +99,6 @@ export function initUIAdmin() {
             border: 1px solid var(--border-color);
         }
 
-        .switch-cal { position: relative; display: inline-block; width: 44px; height: 24px; margin-left: auto; }
-        .switch-cal input { opacity: 0; width: 0; height: 0; }
-        .slider-cal { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); transition: .3s; border-radius: 24px; }
-        .slider-cal:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; box-shadow: var(--shadow-sm); }
-        .switch-cal input:checked + .slider-cal { background-color: var(--success); }
-        .switch-cal input:checked + .slider-cal:before { transform: translateX(20px); }
-        .reset-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: var(--text-main); font-weight: 500;}
-        .reset-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 
         .folder-group { margin-bottom: 10px; background: var(--surface-hover); border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); }
         .folder-header { display: flex; align-items: center; padding: 14px; cursor: pointer; background: var(--surface); font-weight: 600; font-size: 14px; color: var(--text-main); border-bottom: 1px solid var(--border-color); }
@@ -130,162 +117,53 @@ export function initUIAdmin() {
         #delete-confirm-list { list-style: none; padding: 0; margin: 15px 0; max-height: 200px; overflow-y: auto; background: var(--surface-hover); border: 1px solid var(--border-color); border-radius: 8px; font-size: 13px; color: var(--text-muted); }
         #delete-confirm-list li { padding: 10px; border-bottom: 1px solid var(--border-color); word-break: break-all; }
         #delete-confirm-list li:last-child { border-bottom: none; }
+
+        /* ===== Elenco voci del pannello ===== */
+        .admin-voce {
+            display: flex; align-items: center; gap: 14px; width: 100%;
+            padding: 14px; background: var(--surface); color: var(--text-main);
+            border: 1px solid var(--border-color); border-radius: var(--radius-md);
+            cursor: pointer; text-align: left; font-family: inherit; box-sizing: border-box;
+            transition: background .2s, transform .2s, box-shadow .2s;
+            flex-shrink: 0;
+        }
+        .admin-voce:hover { background: var(--surface-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+        .admin-voce:active { transform: scale(0.985); }
+        .admin-voce-icona {
+            width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 19px;
+            color: var(--voce-colore);
+            background: color-mix(in srgb, var(--voce-colore) 14%, transparent);
+        }
+        .admin-voce-testo { flex: 1; min-width: 0; }
+        .admin-voce-titolo { font-weight: 700; font-size: 15px; }
+        .admin-voce-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+        .admin-voce-freccia { color: var(--text-muted); font-size: 13px; flex-shrink: 0; }
+
+        /* ===== Finestra dedicata di ogni voce ===== */
+        .admin-win-box {
+            width: 100%; max-width: 500px; max-height: 88vh;
+            display: flex; flex-direction: column; padding: 20px; position: relative; box-sizing: border-box;
+        }
+        .admin-win-head {
+            display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+            padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--border-color);
+        }
+        .admin-win-head .admin-voce-icona { width: 38px; height: 38px; font-size: 16px; }
+        .admin-win-head h3 { margin: 0; flex: 1; font-size: 18px; font-weight: 800; color: var(--text-main); }
+        .admin-win-close { font-size: 24px; cursor: pointer; color: var(--text-muted); transition: .2s; }
+        .admin-win-close:hover { color: var(--danger); }
+        .admin-win-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; padding-bottom: 6px; }
+
     `;
     document.head.appendChild(style);
 
-    // 3. Iniezione dell'HTML Principale
-    const container = document.createElement('div');
-    container.id = 'modal-admin-main';
-    container.className = 'modal-overlay';
-    // Chiusura al click sullo sfondo
-    container.onclick = (e) => { window.chiudiSuSfondo(e, 'modal-admin-main') };
-
-    container.innerHTML = `
-        <div class="modal-content" style="max-width: 500px; height: 85vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
-            
-            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModal('modal-admin-main')"></i>
-            
-            <h3 style="margin-top: 0; color: var(--danger); font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0; display:flex; align-items:center; gap:10px;">
-                <i class="fa-solid fa-lock"></i> Admin Panel
-            </h3>
-
-            <!-- Area scrollabile -->
-            <div style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 10px; display: flex; flex-direction: column; gap: 20px; padding-bottom: 20px;">
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0s;">
-                    <h3><i class="fa-brands fa-github" style="color:var(--text-main);"></i> Credenziali Repository</h3>
-                    <input type="text" id="gh-owner" class="input-field" placeholder="Username GitHub" value="HazeV98">
-                    <input type="text" id="gh-repo" class="input-field" placeholder="Nome Repository" value="Utility">
-                    <input type="password" id="gh-token" class="input-field" placeholder="Token GitHub (PAT)">
-                    <label class="admin-checkbox-container">
-                        <input type="checkbox" id="remember-token"> Ricorda Token su questo dispositivo
-                    </label>
-                </div>
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.1s;">
-                    <h3><i class="fa-solid fa-calendar-check" style="color:var(--primary);"></i> Gestione Calendario</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Carica la configurazione base del calendario per aggiornare versione, date di transizione e impostazioni di reset dei dati salvati.
-                    </p>
-
-                    <button class="btn-action" onclick="window.caricaDatiCalendario()"><i class="fa-solid fa-cloud-arrow-down"></i> Scarica Configurazione</button>
-                    
-                    <div id="calendario-editor" style="display: none; margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 20px;">
-                        
-                        <label class="editor-label">Versione App:</label>
-                        <input type="text" id="cal-versione" class="input-field" placeholder="Es. 1.0.1">
-                        
-                        <label class="editor-label">Data Inizio Nuovi Turni:</label>
-                        <input type="date" id="cal-data" class="input-field">
-                        
-                        <label class="editor-label" style="margin-top: 20px; margin-bottom: 10px;">Interruttori Reset post Aggiornamento:</label>
-                        <div id="cal-reset-switches" style="max-height: 250px; overflow-y: auto; background: var(--surface-hover); padding: 15px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 20px;">
-                        </div>
-                        
-                        <button class="btn-action btn-success" onclick="window.salvaDatiCalendario()"><i class="fa-solid fa-cloud-arrow-up"></i> Salva su GitHub</button>
-                    </div>
-
-                    <div id="status-log-cal" class="status-log">In attesa...</div>
-                </div>
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.2s;">
-                    <h3><i class="fa-solid fa-file-zipper" style="color:#6f42c1;"></i> Uploader ZIP</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Comprimi la cartella in <b>.zip</b> per caricare turni e rotazioni in un unico passaggio.
-                    </p>
-                    <input type="file" id="zip-file" class="input-field admin-input-field" accept=".zip">
-                    <button class="btn-action" style="background-color: #6f42c1;" onclick="window.caricaZip()"><i class="fa-solid fa-box-open"></i> Estrai e Sincronizza</button>
-                    <div id="status-log-zip" class="status-log">In attesa...</div>
-                </div>
-                
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.3s;">
-                    <h3><i class="fa-solid fa-rotate" style="color:var(--warning);"></i> Sincronizzazione Mappa</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Rigenera l'indice globale del database. Da usare se l'app non visualizza file caricati di recente.
-                    </p>
-                    <button class="btn-action btn-warning" onclick="window.forzaMappa()"><i class="fa-solid fa-tower-broadcast"></i> Forza Creazione Mappa</button>
-                    <div id="status-log-map" class="status-log">In attesa...</div>
-                </div>
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.4s;">
-                    <h3><i class="fa-solid fa-trash-can" style="color:var(--danger);"></i> Pulizia Repository</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Il server aggiorna la repository (pull) e te ne mostra file e cartelle. Le eliminazioni restano in attesa finché non premi Push: un solo commit e un solo push, con la mappa aggiornata.
-                    </p>
-
-                    <label class="editor-label">Token dashboard del server:</label>
-                    <input type="password" id="pr-token" class="input-field" placeholder="DASHBOARD_TOKEN (si ricorda con la spunta in alto)" autocomplete="off" oninput="window.sincronizzaTokenDash('pr-token','gt-token')">
-
-                    <button class="btn-action" id="pr-carica" style="background-color: #343a40;" onclick="window.caricaElencoFile()"><i class="fa-solid fa-cloud-arrow-down"></i> Carica Dati Repository</button>
-
-                    <div id="file-manager-container" style="display: none; margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 20px;">
-                        <input type="text" id="ricerca-file" class="input-field" placeholder="🔍 Cerca per nome (es. turni_2025)..." oninput="window.filtraElencoFile()" style="margin-bottom: 15px;">
-                        
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                            <div style="display: flex; gap: 8px;">
-                                <button class="btn-action" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; font-size: 12px; width: auto; box-shadow:none;" onclick="window.selezionaTuttiFile(true)">Seleziona Tutti</button>
-                                <button class="btn-action" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; font-size: 12px; width: auto; box-shadow:none;" onclick="window.selezionaTuttiFile(false)">Deseleziona</button>
-                            </div>
-                            <div style="font-size: 13px; color: var(--text-muted);">
-                                <span id="contatore-selezione" style="font-weight: 700; color: var(--danger); font-size: 15px;">0</span> selezionati
-                            </div>
-                        </div>
-
-                        <div id="file-list" style="max-height: 350px; overflow-y: auto; background: var(--bg-color); padding: 10px; border-radius: var(--radius-md); margin-bottom: 15px; border: 1px solid var(--border-color);">
-                        </div>
-                        
-                        <button class="btn-action btn-danger" id="pr-elimina" onclick="window.preparaEliminazione()"><i class="fa-solid fa-eraser"></i> Elimina Selezionati</button>
-
-                        <div style="margin-top: 20px; padding: 14px; border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
-                            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-                                <span id="pr-pendenti-n" style="font-weight: 700; color: var(--warning); font-size: 15px;">0</span> file eliminati in attesa di Push
-                            </div>
-                            <button class="btn-action btn-success" id="pr-push" onclick="window.pubblicaPulizia()"><i class="fa-solid fa-cloud-arrow-up"></i> Push (aggiorna mappa e pubblica)</button>
-                            <button class="btn-action" id="pr-annulla" style="background-color: transparent; border: 2px solid var(--border-color); color: var(--text-main); box-shadow: none; margin-top: 10px;" onclick="window.annullaPulizia()"><i class="fa-solid fa-rotate-left"></i> Annulla eliminazioni in attesa</button>
-                        </div>
-                    </div>
-
-                    <div id="status-log-delete" class="status-log">In attesa...</div>
-                </div>
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.5s;">
-                    <h3><i class="fa-solid fa-code-merge" style="color:#0dcaf0;"></i> Varianti Servizio</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Aggiungi o rimuovi comunicazioni sulle varianti di servizio aggiornando il file <b>presenza_varianti.json</b>
-                    </p>
-                    
-                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-                        <button class="btn-action" id="btn-mode-singola" style="padding: 12px; font-size: 14px;" onclick="window.setVariantiMode('multiple')">Singola/Multiple</button>
-                        <button class="btn-action" id="btn-mode-multipla" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); box-shadow: none; padding: 12px; font-size: 14px;" onclick="window.setVariantiMode('range')">Range Date</button>
-                    </div>
-                    
-                    <label class="editor-label">Date interessate:</label>
-                    <input type="text" id="var-date" class="input-field" placeholder="Clicca per selezionare..." readonly style="cursor: pointer;">
-                    
-                    <label class="editor-label">Linee (separa con virgola):</label>
-                    <input type="text" id="var-linee" class="input-field" placeholder="Es. Linea 1, Linea 12" style="margin-bottom: 8px;">
-                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 0; margin-bottom: 20px;">Lascia vuoto per creare una nota generica.</p>
-                    
-                    <label class="admin-checkbox-container">
-                        <input type="checkbox" id="var-pulisci" checked> Auto-pulisci date antecedenti ad oggi
-                    </label>
-                    
-                    <button class="btn-action btn-success" onclick="window.salvaVarianti()"><i class="fa-solid fa-paper-plane"></i> Invia Varianti</button>
-                    <div id="status-log-var" class="status-log">In attesa...</div>
-                </div>
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.55s;">
-                    <h3><i class="fa-solid fa-database" style="color:var(--primary);"></i> Dati sul Server</h3>
-                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Copia in un colpo solo utenti, calendari e permessi rotazioni da Firebase al database del server. Usa circa <b>1.400 letture</b> di Firebase (una per documento): da fare solo quando serve.
-                    </p>
-                    <button class="btn-action" style="background-color: var(--text-muted);" onclick="window.statoDatiServer()"><i class="fa-solid fa-circle-info"></i> Aggiorna Stato</button>
-                    <button class="btn-action btn-success" onclick="window.copiaDatiSulServer()"><i class="fa-solid fa-cloud-arrow-down"></i> Copia Dati sul Server</button>
-                    <div id="status-log-dati" class="status-log">In attesa...</div>
-                </div>
-
-                <div class="admin-card-panel animate-pop" style="animation-delay: 0.6s;">
-                    <h3><i class="fa-solid fa-toolbox" style="color:#ff4b4b;"></i> Gestione Turni</h3>
+    // 3. Voci del pannello: ognuna si apre in una finestra dedicata
+    const VOCI_ADMIN = [
+        {
+            id: 'turni', icona: 'fa-solid fa-toolbox', colore: '#ff4b4b',
+            titolo: 'Gestione Turni', descrizione: 'Elabora il PDF dei turni e pubblica',
+            corpo: `
                     <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
                         Carica il PDF dei turni: il server lo elabora, aggiorna la repository (pull, file, mappa, push) e salva il JSON del parser nei dati del server. I file già presenti non vengono eliminati.
                     </p>
@@ -323,12 +201,178 @@ export function initUIAdmin() {
                     <div class="gt-barra" id="gt-barra"><div id="gt-barra-riempimento"></div></div>
                     <div id="status-log-gt" class="status-log">In attesa...</div>
                     <div class="gt-log" id="gt-log"></div>
-                </div>
+            `
+        },
+        {
+            id: 'pulizia', icona: 'fa-solid fa-trash-can', colore: 'var(--danger)',
+            titolo: 'Pulizia Repository', descrizione: 'Elimina file e cartelle dalla repository',
+            corpo: `
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
+                        Il server aggiorna la repository (pull) e te ne mostra file e cartelle. Le eliminazioni restano in attesa finché non premi Push: un solo commit e un solo push, con la mappa aggiornata.
+                    </p>
 
+                    <label class="editor-label">Token dashboard del server:</label>
+                    <input type="password" id="pr-token" class="input-field" placeholder="DASHBOARD_TOKEN (si ricorda con la spunta in alto)" autocomplete="off" oninput="window.sincronizzaTokenDash('pr-token','gt-token')">
+
+                    <button class="btn-action" id="pr-carica" style="background-color: #343a40;" onclick="window.caricaElencoFile()"><i class="fa-solid fa-cloud-arrow-down"></i> Carica Dati Repository</button>
+
+                    <div id="file-manager-container" style="display: none; margin-top: 20px; border-top: 1px dashed var(--border-color); padding-top: 20px;">
+                        <input type="text" id="ricerca-file" class="input-field" placeholder="🔍 Cerca per nome (es. turni_2025)..." oninput="window.filtraElencoFile()" style="margin-bottom: 15px;">
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn-action" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; font-size: 12px; width: auto; box-shadow:none;" onclick="window.selezionaTuttiFile(true)">Seleziona Tutti</button>
+                                <button class="btn-action" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); padding: 8px 12px; font-size: 12px; width: auto; box-shadow:none;" onclick="window.selezionaTuttiFile(false)">Deseleziona</button>
+                            </div>
+                            <div style="font-size: 13px; color: var(--text-muted);">
+                                <span id="contatore-selezione" style="font-weight: 700; color: var(--danger); font-size: 15px;">0</span> selezionati
+                            </div>
+                        </div>
+
+                        <div id="file-list" style="max-height: 350px; overflow-y: auto; background: var(--bg-color); padding: 10px; border-radius: var(--radius-md); margin-bottom: 15px; border: 1px solid var(--border-color);">
+                        </div>
+                        
+                        <button class="btn-action btn-danger" id="pr-elimina" onclick="window.preparaEliminazione()"><i class="fa-solid fa-eraser"></i> Elimina Selezionati</button>
+
+                        <div style="margin-top: 20px; padding: 14px; border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
+                            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                                <span id="pr-pendenti-n" style="font-weight: 700; color: var(--warning); font-size: 15px;">0</span> file eliminati in attesa di Push
+                            </div>
+                            <button class="btn-action btn-success" id="pr-push" onclick="window.pubblicaPulizia()"><i class="fa-solid fa-cloud-arrow-up"></i> Push (aggiorna mappa e pubblica)</button>
+                            <button class="btn-action" id="pr-annulla" style="background-color: transparent; border: 2px solid var(--border-color); color: var(--text-main); box-shadow: none; margin-top: 10px;" onclick="window.annullaPulizia()"><i class="fa-solid fa-rotate-left"></i> Annulla eliminazioni in attesa</button>
+                        </div>
+                    </div>
+
+                    <div id="status-log-delete" class="status-log">In attesa...</div>
+            `
+        },
+        {
+            id: 'varianti', icona: 'fa-solid fa-code-merge', colore: '#0dcaf0',
+            titolo: 'Varianti Servizio', descrizione: 'Comunicazioni sulle varianti di servizio',
+            corpo: `
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
+                        Aggiungi o rimuovi comunicazioni sulle varianti di servizio aggiornando il file <b>presenza_varianti.json</b>
+                    </p>
+                    
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button class="btn-action" id="btn-mode-singola" style="padding: 12px; font-size: 14px;" onclick="window.setVariantiMode('multiple')">Singola/Multiple</button>
+                        <button class="btn-action" id="btn-mode-multipla" style="background-color: var(--surface-hover); color: var(--text-main); border: 1px solid var(--border-color); box-shadow: none; padding: 12px; font-size: 14px;" onclick="window.setVariantiMode('range')">Range Date</button>
+                    </div>
+                    
+                    <label class="editor-label">Date interessate:</label>
+                    <input type="text" id="var-date" class="input-field" placeholder="Clicca per selezionare..." readonly style="cursor: pointer;">
+                    
+                    <label class="editor-label">Linee (separa con virgola):</label>
+                    <input type="text" id="var-linee" class="input-field" placeholder="Es. Linea 1, Linea 12" style="margin-bottom: 8px;">
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 0; margin-bottom: 20px;">Lascia vuoto per creare una nota generica.</p>
+                    
+                    <label class="admin-checkbox-container">
+                        <input type="checkbox" id="var-pulisci" checked> Auto-pulisci date antecedenti ad oggi
+                    </label>
+                    
+                    <button class="btn-action btn-success" onclick="window.salvaVarianti()"><i class="fa-solid fa-paper-plane"></i> Invia Varianti</button>
+                    <div id="status-log-var" class="status-log">In attesa...</div>
+            `
+        },
+        {
+            id: 'dati', icona: 'fa-solid fa-database', colore: 'var(--primary)',
+            titolo: 'Dati sul Server', descrizione: 'Copia utenti e calendari da Firebase',
+            corpo: `
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
+                        Copia in un colpo solo utenti, calendari e permessi rotazioni da Firebase al database del server. Usa circa <b>1.400 letture</b> di Firebase (una per documento): da fare solo quando serve.
+                    </p>
+                    <button class="btn-action" style="background-color: var(--text-muted);" onclick="window.statoDatiServer()"><i class="fa-solid fa-circle-info"></i> Aggiorna Stato</button>
+                    <button class="btn-action btn-success" onclick="window.copiaDatiSulServer()"><i class="fa-solid fa-cloud-arrow-down"></i> Copia Dati sul Server</button>
+                    <div id="status-log-dati" class="status-log">In attesa...</div>
+            `
+        },
+        {
+            id: 'mappa', icona: 'fa-solid fa-rotate', colore: 'var(--warning)',
+            titolo: 'Sincronizzazione Mappa', descrizione: 'Rigenera l\'indice globale dei file',
+            corpo: `
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
+                        Rigenera l'indice globale del database. Da usare se l'app non visualizza file caricati di recente.
+                    </p>
+                    <button class="btn-action btn-warning" onclick="window.forzaMappa()"><i class="fa-solid fa-tower-broadcast"></i> Forza Creazione Mappa</button>
+                    <div id="status-log-map" class="status-log">In attesa...</div>
+            `
+        },
+        {
+            id: 'cred', icona: 'fa-brands fa-github', colore: 'var(--text-main)',
+            titolo: 'Credenziali Repository', descrizione: 'Utente, repository e token GitHub',
+            corpo: `
+                    <input type="text" id="gh-owner" class="input-field" placeholder="Username GitHub" value="HazeV98">
+                    <input type="text" id="gh-repo" class="input-field" placeholder="Nome Repository" value="Utility">
+                    <input type="password" id="gh-token" class="input-field" placeholder="Token GitHub (PAT)">
+                    <label class="admin-checkbox-container">
+                        <input type="checkbox" id="remember-token"> Ricorda Token su questo dispositivo
+                    </label>
+            `
+        },
+    ];
+
+    // 3. Iniezione dell'HTML Principale
+    const container = document.createElement('div');
+    container.id = 'modal-admin-main';
+    container.className = 'modal-overlay';
+    // Chiusura al click sullo sfondo
+    container.onclick = (e) => { window.chiudiSuSfondo(e, 'modal-admin-main') };
+
+    container.innerHTML = `
+        <div class="modal-content" style="max-width: 500px; height: 85vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
+
+            <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModal('modal-admin-main')"></i>
+
+            <h3 style="margin-top: 0; color: var(--danger); font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0; display:flex; align-items:center; gap:10px;">
+                <i class="fa-solid fa-lock"></i> Admin Panel
+            </h3>
+
+            <!-- Elenco voci -->
+            <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px;">
+                ${VOCI_ADMIN.map((v, i) => `
+                    <button class="admin-voce animate-pop" style="--voce-colore: ${v.colore}; animation-delay: ${i * 0.05}s;" onclick="window.apriFinestraAdmin('${v.id}')">
+                        <span class="admin-voce-icona"><i class="${v.icona}"></i></span>
+                        <span class="admin-voce-testo">
+                            <div class="admin-voce-titolo">${v.titolo}</div>
+                            <div class="admin-voce-desc">${v.descrizione}</div>
+                        </span>
+                        <i class="fa-solid fa-chevron-right admin-voce-freccia"></i>
+                    </button>
+                `).join('')}
             </div>
         </div>
     `;
     document.body.appendChild(container);
+
+    // 3b. Finestre dedicate (una per voce), create una volta sola e mostrate/nascoste a richiesta
+    VOCI_ADMIN.forEach((v) => {
+        const win = document.createElement('div');
+        win.id = 'admin-win-' + v.id;
+        win.className = 'modal-overlay admin-win';
+        win.style.display = 'none';
+        win.onclick = (e) => { if (e.target === win) window.chiudiFinestraAdmin(v.id); };
+        win.innerHTML = `
+            <div class="modal-content admin-win-box" style="--voce-colore: ${v.colore};">
+                <div class="admin-win-head">
+                    <span class="admin-voce-icona"><i class="${v.icona}"></i></span>
+                    <h3>${v.titolo}</h3>
+                    <i class="fa-solid fa-xmark admin-win-close" onclick="window.chiudiFinestraAdmin('${v.id}')"></i>
+                </div>
+                <div class="admin-win-body">${v.corpo}</div>
+            </div>
+        `;
+        document.body.appendChild(win);
+    });
+
+    window.apriFinestraAdmin = (id) => {
+        const w = document.getElementById('admin-win-' + id);
+        if (w) w.style.display = 'flex';
+    };
+    window.chiudiFinestraAdmin = (id) => {
+        const w = document.getElementById('admin-win-' + id);
+        if (w) w.style.display = 'none';
+    };
+
 
     // 4. Iniezione Modale di Conferma Eliminazione (Separata per evitare conflitti grafici)
     if (!document.getElementById('modal-delete-confirm')) {
@@ -412,9 +456,6 @@ export function avviaMotoreAdmin() {
     };
     
     // Variabili di stato interne
-    let calendarioSha = "";
-    let calendarioContent = "";
-    let resetKeysOrder = [];
     let cacheFileAlbero = [];
     let variantiFp = null;
 
@@ -497,214 +538,6 @@ export function avviaMotoreAdmin() {
             statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Errore rigenerazione mappa.";
             statusLog.style.color = "var(--danger)";
         }
-    };
-
-    window.caricaDatiCalendario = async () => {
-        const owner = document.getElementById('gh-owner').value.trim();
-        const repo = document.getElementById('gh-repo').value.trim();
-        const token = document.getElementById('gh-token').value.trim();
-        const statusLog = document.getElementById('status-log-cal');
-
-        if (!owner || !repo || !token) {
-            statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Compila Username, Repo e Token.";
-            statusLog.style.color = "var(--danger)";
-            return;
-        }
-        
-        window.gestisciMemoriaToken(token, document.getElementById('remember-token').checked);
-        statusLog.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Download configurazione...";
-        statusLog.style.color = "var(--text-main)";
-
-        const url = `https://api.github.com/repos/${owner}/${repo}/contents/moduli/calendario.js?t=${new Date().getTime()}`;
-        
-        try {
-            let response = await fetch(url, { headers: { 'Authorization': `token ${token}` } });
-            if (!response.ok) throw new Error("Errore: Impossibile scaricare calendario.js");
-            
-            const data = await response.json();
-            calendarioSha = data.sha;
-            calendarioContent = decodeURIComponent(escape(atob(data.content))); 
-            
-            const reVersion = /const VERSIONE_TURNI\s*=\s*"([^"]+)";/;
-            const reDate = /const DATA_INIZIO_NUOVI_TURNI\s*=\s*"([^"]+)";/;
-            const reReset = /const RESET_DOPO_AGGIORNAMENTO\s*=\s*(\{[\s\S]*?\});/;
-
-            document.getElementById('cal-versione').value = (calendarioContent.match(reVersion) || [])[1] || "";
-            document.getElementById('cal-data').value = (calendarioContent.match(reDate) || [])[1] || "";
-            
-            let resetMatch = calendarioContent.match(reReset);
-            let switchesHtml = "";
-            resetKeysOrder = [];
-            if(resetMatch && resetMatch[1]) {
-                let pairs = resetMatch[1].match(/(\w+):\s*(true|false)/g);
-                if(pairs) {
-                    pairs.forEach(p => {
-                        let [k, v] = p.split(':');
-                        k = k.trim();
-                        v = v.trim() === 'true';
-                        resetKeysOrder.push(k);
-                        
-                        switchesHtml += `
-                            <div class="reset-row">
-                                <span>${k}</span>
-                                <label class="switch-cal">
-                                    <input type="checkbox" id="reset_${k}" ${v ? 'checked' : ''}>
-                                    <span class="slider-cal"></span>
-                                </label>
-                            </div>
-                        `;
-                    });
-                }
-            }
-            document.getElementById('cal-reset-switches').innerHTML = switchesHtml;
-            
-            document.getElementById('calendario-editor').style.display = 'block';
-            statusLog.innerHTML = "<i class='fa-solid fa-circle-check'></i> Editor pronto.";
-            statusLog.style.color = "var(--success)";
-            
-        } catch (error) {
-            statusLog.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${error.message}`;
-            statusLog.style.color = "var(--danger)";
-        }
-    };
-
-    window.salvaDatiCalendario = async () => {
-        const owner = document.getElementById('gh-owner').value.trim();
-        const repo = document.getElementById('gh-repo').value.trim();
-        const token = document.getElementById('gh-token').value.trim();
-        const statusLog = document.getElementById('status-log-cal');
-
-        statusLog.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Salvataggio modifiche...";
-        statusLog.style.color = "var(--text-main)";
-
-        let vVersione = document.getElementById('cal-versione').value.trim();
-        let vData = document.getElementById('cal-data').value;
-        
-        let resetStrs = [];
-        resetKeysOrder.forEach(k => {
-            let isChecked = document.getElementById(`reset_${k}`).checked;
-            resetStrs.push(`\n        ${k}: ${isChecked}`);
-        });
-        let vReset = `{${resetStrs.join(',')}\n    }`;
-
-        let newContent = calendarioContent;
-        newContent = newContent.replace(/const VERSIONE_TURNI\s*=\s*"([^"]*)";/, `const VERSIONE_TURNI = "${vVersione}";`);
-        newContent = newContent.replace(/const DATA_INIZIO_NUOVI_TURNI\s*=\s*"([^"]*)";/, `const DATA_INIZIO_NUOVI_TURNI = "${vData}";`);
-        newContent = newContent.replace(/const RESET_DOPO_AGGIORNAMENTO\s*=\s*(\{[\s\S]*?\});/, `const RESET_DOPO_AGGIORNAMENTO = ${vReset};`);
-
-        const url = `https://api.github.com/repos/${owner}/${repo}/contents/moduli/calendario.js`;
-        try {
-            const b64Content = btoa(unescape(encodeURIComponent(newContent)));
-            
-            const putRes = await fetch(url, {
-                method: 'PUT',
-                headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: `Aggiornamento config calendario via Admin a v${vVersione}`,
-                    content: b64Content,
-                    sha: calendarioSha
-                })
-            });
-
-            if (putRes.ok) {
-                const updatedData = await putRes.json();
-                calendarioSha = updatedData.content.sha; 
-                calendarioContent = newContent;
-                
-                statusLog.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Sincronizzazione Mappa...";
-                await window.aggiornaMappaFiles(owner, repo, token);
-                
-                statusLog.innerHTML = "<i class='fa-solid fa-circle-check'></i> Configurazione aggiornata!";
-                statusLog.style.color = "var(--success)";
-            } else {
-                throw new Error("Impossibile caricare il file modificato.");
-            }
-        } catch (error) {
-            statusLog.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${error.message}`;
-            statusLog.style.color = "var(--danger)";
-        }
-    };
-
-    window.caricaZip = async () => {
-        const owner = document.getElementById('gh-owner').value.trim(); 
-        const repo = document.getElementById('gh-repo').value.trim(); 
-        const token = document.getElementById('gh-token').value.trim();
-        const fileInput = document.getElementById('zip-file'); 
-        const statusLog = document.getElementById('status-log-zip');
-
-        if (!owner || !repo || !token) { 
-            statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Compila credenziali."; 
-            statusLog.style.color = "var(--danger)"; return; 
-        }
-        if (fileInput.files.length === 0) { 
-            statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Seleziona un file .zip"; 
-            statusLog.style.color = "var(--danger)"; return; 
-        }
-
-        window.gestisciMemoriaToken(token, document.getElementById('remember-token').checked);
-        statusLog.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Lettura struttura ZIP..."; 
-        statusLog.style.color = "var(--text-main)";
-
-        try {
-            const zip = await window.JSZip.loadAsync(fileInput.files[0]);
-            const filesToUpload = []; const allPaths = [];
-
-            zip.forEach((relPath, zipEntry) => { if (!zipEntry.dir && !relPath.includes('__MACOSX') && !relPath.includes('.DS_Store')) { filesToUpload.push(zipEntry); allPaths.push(relPath); } });
-            if (filesToUpload.length === 0) { statusLog.innerHTML = "<i class='fa-solid fa-circle-info'></i> ZIP vuoto o non valido."; statusLog.style.color = "var(--warning)"; return; }
-
-            let rootFolder = "";
-            if (allPaths[0].split('/').length > 1) {
-                let possibleRoot = allPaths[0].split('/')[0] + '/';
-                if (allPaths.every(p => p.startsWith(possibleRoot))) rootFolder = possibleRoot;
-            }
-
-            let successCount = 0; let errorCount = 0;
-
-            for (let i = 0; i < filesToUpload.length; i++) {
-                const zipEntry = filesToUpload[i];
-                let pathInRepo = zipEntry.name;
-                if (rootFolder && pathInRepo.startsWith(rootFolder)) pathInRepo = pathInRepo.substring(rootFolder.length);
-                
-                statusLog.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> Upload ${i + 1}/${filesToUpload.length}...`;
-                // I file delle rotazioni mensili (cartella rotazioni/) non vanno piu' su GitHub: si caricano sul server
-                // (si guarda il percorso originale nello ZIP: anche uno ZIP con dentro solo la cartella rotazioni viene riconosciuto)
-                const fileRotazione = zipEntry.name.match(/(?:^|\/)rotazioni\/([^/]+\.(json|pdf|xlsx|xls))$/i);
-                if (fileRotazione) {
-                    try {
-                        const blob = await zipEntry.async('blob');
-                        const tokenServer = await window.ottieniTokenServer();
-                        const fd = new FormData();
-                        fd.append('nome', fileRotazione[1]);
-                        fd.append('file', blob, fileRotazione[1]);
-                        const r = await fetch(window.URL_BACKEND + '/api/rotazioni/gestione/file', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tokenServer }, body: fd });
-                        if (r.ok) successCount++; else errorCount++;
-                    } catch (e) { errorCount++; }
-                    continue;
-                }
-
-                const base64Data = await zipEntry.async("base64");
-                const url = `https://api.github.com/repos/${owner}/${repo}/contents/${pathInRepo}`;
-
-                let sha = undefined;
-                try { const checkRes = await fetch(url, { headers: { 'Authorization': `token ${token}` } }); if (checkRes.ok) { sha = (await checkRes.json()).sha; } } catch(e) {} 
-
-                const putRes = await fetch(url, { method: 'PUT', headers: { 'Authorization': `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `Admin: ${pathInRepo}`, content: base64Data, sha: sha }) });
-                if (putRes.ok) successCount++; else errorCount++;
-            }
-
-            statusLog.innerHTML = `<i class='fa-solid fa-spinner fa-spin'></i> Aggiornamento Mappa...`;
-            await window.aggiornaMappaFiles(owner, repo, token);
-            
-            if (errorCount === 0) { 
-                statusLog.innerHTML = `<i class='fa-solid fa-circle-check'></i> ${successCount} file caricati!`; 
-                statusLog.style.color = "var(--success)"; 
-                fileInput.value = ""; 
-            } else { 
-                statusLog.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${successCount} ok, ${errorCount} errori.`; 
-                statusLog.style.color = "var(--warning)"; 
-            }
-
-        } catch (error) { statusLog.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Errore ZIP."; statusLog.style.color = "var(--danger)"; }
     };
 
     // ==========================================================================================

@@ -1,4 +1,3 @@
-import { doc, getDoc, updateDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { caricaDatiTurni as caricaDatiTurniCore, assicuraRotazioniPerCfg as assicuraRotazioniPerCfgCore, calcolaTurnoBase as calcolaTurnoBaseCore } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 // ==========================================
@@ -118,6 +117,22 @@ export function initUIVarianti() {
 // ==========================================
 export function avviaMotoreVarianti(db, auth, userDataPrivate) {
     const currentUser = auth.currentUser;
+    // Stato condivisione, ban e calendari dei colleghi arrivano dal server: questo modulo non usa piu' Firebase
+    const BACKEND_URL = 'https://utilitybe.homeserver.foo';
+    async function chiamaServerVar(metodo, percorso, corpo) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('Non autenticato');
+        const token = await user.getIdToken();
+        const res = await fetch(BACKEND_URL + '/api/varianti' + percorso, {
+            method: metodo,
+            headers: { 'Authorization': 'Bearer ' + token, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+            body: corpo ? JSON.stringify(corpo) : undefined
+        });
+        let dati = null;
+        try { dati = await res.json(); } catch (_) { /* risposta senza corpo */ }
+        if (!res.ok) throw new Error((dati && dati.errore) || ('Errore ' + res.status));
+        return dati;
+    }
     let globalRotCache = null;
     let datiRotCore = null; // dati condivisi di turni-core.js (le versioni delle rotazioni si scaricano per il giorno scelto)
     let globalDbCache = null;
@@ -388,29 +403,22 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
 
         try {
             await initCaches(); 
-            const userRef = doc(db, "utenti", currentUser.uid);
-            const userSnap = await getDoc(userRef);
-            
-            if (userSnap.exists()) {
-                const data = userSnap.data();
-                
-                if (data.bannatoVarianti) {
-                    mostraVista('view-var-banned');
-                    if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'none';
-                    return;
-                }
-                
-                if (data.condivisioneVarianti === true) {
-                    if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'block';
-                    mostraVista('view-var-main');
-                    const dataInput = document.getElementById('data-ricerca-varianti');
-                    if (!dataInput.value) dataInput.value = dateToLocalISO(new Date()); 
-                    window.cercaVariantiGiorno();
-                } else {
-                    if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'none';
-                    mostraVista('view-var-opt-in');
-                }
+            const data = await chiamaServerVar('GET', '/stato');
+
+            if (data.bannato) {
+                mostraVista('view-var-banned');
+                if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'none';
+                return;
+            }
+
+            if (data.condivisione === true) {
+                if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'block';
+                mostraVista('view-var-main');
+                const dataInput = document.getElementById('data-ricerca-varianti');
+                if (!dataInput.value) dataInput.value = dateToLocalISO(new Date());
+                window.cercaVariantiGiorno();
             } else {
+                if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'none';
                 mostraVista('view-var-opt-in');
             }
         } catch (error) { 
@@ -422,10 +430,7 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
     window.attivaCondivisioneVarianti = async function() {
         mostraVista('view-var-loading');
         try {
-            const userRef = doc(db, "utenti", currentUser.uid);
-            await updateDoc(userRef, {
-                condivisioneVarianti: true
-            });
+            await chiamaServerVar('POST', '/attiva');
             caricaStatoVarianti(); 
         } catch (e) { 
             alert("Errore durante l'attivazione della condivisione."); 
@@ -443,25 +448,8 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
         if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'none';
         
         try {
-            const userRef = doc(db, "utenti", currentUser.uid);
-            const userSnap = await getDoc(userRef);
-            
-            let revoche = 0;
-            if (userSnap.exists() && userSnap.data().revocheCondivisione) {
-                revoche = userSnap.data().revocheCondivisione;
-            }
-            
-            revoche++;
-            let payload = {
-                condivisioneVarianti: false,
-                revocheCondivisione: revoche
-            };
-            
-            if (revoche >= 2) {
-                payload.bannatoVarianti = true;
-            }
-            
-            await updateDoc(userRef, payload);
+            // il server conta le revoche e blocca l'accesso alla seconda
+            await chiamaServerVar('POST', '/annulla');
             caricaStatoVarianti();
             
         } catch (error) {
@@ -494,27 +482,13 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
                 isMioMarinaio = true;
             }
 
-            const q = query(collection(db, "utenti"), where("condivisioneVarianti", "==", true));
-            const querySnapshot = await getDocs(q);
-            
-            let turniCondivisi = [];
-            let promises = [];
-            
-            querySnapshot.forEach((userDoc) => {
-                const userData = userDoc.data();
-                if (userData.cognome) { 
-                    const calRef = doc(db, "calendario", userDoc.id);
-                    promises.push(getDoc(calRef).then(calSnap => {
-                        return { 
-                            id: userDoc.id, 
-                            userData: userData, 
-                            calData: calSnap.exists() ? calSnap.data() : {} 
-                        };
-                    }));
-                }
+            // un'unica chiamata: il server restituisce i colleghi che condividono, con i dati del calendario necessari per quel giorno
+            const { utenti } = await chiamaServerVar('GET', '/giorno?data=' + encodeURIComponent(dataScelta));
+            const risultati = (utenti || []).map(u => {
+                const calData = { ...(u.calendario || {}) };
+                calData.variazioni = u.variazione != null ? { [dataScelta]: u.variazione } : {};
+                return { id: u.uid, userData: u, calData };
             });
-
-            const risultati = await Promise.all(promises);
             // scarica le versioni delle rotazioni di tutti gli utenti per il giorno scelto (una volta sola per rotazione)
             await Promise.all(risultati.map(r => assicuraRotazioniPerCfgCore(datiRotCore, r.calData, dataScelta, dataScelta).catch(() => {})));
 

@@ -1,4 +1,3 @@
-import { doc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { caricaDatiTurni as caricaDatiTurniCore, assicuraRotazioniPerCfg as assicuraRotazioniPerCfgCore, calcolaTurnoBase as calcolaTurnoBaseCore } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 // ==========================================
@@ -124,6 +123,18 @@ export function initUIVariantiAdmin() {
 // ==========================================
 export function avviaMotoreVariantiAdmin(db, auth, userDataPrivate) {
     const currentUser = auth.currentUser;
+    // Dati e blocchi arrivano dal server: questo modulo non usa piu' Firebase
+    const BACKEND_URL = 'https://utilitybe.homeserver.foo';
+    async function chiamaServerVarAdmin(metodo, percorso) {
+        const user = auth.currentUser;
+        if (!user) throw new Error('Non autenticato');
+        const token = await user.getIdToken();
+        const res = await fetch(BACKEND_URL + '/api/varianti' + percorso, { method: metodo, headers: { 'Authorization': 'Bearer ' + token } });
+        let dati = null;
+        try { dati = await res.json(); } catch (_) { /* risposta senza corpo */ }
+        if (!res.ok) throw new Error((dati && dati.errore) || ('Errore ' + res.status));
+        return dati;
+    }
     let globalRotCacheAdmin = null;
     let datiRotCore = null; // dati condivisi di turni-core.js (le versioni delle rotazioni si scaricano per il giorno scelto)
     let globalDbCacheAdmin = null;
@@ -368,36 +379,7 @@ export function avviaMotoreVariantiAdmin(db, auth, userDataPrivate) {
         listDiv.innerHTML = "<div style='text-align:center; margin-top:20px;'><i class='fa-solid fa-spinner fa-spin' style='color:var(--warning); font-size:24px;'></i></div>";
 
         try {
-            const utentiSnapshot = await getDocs(collection(db, "utenti"));
-            const utentiMap = {};
-            utentiSnapshot.forEach(doc => { utentiMap[doc.id] = doc.data(); });
-
-            const calSnapshot = await getDocs(collection(db, "calendario"));
-            let revocati = [];
-            let uidsProcessati = new Set();
-
-            // Raccoglie i dati fondendo le due collezioni (nel caso ci siano utenti non migrati)
-            const checkAndAdd = (uid, utenteData, calData) => {
-                if (uidsProcessati.has(uid)) return;
-                
-                let revoche = (utenteData && utenteData.revocheCondivisione !== undefined) ? utenteData.revocheCondivisione : (calData && calData.revocheCondivisione) || 0;
-                let bannato = (utenteData && utenteData.bannatoVarianti !== undefined) ? utenteData.bannatoVarianti : (calData && calData.bannatoVarianti) || false;
-                
-                if (revoche > 0 || bannato) {
-                    revocati.push({
-                        uid: uid,
-                        nome: (utenteData && utenteData.nome) || (calData && calData.nomePubblico) || "Utente",
-                        cognome: (utenteData && utenteData.cognome) || (calData && calData.nomePubblico) || "Sconosciuto",
-                        matricola: (utenteData && utenteData.matricola) || (calData && calData.matricolaPubblico) || "N/D",
-                        revoche: revoche,
-                        bannato: bannato
-                    });
-                    uidsProcessati.add(uid);
-                }
-            };
-
-            utentiSnapshot.forEach(doc => checkAndAdd(doc.id, doc.data(), null));
-            calSnapshot.forEach(doc => checkAndAdd(doc.id, utentiMap[doc.id], doc.data()));
+            const { utenti: revocati } = await chiamaServerVarAdmin('GET', '/gestione/revoche');
 
             listDiv.innerHTML = "";
             if (revocati.length === 0) {
@@ -435,19 +417,7 @@ export function avviaMotoreVariantiAdmin(db, auth, userDataPrivate) {
     window.azzeraRevocheUtente = async function(uid) {
         if (!confirm("Sei sicuro di voler azzerare le revoche e sbloccare questo utente?")) return;
         try {
-            // Sblocca nella nuova collezione Utenti
-            await updateDoc(doc(db, "utenti", uid), {
-                revocheCondivisione: 0,
-                bannatoVarianti: false
-            });
-            // Sblocca anche in Calendario per scrupolo (per chi non ha ancora subìto la migrazione)
-            try {
-                await updateDoc(doc(db, "calendario", uid), {
-                    revocheCondivisione: 0,
-                    bannatoVarianti: false
-                });
-            } catch(e) {}
-            
+            await chiamaServerVarAdmin('POST', '/gestione/' + encodeURIComponent(uid) + '/sblocca');
             window.apriListaRevocheAdmin(); 
         } catch (error) {
             console.error(error);
@@ -476,68 +446,57 @@ export function avviaMotoreVariantiAdmin(db, auth, userDataPrivate) {
             let mStr = String(userDataPrivate.mansione || "").toLowerCase();
             let isMioMarinaio = mStr.includes('marinaio') || mStr.includes('timoniere');
 
-            const utentiSnapshot = await getDocs(collection(db, "utenti"));
-            const utentiMap = {};
-            utentiSnapshot.forEach(doc => {
-                utentiMap[doc.id] = doc.data();
+            // un'unica chiamata: il server restituisce tutti i calendari con i dati utili a calcolare il turno del giorno
+            const { utenti } = await chiamaServerVarAdmin('GET', '/gestione/giorno?data=' + encodeURIComponent(dataScelta));
+            const elenco = (utenti || []).map(u => {
+                const calData = { ...(u.calendario || {}) };
+                calData.variazioni = u.variazione != null ? { [dataScelta]: u.variazione } : {};
+                return { u, calData };
             });
-
-            const querySnapshot = await getDocs(collection(db, "calendario"));
             let turniCondivisi = [];
             // scarica le versioni delle rotazioni di tutti gli utenti per il giorno scelto (una volta sola per rotazione)
-            await Promise.all(querySnapshot.docs.map(d => assicuraRotazioniPerCfgCore(datiRotCore, d.data(), dataScelta, dataScelta).catch(() => {})));
-            
-            querySnapshot.forEach((calDoc) => {
-                const data = calDoc.data();
-                
-                if (data.deleted === true) return;
-                
-                const utenteData = utentiMap[calDoc.id] || {};
-                
-                let nomeMostrato = utenteData.nome || data.nomePubblico || "Utente";
-                let cognomeMostrato = utenteData.cognome || data.cognomePubblico || `(${calDoc.id.substring(0,4)}) Sconosciuto`;
-                let matricolaMostrata = utenteData.matricola || data.matricolaPubblico || "N/D";
-                let omonimiaMostrata = utenteData.progressivo || data.omonimiaPubblico || "";
-                
-                let turnoManuale = data.variazioni && data.variazioni[dataScelta] ? String(data.variazioni[dataScelta]) : null;
-                let turnoOriginaleBase = String(calcolaTurnoBase(dataScelta, data) || "N/D");
-                
-                turnoOriginaleBase = convertiTurnoPerMansione(turnoOriginaleBase, utenteData.mansione);
-                
+            await Promise.all(elenco.map(e => assicuraRotazioniPerCfgCore(datiRotCore, e.calData, dataScelta, dataScelta).catch(() => {})));
+
+            elenco.forEach(({ u, calData }) => {
+                let turnoManuale = u.variazione != null ? String(u.variazione) : null;
+                let turnoOriginaleBase = String(calcolaTurnoBase(dataScelta, calData) || "N/D");
+
+                turnoOriginaleBase = convertiTurnoPerMansione(turnoOriginaleBase, u.mansione);
+
                 let isModificato = turnoManuale !== null;
                 let turnoDaMostrare = isModificato ? turnoManuale : turnoOriginaleBase;
-                
+
                 let stringaSicuraTurno = String(turnoDaMostrare || "").toUpperCase().replace(/\s+/g, '');
-                
-                let mTheir = String(utenteData.mansione || "").toLowerCase();
+
+                let mTheir = String(u.mansione || "").toLowerCase();
                 let isTheirMarinaio = mTheir.includes('marinaio') || mTheir.includes('timoniere');
-                
+
                 let isMate = false;
-                if (calDoc.id !== currentUser.uid) {
+                if (u.uid !== currentUser.uid) {
                     if (compagniPossibili.includes(stringaSicuraTurno)) {
-                        isMate = true; 
+                        isMate = true;
                     } else if (stringaSicuraTurno === mioTurnoClean && (isMioMarinaio !== isTheirMarinaio)) {
                         if (!["NPL", "RI", "RIPOSO", "AL"].includes(stringaSicuraTurno)) {
                             isMate = true;
                         }
                     }
                 }
-                
+
                 let turnoSchermato = formattazioneSiglaAdmin(turnoDaMostrare);
                 let originaleSchermato = isModificato ? formattazioneSiglaAdmin(turnoOriginaleBase) : "";
 
                 turniCondivisi.push({
-                    nome: nomeMostrato,
-                    cognome: cognomeMostrato,
-                    omonimia: omonimiaMostrata,
-                    matricola: matricolaMostrata,
+                    nome: u.nome,
+                    cognome: u.cognome,
+                    omonimia: u.progressivo,
+                    matricola: u.matricola,
                     turnoStr: turnoSchermato,
                     originaleStr: originaleSchermato,
                     modificato: isModificato,
                     isMate: isMate
                 });
             });
-            
+
             window.variantiCondiviseAdminCache = turniCondivisi;
             window.ordinaEDisegnaVariantiAdmin();
 

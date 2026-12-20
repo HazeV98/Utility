@@ -424,5 +424,19 @@
         "moduleId": "vademecum",
         "moduleName": "vademecum",
         "splitModule": false
+    },
+    {
+        "id": "varianti",
+        "label": "Varianti",
+        "icon": "fa-solid fa-rotate",
+        "defaultColor": "#6f42c1",
+        "conditions": [
+            "tutti"
+        ],
+        "excludeConditions": [],
+        "isModule": true,
+        "moduleId": "varianti",
+        "moduleName": "varianti",
+        "splitModule": false
     }
 ]

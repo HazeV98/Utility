@@ -431,7 +431,7 @@
         "icon": "fa-solid fa-rotate",
         "defaultColor": "#6f42c1",
         "conditions": [
-            "tutti"
+            "admin"
         ],
         "excludeConditions": [],
         "isModule": true,

@@ -484,6 +484,7 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
 
             // un'unica chiamata: il server restituisce i colleghi che condividono, con i dati del calendario necessari per quel giorno
             const { utenti } = await chiamaServerVar('GET', '/giorno?data=' + encodeURIComponent(dataScelta));
+            let turniCondivisi = [];
             const risultati = (utenti || []).map(u => {
                 const calData = { ...(u.calendario || {}) };
                 calData.variazioni = u.variazione != null ? { [dataScelta]: u.variazione } : {};

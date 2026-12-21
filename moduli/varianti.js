@@ -44,7 +44,7 @@ export function initUIVarianti() {
                 <div id="view-var-no-setup" style="display: none; flex-direction: column; align-items: center; text-align: center; margin-top: 20px;">
                     <i class="fa-solid fa-calendar-xmark" style="font-size: 48px; color: var(--warning); margin-bottom: 16px;"></i>
                     <h3 style="color: var(--warning); margin-top: 0;">Calendario non configurato</h3>
-                    <p style="color: var(--text-muted);">Configura la rotazione nel calendario prima di condividere i turni.</p>
+                    <p style="color: var(--text-muted);">Imposta la rotazione nel calendario e controlla che sia salvata prima di usare le varianti: serve per condividere i turni e vedere quelli dei colleghi.</p>
                 </div>
 
                 <div id="view-var-opt-in" style="display: none; flex-direction: column; align-items: center; text-align: center; margin-top: 20px;">
@@ -411,6 +411,13 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
                 return;
             }
 
+            // il calendario deve essere impostato (e salvato sul server) anche per chi aveva gia' accettato di condividere
+            if (data.calendarioOk === false) {
+                mostraVista('view-var-no-setup');
+                if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'none';
+                return;
+            }
+
             if (data.condivisione === true) {
                 if (document.getElementById('btn-var-menu')) document.getElementById('btn-var-menu').style.display = 'block';
                 mostraVista('view-var-main');
@@ -501,6 +508,9 @@ export function avviaMotoreVarianti(db, auth, userDataPrivate) {
                 let turnoOriginaleBase = String(calcolaTurnoBase(dataScelta, calData) || "N/D");
                 
                 turnoOriginaleBase = convertiTurnoPerMansione(turnoOriginaleBase, userData.mansione);
+                
+                // turno non calcolabile e nessuna variazione manuale: non c'e' niente da mostrare
+                if (turnoManuale === null && turnoOriginaleBase === "N/D") return;
                 
                 let isModificato = turnoManuale !== null;
                 let turnoDaMostrare = isModificato ? turnoManuale : turnoOriginaleBase;

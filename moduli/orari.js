@@ -32,9 +32,20 @@ const API = 'https://utilitybe.homeserver.foo'; // indirizzo del backend Utility
 const CHIAVE_TOKEN = 'orari_token_admin';
 const giorniScelti = new Set();
 let meseVisto;
+let uidCorrente = null;
 
 const isoData = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const itData = (iso) => iso.split('-').reverse().join('/');
+
+function isAdmin() {
+    if (!uidCorrente) return false;
+    try {
+        const cache = JSON.parse(localStorage.getItem(`userDataCache_haze_${uidCorrente}`));
+        return cache?.ruolo === 'admin';
+    } catch (_) {
+        return false;
+    }
+}
 
 function el(tag, classe, testo) {
     const e = document.createElement(tag);
@@ -55,14 +66,17 @@ function messaggio(testo, errore) {
     return m;
 }
 
-async function chiamaAdmin(percorso, opzioni) {
-    let token = localStorage.getItem(CHIAVE_TOKEN) || prompt('Token admin:');
-    if (!token) throw new Error('Token necessario');
-    const res = await fetch(API + percorso, { ...opzioni, headers: { ...opzioni.headers, Authorization: 'Bearer ' + token.trim() } });
+async function chiamaAdmin(percorso, opzioni, tokenPassato) {
+    let token = tokenPassato !== undefined
+        ? tokenPassato
+        : (localStorage.getItem(CHIAVE_TOKEN) || prompt('Token admin:'));
+    if (!token || !token.trim()) throw new Error('Token necessario');
+    token = token.trim();
+    const res = await fetch(API + percorso, { ...opzioni, headers: { ...opzioni.headers, Authorization: 'Bearer ' + token } });
     const dati = await res.json().catch(() => ({}));
     if (res.status === 401) localStorage.removeItem(CHIAVE_TOKEN);
     if (!res.ok) throw new Error(dati.errore || `Errore ${res.status}`);
-    localStorage.setItem(CHIAVE_TOKEN, token.trim());
+    localStorage.setItem(CHIAVE_TOKEN, token);
     return dati;
 }
 
@@ -94,6 +108,7 @@ function disegna(dati) {
     const area = document.getElementById('orari-content-area');
     if (!area) return;
     area.innerHTML = '';
+    const admin = isAdmin();
 
     const rigaRt = el('div', 'file-row');
     const rt = el('a', 'file-btn');
@@ -111,15 +126,17 @@ function disegna(dati) {
         for (const x of extra) {
             const sotto = (x.validoOggi ? 'Valido oggi · ' : '') + x.giorni.map((g) => itData(g).slice(0, 5)).join(', ');
             const riga = rigaFile(x.id, x.nome, sotto, 'fa-calendar-day', '#e67e22', n++);
-            const via = el('button', 'download-btn');
-            via.title = 'Elimina (admin)';
-            via.appendChild(el('i', 'fa-solid fa-trash'));
-            via.onclick = async () => {
-                if (!confirm(`Eliminare "${x.nome}"?`)) return;
-                try { disegna(await chiamaAdmin('/api/orari/extra/' + x.id, { method: 'DELETE' })); }
-                catch (e) { alert(e.message); }
-            };
-            riga.appendChild(via);
+            if (admin) {
+                const via = el('button', 'download-btn');
+                via.title = 'Elimina (admin)';
+                via.appendChild(el('i', 'fa-solid fa-trash'));
+                via.onclick = async () => {
+                    if (!confirm(`Eliminare "${x.nome}"?`)) return;
+                    try { disegna(await chiamaAdmin('/api/orari/extra/' + x.id, { method: 'DELETE' })); }
+                    catch (e) { alert(e.message); }
+                };
+                riga.appendChild(via);
+            }
             area.appendChild(riga);
         }
         area.appendChild(el('strong', '', 'Orari di linea'));
@@ -139,10 +156,12 @@ function disegna(dati) {
         area.appendChild(info);
     }
 
-    const aggiungi = el('button', 'folder-btn');
-    aggiungi.append(icona('fa-plus', 'var(--primary)'), ' Aggiungi orario speciale');
-    aggiungi.onclick = () => moduloAggiunta(dati);
-    area.appendChild(aggiungi);
+    if (admin) {
+        const aggiungi = el('button', 'folder-btn');
+        aggiungi.append(icona('fa-plus', 'var(--primary)'), ' Aggiungi orario speciale');
+        aggiungi.onclick = () => moduloAggiunta(dati);
+        area.appendChild(aggiungi);
+    }
 }
 
 function calendario(box) {
@@ -208,6 +227,15 @@ function moduloAggiunta(dati) {
     nome.style.cssText = stileCampo;
     etNome.appendChild(nome);
 
+    const etToken = el('label', '', 'Token admin');
+    const campoToken = el('input');
+    campoToken.type = 'password';
+    campoToken.autocomplete = 'off';
+    campoToken.placeholder = 'Inserisci token admin';
+    campoToken.value = localStorage.getItem(CHIAVE_TOKEN) || '';
+    campoToken.style.cssText = stileCampo;
+    etToken.appendChild(campoToken);
+
     const box = el('div');
     calendario(box);
     const nota = el('small', '', 'Il file viene eliminato il giorno dopo l\'ultima data selezionata.');
@@ -218,15 +246,16 @@ function moduloAggiunta(dati) {
     invia.onclick = async () => {
         esito.innerHTML = '';
         const f = file.files[0];
-        if (!f || !nome.value.trim() || !giorniScelti.size) {
-            esito.appendChild(messaggio('Scegli il PDF, scrivi il nome e seleziona almeno un giorno.', true));
+        const token = campoToken.value.trim();
+        if (!f || !nome.value.trim() || !giorniScelti.size || !token) {
+            esito.appendChild(messaggio('Scegli il PDF, scrivi il nome, seleziona almeno un giorno e inserisci il token.', true));
             return;
         }
         invia.disabled = true;
         invia.textContent = 'Caricamento...';
         try {
             const q = new URLSearchParams({ nome: nome.value.trim(), giorni: [...giorniScelti].join(',') });
-            disegna(await chiamaAdmin('/api/orari/extra?' + q, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: f }));
+            disegna(await chiamaAdmin('/api/orari/extra?' + q, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: f }, token));
         } catch (e) {
             esito.appendChild(messaggio(e.message, true));
             invia.disabled = false;
@@ -234,7 +263,7 @@ function moduloAggiunta(dati) {
         }
     };
 
-    area.append(indietro, etFile, etNome, el('strong', '', 'Giorni di validità'), box, nota, esito, invia);
+    area.append(indietro, etFile, etNome, etToken, el('strong', '', 'Giorni di validità'), box, nota, esito, invia);
 }
 
 async function initOrari() {
@@ -252,6 +281,7 @@ async function initOrari() {
     }
 }
 
-export function avviaMotoreOrari() {
+export function avviaMotoreOrari(_db, auth) {
+    uidCorrente = auth?.currentUser?.uid || null;
     initOrari();
 }

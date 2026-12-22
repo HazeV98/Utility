@@ -65,10 +65,10 @@
     {
         "id": "varianti",
         "label": "Varianti",
-        "icon": "fa-solid fa-rotate",
+        "icon": "fa-solid fa-list-ul",
         "defaultColor": "#6f42c1",
         "conditions": [
-            "admin"
+            "tutti"
         ],
         "excludeConditions": [],
         "isModule": true,

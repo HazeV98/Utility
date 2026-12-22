@@ -63,6 +63,20 @@
         "splitModule": false
     },
     {
+        "id": "varianti",
+        "label": "Varianti",
+        "icon": "fa-solid fa-rotate",
+        "defaultColor": "#6f42c1",
+        "conditions": [
+            "admin"
+        ],
+        "excludeConditions": [],
+        "isModule": true,
+        "moduleId": "varianti",
+        "moduleName": "varianti",
+        "splitModule": false
+    },
+    {
         "id": "meteo",
         "label": "Meteo Laguna",
         "icon": "fa-solid fa-cloud-sun-rain",
@@ -423,20 +437,6 @@
         "isModule": true,
         "moduleId": "vademecum",
         "moduleName": "vademecum",
-        "splitModule": false
-    },
-    {
-        "id": "varianti",
-        "label": "Varianti",
-        "icon": "fa-solid fa-rotate",
-        "defaultColor": "#6f42c1",
-        "conditions": [
-            "admin"
-        ],
-        "excludeConditions": [],
-        "isModule": true,
-        "moduleId": "varianti",
-        "moduleName": "varianti",
         "splitModule": false
     }
 ]

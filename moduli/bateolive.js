@@ -4389,7 +4389,7 @@ async function datiCorsa(act, data) {
 
 // ---------------------------------------------------------------- equipaggio a bordo (solo admin e vip)
 let equipaggioAbilitato = false;
-let equipaggi = null, equipaggiTs = 0, equipaggiInCorso = false;
+let equipaggi = null, equipaggiTs = 0, equipaggiInCorso = false, equipaggiErrore = '';
 
 // Elenco corsa -> equipaggio calcolato dal server, riletto al massimo una volta al minuto
 async function caricaEquipaggi() {
@@ -4397,19 +4397,25 @@ async function caricaEquipaggi() {
     equipaggiInCorso = true;
     try {
         const token = await bvTokenAdmin();
-        if (!token) return;
-        const resp = await fetch(`${API_TURNI_URL}/api/equipaggi`, { headers: { Authorization: `Bearer ${token}` } });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        if (!token) throw new Error('accesso non disponibile');
+        const resp = await fetch(`${API_TURNI_URL}/api/equipaggi`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
+        if (resp.status === 403) { // il server non riconosce il ruolo: la sezione non si mostra
+            equipaggioAbilitato = false;
+            document.getElementById('bv-equipaggio')?.remove();
+            return;
+        }
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} ${(await resp.json().catch(() => ({}))).errore || ''}`);
         equipaggi = await resp.json();
+        equipaggiErrore = '';
         equipaggiTs = Date.now();
-    } catch (e) { console.warn('Equipaggi', e); }
+    } catch (e) { console.warn('Equipaggi', e); equipaggiErrore = e.message; }
     finally { equipaggiInCorso = false; }
     const el = document.getElementById('bv-equipaggio');
-    if (el && equipaggi) el.lastElementChild.innerHTML = righeEquipaggio(el.dataset.corsa);
+    if (el) el.lastElementChild.innerHTML = righeEquipaggio(el.dataset.corsa);
 }
 
 function righeEquipaggio(tripId) {
-    if (!equipaggi) return 'Ricerca…';
+    if (!equipaggi) return equipaggiErrore ? esc('Errore: ' + equipaggiErrore) : 'Ricerca…';
     const righe = (equipaggi.corse[tripId] || []).map((p) => `<div>${esc(p.nome)} <small>· ${esc(p.mansione || 'mansione n.d.')} · turno ${esc(p.codice)}${p.manuale ? ' (variazione)' : ''}${p.alle ? ` · sale alle ${esc(p.alle)}` : ''}</small></div>`).join('');
     return righe || esc(equipaggi.avviso || 'Nessun collega risulta su questa corsa.');
 }

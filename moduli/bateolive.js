@@ -8,8 +8,7 @@
 
 import {
     TURNI_SENZA_CORSE, dateToLocalISO, stringToNum, esc,
-    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni, assicuraRotazioniPerCfg,
-    convertiTurnoPerMansione
+    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni, assicuraRotazioniPerCfg
 } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js"; // stessa versione del calendario: così le istanze sono compatibili
@@ -1068,6 +1067,7 @@ export function initUIBateoLive() {
         @media (max-width: 599px) {
             #bv-drawer { top: auto; left: 10px; right: 10px; width: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-height: 60%; transform: translateY(24px); }
             #bv-drawer.open { transform: none; }
+            #bv-drawer:has(#bv-equipaggio) { max-height: 72%; }
             #modal-bateolive-main:has(#bv-drawer.open) .bv-zoom { opacity: 0; pointer-events: none; }
             #modal-bateolive-main.rewind-on #bv-drawer { top: auto; bottom: 190px; max-height: calc(100% - 78px - 190px - env(safe-area-inset-top, 0px)); }
         }
@@ -2314,7 +2314,6 @@ function closeBateoLiveDrawer() {
 // opts: { badge: html a sinistra del titolo, sub: riga sotto il titolo, pinned: html fisso sotto l'intestazione (non scorre),
 //         focusKey: quando cambia, la lista scorre alla fermata corrente/prossima (gli aggiornamenti live non toccano lo scroll) }
 function openBateoLiveDrawer(title, htmlContent, opts = {}) {
-    if (activeSelection && activeSelection.type === 'boat') htmlContent = riquadroEquipaggio(activeSelection.data) + htmlContent;
     const content = document.getElementById('bv-drawer-content');
     document.getElementById('bv-drawer-title').textContent = title;
     const sub = document.getElementById('bv-drawer-sub');
@@ -2323,7 +2322,9 @@ function openBateoLiveDrawer(title, htmlContent, opts = {}) {
     document.getElementById('bv-drawer-badge').innerHTML = opts.badge || '';
     content.innerHTML = `<div class="bv-drawer-section">${htmlContent}</div>`;
     const pinned = document.getElementById('bv-drawer-pinned');
-    if (pinned) pinned.innerHTML = opts.pinned || '';
+    // l'equipaggio sta nella parte fissa, sotto il tondino con linea e unità: resta visibile scorrendo le fermate
+    const equipaggio = activeSelection && activeSelection.type === 'boat' ? riquadroEquipaggio(activeSelection.data) : '';
+    if (pinned) pinned.innerHTML = equipaggio + (opts.pinned || '');
     document.getElementById('bv-drawer').classList.add('open');
 
     if (!opts.focusKey) { drawerFocusKey = null; return; }
@@ -3057,6 +3058,7 @@ async function verificaRuoloAdmin(db, userData) {
     }
     webcamAdmin = ruolo === 'admin';
     equipaggioAbilitato = ruolo === 'admin' || ruolo === 'vip';
+    caricaEquipaggi(); // pronto prima di toccare una barca
     segnaliPuoModificare = ruolo === 'admin' || ruolo === 'collab-mappe';   // stesso criterio per vedere e modificare i segnali
     const fab = document.getElementById('bv-fab-cam-admin');
     if (fab) fab.style.display = webcamAdmin && opzMappa.cam ? '' : 'none';
@@ -3805,6 +3807,7 @@ async function fetchAndUpdateBoats() {
         if (resBus && resBus.ok) { try { boats = boats.concat(await resBus.json()); } catch (e) { /* bus non leggibili: solo battelli */ } }
         if (rewind.attivo) return;
         globalBoats = boats;
+        caricaEquipaggi();
         showBateoLiveError(false);
 
         // le unità sparite dal feed (o corse simulate finite) non devono restare ferme in mappa
@@ -4386,94 +4389,35 @@ async function datiCorsa(act, data) {
 
 // ---------------------------------------------------------------- equipaggio a bordo (solo admin e vip)
 let equipaggioAbilitato = false;
-let equipaggi = { ts: 0, giorno: '', turni: [], avviso: '' };
-let equipaggiInCorso = null;
+let equipaggi = null, equipaggiTs = 0, equipaggiInCorso = false;
 
+// Elenco corsa -> equipaggio calcolato dal server, riletto al massimo una volta al minuto
 async function caricaEquipaggi() {
-    const ora = new Date();
-    const oggi = dateToLocalISO(ora);
-    if (equipaggi.giorno === oggi && Date.now() - equipaggi.ts < 5 * 60 * 1000) return equipaggi;
-    if (equipaggiInCorso) return equipaggiInCorso;
-    equipaggiInCorso = (async () => {
-        const giorni = [oggi];
-        if (ora.getHours() < 6) giorni.unshift(dateToLocalISO(new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() - 1, 12)));
+    if (!equipaggioAbilitato || equipaggiInCorso || Date.now() - equipaggiTs < 30 * 1000) return;
+    equipaggiInCorso = true;
+    try {
         const token = await bvTokenAdmin();
-        const resp = await fetch(`${API_TURNI_URL}/api/equipaggi?date=${giorni.join(',')}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!token) return;
+        const resp = await fetch(`${API_TURNI_URL}/api/equipaggi`, { headers: { Authorization: `Bearer ${token}` } });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const { persone } = await resp.json();
-        await initCaches();
-        const turni = [];
-        let avviso = '';
-        for (const data of giorni) {
-            if (BLOCCA_SE_VARIANTI && haVarianti(datiTurni, data)) { avviso = 'Varianti in vigore: equipaggi non calcolati.'; continue; }
-            const perPosto = new Map(); // codice + mansione -> persone
-            for (const p of persone) {
-                try {
-                    const manuale = !!p.stato.variazioni[data];
-                    await assicuraRotazioniPerCfg(datiTurni, p.stato, data, data);
-                    let codice = turnoEffettivo(data, p.stato, datiTurni, p.mansione);
-                    if (!manuale && !['RI', 'AL'].includes(String(codice).toUpperCase())) codice = ferieDelGiorno(p.stato, data, datiTurni.ferie) || codice;
-                    codice = String(codice || '').toUpperCase().trim().split('_')[0];
-                    // anche le variazioni manuali nel formato della mansione (turnoEffettivo converte solo i turni calcolati)
-                    codice = convertiTurnoPerMansione(codice, p.mansione);
-                    if (!codice || codice === 'N/D' || TURNI_SENZA_CORSE.includes(codice)) continue;
-                    // marinai e timonieri occupano lo stesso posto; dove il codice non ha lettere (es. 1403) il ruolo resta distinto
-                    const chiave = `${codice}|${/marinaio|timoniere/i.test(p.mansione || '') ? 'B' : 'P'}`;
-                    if (!perPosto.has(chiave)) perPosto.set(chiave, []);
-                    perPosto.get(chiave).push({ nome: p.nome, mansione: p.mansione, manuale, codice });
-                } catch (e) { console.warn('Equipaggi: turno non calcolabile', e); }
-            }
-            for (const lista of perPosto.values()) {
-                // la variazione manuale prevale sul turno calcolato dalla rotazione
-                const validi = lista.some((x) => x.manuale) ? lista.filter((x) => x.manuale) : lista;
-                try {
-                    const dati = await fetchJson(`${API_TURNI_URL}/api/v1/turno?codice=${encodeURIComponent(validi[0].codice)}&data=${data}`);
-                    const corse = [];
-                    for (const act of preparaAttivita(dati.turno).filter(eCorsa)) {
-                        const parti = act.tipo_attivita === 'rebecchino' && act.rebecchino_prima_corsa && act.rebecchino_seconda_corsa
-                            ? [act.rebecchino_prima_corsa, act.rebecchino_seconda_corsa] : [act];
-                        parti.forEach((c) => corse.push({ c, da: act._p, a: act._a }));
-                    }
-                    turni.push({ data, persone: validi, corse });
-                } catch (e) { /* codice non presente nel libro turni */ }
-            }
-        }
-        equipaggi = { ts: Date.now(), giorno: oggi, turni, avviso };
-        return equipaggi;
-    })();
-    try { return await equipaggiInCorso; }
-    finally { equipaggiInCorso = null; }
+        equipaggi = await resp.json();
+        equipaggiTs = Date.now();
+    } catch (e) { console.warn('Equipaggi', e); }
+    finally { equipaggiInCorso = false; }
+    const el = document.getElementById('bv-equipaggio');
+    if (el && equipaggi) el.lastElementChild.innerHTML = righeEquipaggio(el.dataset.corsa);
 }
 
-// Chi ha in turno, in questo momento, la corsa GTFS dell'unità (da 10' prima della partenza a 3' dopo l'arrivo)
-async function equipaggioDellaCorsa(tripId) {
-    const { turni, avviso } = await caricaEquipaggi();
-    const trovati = [];
-    for (const t of turni) {
-        const nowMin = secondiDalGiorno(t.data, new Date()) / 60;
-        for (const { c, da, a } of t.corse) {
-            if (nowMin < da - 10 || nowMin > a + 3) continue;
-            try {
-                const corsa = await datiCorsa(c, t.data);
-                if (String(corsa.corsa.tripId) === String(tripId)) { trovati.push(...t.persone); break; }
-            } catch (e) { /* corsa senza corrispondenza GTFS */ }
-        }
-    }
-    return { trovati: [...new Set(trovati)], avviso };
+function righeEquipaggio(tripId) {
+    if (!equipaggi) return 'Ricerca…';
+    const righe = (equipaggi.corse[tripId] || []).map((p) => `<div>${esc(p.nome)} <small>· ${esc(p.mansione || 'mansione n.d.')} · turno ${esc(p.codice)}${p.manuale ? ' (variazione)' : ''}${p.alle ? ` · sale alle ${esc(p.alle)}` : ''}</small></div>`).join('');
+    return righe || esc(equipaggi.avviso || 'Nessun collega risulta su questa corsa.');
 }
 
 function riquadroEquipaggio(boat) {
     if (!equipaggioAbilitato || !boat.tripId || boat.mode === 'bus') return '';
-    const id = String(boat.id);
-    equipaggioDellaCorsa(boat.tripId).then(({ trovati, avviso }) => {
-        const righe = trovati.map((p) => `<div>${esc(p.nome)} <small>· ${esc(p.mansione || 'mansione n.d.')} · turno ${esc(p.codice)}${p.manuale ? ' (variazione)' : ''}</small></div>`).join('');
-        return righe || esc(avviso || 'Nessun collega risulta su questa corsa.');
-    }).catch((e) => { console.warn('Equipaggi', e); return 'Equipaggio non disponibile.'; })
-    .then((html) => {
-        const el = document.getElementById('bv-equipaggio');
-        if (el && el.dataset.unita === id) el.lastElementChild.innerHTML = html;
-    });
-    return `<div id="bv-equipaggio" data-unita="${esc(id)}" style="margin-bottom:12px"><div class="bv-timeline-title">Equipaggio a bordo</div><div>Ricerca…</div></div>`;
+    caricaEquipaggi();
+    return `<div id="bv-equipaggio" data-corsa="${esc(boat.tripId)}" style="font-size:13px;line-height:1.4"><div class="bv-timeline-title">Equipaggio</div><div>${righeEquipaggio(boat.tripId)}</div></div>`;
 }
 
 async function datiPercorso(corsa) {

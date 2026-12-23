@@ -3058,7 +3058,6 @@ async function verificaRuoloAdmin(db, userData) {
     }
     webcamAdmin = ruolo === 'admin';
     equipaggioAbilitato = ruolo === 'admin' || ruolo === 'vip';
-    caricaEquipaggi(); // pronto prima di toccare una barca
     segnaliPuoModificare = ruolo === 'admin' || ruolo === 'collab-mappe';   // stesso criterio per vedere e modificare i segnali
     const fab = document.getElementById('bv-fab-cam-admin');
     if (fab) fab.style.display = webcamAdmin && opzMappa.cam ? '' : 'none';
@@ -3807,7 +3806,7 @@ async function fetchAndUpdateBoats() {
         if (resBus && resBus.ok) { try { boats = boats.concat(await resBus.json()); } catch (e) { /* bus non leggibili: solo battelli */ } }
         if (rewind.attivo) return;
         globalBoats = boats;
-        caricaEquipaggi();
+        setTimeout(caricaEquipaggi, 1000); // prima si disegnano le unità
         showBateoLiveError(false);
 
         // le unità sparite dal feed (o corse simulate finite) non devono restare ferme in mappa
@@ -4405,9 +4404,10 @@ async function caricaEquipaggi() {
             return;
         }
         if (!resp.ok) throw new Error(`HTTP ${resp.status} ${(await resp.json().catch(() => ({}))).errore || ''}`);
-        equipaggi = await resp.json();
+        const dati = await resp.json();
         equipaggiErrore = '';
-        equipaggiTs = Date.now();
+        if (dati.inCorso) setTimeout(caricaEquipaggi, 3000); // il server sta ancora calcolando
+        else { equipaggi = dati; equipaggiTs = Date.now(); }
     } catch (e) { console.warn('Equipaggi', e); equipaggiErrore = e.message; }
     finally { equipaggiInCorso = false; }
     const el = document.getElementById('bv-equipaggio');

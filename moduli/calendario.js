@@ -861,6 +861,11 @@ const HTML_CALENDARIO = `
                 <option value="tfg_lido">T.F.G. Lido</option>
                 <option value="m115">M115</option>
                 <option value="m116">M116</option>
+                <option value="m117">M117</option>
+                <option value="m109-08-">M116</option>
+                <option value="m109-08-07">M109-08-07</option>
+                <option value="tc_m109-08-07">T.C. M109-08-07</option>
+                <option value="m104-02-01">M104-02-01</option>
                 <option value="notti">Notti</option>
             </optgroup>
         </select>

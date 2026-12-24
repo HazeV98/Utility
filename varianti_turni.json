@@ -13099,6 +13099,583 @@
      }
     ]
    }
+  },
+  "Linee_12_&_14_28-29-30_dic_2026_&_2-4-5_gen_2027": {
+   "testo": "Varianti linee 12 e 14 28-29-30/12/26 & 2-4-5/01/27",
+   "date": [
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2027-01-02",
+    "2027-01-04",
+    "2027-01-05"
+   ],
+   "aggiornato": 1798085928453,
+   "cartella": "turni_jpg_varianti_Linee_12_&_14_28-29-30_dic_2026_&_2-4-5_gen_2027",
+   "linee": [
+    "12",
+    "14"
+   ],
+   "turni": {
+    "1207": [
+     {
+      "linea": "12",
+      "turno": 7,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1207_LUN-MER.jpg",
+      "inizio": "07:00",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "14:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1257": [
+     {
+      "linea": "12",
+      "turno": 7,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1257_LUN-MER.jpg",
+      "inizio": "07:00",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "14:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1401": [
+     {
+      "linea": "14",
+      "turno": 1,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1401_LUN-MER.jpg"
+     }
+    ],
+    "1402": [
+     {
+      "linea": "14",
+      "turno": 2,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1402_LUN-MER.jpg",
+      "inizio": "04:06",
+      "luogoInizio": "PIETA'",
+      "fine": "10:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1403": [
+     {
+      "linea": "14",
+      "turno": 3,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1403_LUN-MER.jpg",
+      "inizio": "05:06",
+      "luogoInizio": "PIETA'",
+      "fine": "11:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1404": [
+     {
+      "linea": "14",
+      "turno": 4,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1404_LUN-MER.jpg",
+      "inizio": "04:36",
+      "luogoInizio": "PIETA'",
+      "fine": "10:40",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1405": [
+     {
+      "linea": "14",
+      "turno": 5,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1405_LUN-MER.jpg",
+      "inizio": "05:28",
+      "luogoInizio": "PIETA'",
+      "fine": "12:40",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1406": [
+     {
+      "linea": "14",
+      "turno": 6,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1406_LUN-MER.jpg",
+      "inizio": "08:06",
+      "luogoInizio": "PIETA'",
+      "fine": "14:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1407": [
+     {
+      "linea": "14",
+      "turno": 7,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1407_LUN-MER.jpg",
+      "inizio": "11:45",
+      "luogoInizio": "PIETA'",
+      "fine": "19:40",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1408": [
+     {
+      "linea": "14",
+      "turno": 8,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1408_LUN-MER.jpg",
+      "inizio": "14:35",
+      "luogoInizio": "PIETA'",
+      "fine": "21:26",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1409": [
+     {
+      "linea": "14",
+      "turno": 9,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1409_LUN-MER.jpg",
+      "inizio": "10:50",
+      "luogoInizio": "PIETA'",
+      "fine": "18:30",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1410": [
+     {
+      "linea": "14",
+      "turno": 10,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1410_LUN-MER.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "PIETA'",
+      "fine": "05:34",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1411": [
+     {
+      "linea": "14",
+      "turno": 11,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "dom"
+      ],
+      "img": "1411_DOM-GIO.jpg",
+      "inizio": "16:05",
+      "luogoInizio": "PIETA'",
+      "fine": "23:28",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1412": [
+     {
+      "linea": "14",
+      "turno": 12,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1412_LUN-MER.jpg",
+      "inizio": "17:35",
+      "luogoInizio": "PIETA'",
+      "fine": "00:28",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1413": [
+     {
+      "linea": "14",
+      "turno": 13,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "dom"
+      ],
+      "img": "1413_DOM-GIO.jpg",
+      "inizio": "11:06",
+      "luogoInizio": "PIETA'",
+      "fine": "17:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1414": [
+     {
+      "linea": "14",
+      "turno": 14,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1414_LUN-MER.jpg",
+      "inizio": "18:35",
+      "luogoInizio": "PIETA'",
+      "fine": "01:07",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1415": [
+     {
+      "linea": "14",
+      "turno": 15,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "dom"
+      ],
+      "img": "1415_DOM-GIO.jpg"
+     }
+    ],
+    "1416": [
+     {
+      "linea": "14",
+      "turno": 16,
+      "giorni": [
+       "lun",
+       "mar",
+       "ven"
+      ],
+      "img": "1416_LUN-MAR.jpg"
+     }
+    ],
+    "1451": [
+     {
+      "linea": "14",
+      "turno": 1,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1451_LUN-MER.jpg"
+     }
+    ],
+    "1452": [
+     {
+      "linea": "14",
+      "turno": 2,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1452_LUN-MER.jpg",
+      "inizio": "04:06",
+      "luogoInizio": "PIETA'",
+      "fine": "10:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1453": [
+     {
+      "linea": "14",
+      "turno": 3,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1453_LUN-MER.jpg",
+      "inizio": "05:06",
+      "luogoInizio": "PIETA'",
+      "fine": "11:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1454": [
+     {
+      "linea": "14",
+      "turno": 4,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1454_LUN-MER.jpg",
+      "inizio": "04:36",
+      "luogoInizio": "PIETA'",
+      "fine": "10:40",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1455": [
+     {
+      "linea": "14",
+      "turno": 5,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1455_LUN-MER.jpg",
+      "inizio": "05:28",
+      "luogoInizio": "PIETA'",
+      "fine": "12:40",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1456": [
+     {
+      "linea": "14",
+      "turno": 6,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1456_LUN-MER.jpg",
+      "inizio": "08:06",
+      "luogoInizio": "PIETA'",
+      "fine": "14:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1457": [
+     {
+      "linea": "14",
+      "turno": 7,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1457_LUN-MER.jpg",
+      "inizio": "11:45",
+      "luogoInizio": "PIETA'",
+      "fine": "19:40",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1458": [
+     {
+      "linea": "14",
+      "turno": 8,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1458_LUN-MER.jpg",
+      "inizio": "14:35",
+      "luogoInizio": "PIETA'",
+      "fine": "21:26",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1459": [
+     {
+      "linea": "14",
+      "turno": 9,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1459_LUN-MER.jpg",
+      "inizio": "10:50",
+      "luogoInizio": "PIETA'",
+      "fine": "18:30",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1460": [
+     {
+      "linea": "14",
+      "turno": 10,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1460_LUN-MER.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "PIETA'",
+      "fine": "05:34",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1461": [
+     {
+      "linea": "14",
+      "turno": 11,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "dom"
+      ],
+      "img": "1461_DOM-GIO.jpg",
+      "inizio": "16:05",
+      "luogoInizio": "PIETA'",
+      "fine": "23:28",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1462": [
+     {
+      "linea": "14",
+      "turno": 12,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1462_LUN-MER.jpg",
+      "inizio": "17:35",
+      "luogoInizio": "PIETA'",
+      "fine": "00:28",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1463": [
+     {
+      "linea": "14",
+      "turno": 13,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "dom"
+      ],
+      "img": "1463_DOM-GIO.jpg",
+      "inizio": "11:06",
+      "luogoInizio": "PIETA'",
+      "fine": "17:10",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1464": [
+     {
+      "linea": "14",
+      "turno": 14,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "sab"
+      ],
+      "img": "1464_LUN-MER.jpg",
+      "inizio": "18:35",
+      "luogoInizio": "PIETA'",
+      "fine": "01:07",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1465": [
+     {
+      "linea": "14",
+      "turno": 15,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "dom"
+      ],
+      "img": "1465_DOM-GIO.jpg"
+     }
+    ],
+    "1466": [
+     {
+      "linea": "14",
+      "turno": 16,
+      "giorni": [
+       "lun",
+       "mar",
+       "ven"
+      ],
+      "img": "1466_LUN-MAR.jpg"
+     }
+    ]
+   }
   }
  }
 }

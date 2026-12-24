@@ -1,0 +1,102 @@
+{
+  "1207_LUN-MER": [
+    {
+      "partenza_luogo": "DEP. F.TENOVE",
+      "partenza_ora": "9:36",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "9:38"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "9:38",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "9:40"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "9:40",
+      "arrivo_luogo": "TREPORTI",
+      "arrivo_ora": "10:34"
+    },
+    {
+      "partenza_luogo": "TREPORTI",
+      "partenza_ora": "10:40",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "11:34"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "11:34",
+      "arrivo_luogo": "DEP. F.TENOVE",
+      "arrivo_ora": "11:39"
+    },
+    {
+      "partenza_luogo": "DEP. F.TENOVE",
+      "partenza_ora": "11:42",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "11:45"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "11:45",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "12:15"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "12:15",
+      "arrivo_luogo": "DEP. F.TENOVE",
+      "arrivo_ora": "12:18"
+    }
+  ],
+  "1207_SAB": [
+    {
+      "partenza_luogo": "DEP. F.TENOVE",
+      "partenza_ora": "9:36",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "9:38"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "9:38",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "9:40"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "9:40",
+      "arrivo_luogo": "TREPORTI",
+      "arrivo_ora": "10:34"
+    },
+    {
+      "partenza_luogo": "TREPORTI",
+      "partenza_ora": "10:40",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "11:34"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "11:34",
+      "arrivo_luogo": "DEP. F.TENOVE",
+      "arrivo_ora": "11:39"
+    },
+    {
+      "partenza_luogo": "DEP. F.TENOVE",
+      "partenza_ora": "11:42",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "11:45"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "11:45",
+      "arrivo_luogo": "F.TENOVE",
+      "arrivo_ora": "12:15"
+    },
+    {
+      "partenza_luogo": "F.TENOVE",
+      "partenza_ora": "12:15",
+      "arrivo_luogo": "DEP. F.TENOVE",
+      "arrivo_ora": "12:18"
+    }
+  ]
+}

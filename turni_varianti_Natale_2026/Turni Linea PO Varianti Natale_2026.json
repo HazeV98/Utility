@@ -1,0 +1,18 @@
+{
+  "PO32_VEN": [
+    {
+      "partenza_luogo": "S.NICOLO'",
+      "partenza_ora": "7:00",
+      "arrivo_luogo": "S.NICOLO'",
+      "arrivo_ora": "14:04"
+    }
+  ],
+  "PO33_VEN": [
+    {
+      "partenza_luogo": "S.NICOLO'",
+      "partenza_ora": "13:20",
+      "arrivo_luogo": "S.NICOLO'",
+      "arrivo_ora": "20:24"
+    }
+  ]
+}

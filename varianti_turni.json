@@ -69,6 +69,5022 @@
      }
     ]
    }
+  },
+  "Natale_2026": {
+   "testo": "Turni Natale 2026",
+   "date": [
+    "2026-12-25"
+   ],
+   "aggiornato": 1798081281972,
+   "cartella": "turni_jpg_varianti_Natale_2026",
+   "linee": [
+    "1",
+    "11",
+    "12",
+    "13",
+    "14",
+    "17",
+    "2",
+    "4.1",
+    "5.1",
+    "AC",
+    "AD",
+    "AF",
+    "AG",
+    "AT",
+    "M1",
+    "M2",
+    "M3",
+    "PO",
+    "PR",
+    "PT"
+   ],
+   "turni": {
+    "1101": [
+     {
+      "linea": "11",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1101_VEN.jpg",
+      "inizio": "04:05",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "11:25",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1102": [
+     {
+      "linea": "11",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1102_VEN.jpg",
+      "inizio": "10:15",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "18:10",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1103": [
+     {
+      "linea": "11",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1103_VEN.jpg",
+      "inizio": "17:06",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "00:10",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1104": [
+     {
+      "linea": "11",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1104_VEN.jpg",
+      "inizio": "23:00",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "06:04",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1111": [
+     {
+      "linea": "11",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1111_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "11:04",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1113": [
+     {
+      "linea": "11",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1113_VEN.jpg",
+      "inizio": "10:40",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "16:54",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1114": [
+     {
+      "linea": "11",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1114_VEN.jpg",
+      "inizio": "16:40",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "22:54",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1115": [
+     {
+      "linea": "11",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1115_VEN.jpg",
+      "inizio": "22:36",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "06:30",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1151": [
+     {
+      "linea": "11",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1151_VEN.jpg",
+      "inizio": "04:05",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "11:25",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1152": [
+     {
+      "linea": "11",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1152_VEN.jpg",
+      "inizio": "10:15",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "18:10",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1153": [
+     {
+      "linea": "11",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1153_VEN.jpg",
+      "inizio": "17:06",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "00:10",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1154": [
+     {
+      "linea": "11",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1154_VEN.jpg",
+      "inizio": "23:00",
+      "luogoInizio": "C.PELLESTR.",
+      "fine": "06:04",
+      "luogoFine": "C.PELLESTR."
+     }
+    ],
+    "1161": [
+     {
+      "linea": "11",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1161_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "11:04",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1163": [
+     {
+      "linea": "11",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1163_VEN.jpg",
+      "inizio": "10:40",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "16:54",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1164": [
+     {
+      "linea": "11",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1164_VEN.jpg",
+      "inizio": "16:40",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "22:54",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1165": [
+     {
+      "linea": "11",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1165_VEN.jpg",
+      "inizio": "22:36",
+      "luogoInizio": "CHIOGGIA",
+      "fine": "06:30",
+      "luogoFine": "CHIOGGIA"
+     }
+    ],
+    "1211": [
+     {
+      "linea": "12",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1211_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "12:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1212": [
+     {
+      "linea": "12",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1212_VEN.jpg",
+      "inizio": "04:25",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:45",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1213": [
+     {
+      "linea": "12",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1213_VEN.jpg",
+      "inizio": "06:30",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "13:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1214": [
+     {
+      "linea": "12",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1214_VEN.jpg",
+      "inizio": "07:20",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "14:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1215": [
+     {
+      "linea": "12",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1215_VEN.jpg",
+      "inizio": "10:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:05",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1216": [
+     {
+      "linea": "12",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1216_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "23:15",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1217": [
+     {
+      "linea": "12",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1217_VEN.jpg",
+      "inizio": "14:20",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "22:05",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1218": [
+     {
+      "linea": "12",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1218_VEN.jpg",
+      "inizio": "18:01",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "00:45",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1219": [
+     {
+      "linea": "12",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1219_VEN.jpg",
+      "inizio": "13:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "20:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1221": [
+     {
+      "linea": "12",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1221_VEN.jpg",
+      "inizio": "12:00",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "18:05",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1222": [
+     {
+      "linea": "12",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1222_VEN.jpg",
+      "inizio": "09:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "16:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1223": [
+     {
+      "linea": "12",
+      "turno": 23,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1223_VEN.jpg",
+      "inizio": "12:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "18:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1261": [
+     {
+      "linea": "12",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1261_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "12:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1262": [
+     {
+      "linea": "12",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1262_VEN.jpg",
+      "inizio": "04:25",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:45",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1263": [
+     {
+      "linea": "12",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1263_VEN.jpg",
+      "inizio": "06:30",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "13:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1264": [
+     {
+      "linea": "12",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1264_VEN.jpg",
+      "inizio": "07:20",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "14:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1265": [
+     {
+      "linea": "12",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1265_VEN.jpg",
+      "inizio": "10:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:05",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1266": [
+     {
+      "linea": "12",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1266_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "23:15",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1267": [
+     {
+      "linea": "12",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1267_VEN.jpg",
+      "inizio": "14:20",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "22:05",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1268": [
+     {
+      "linea": "12",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1268_VEN.jpg",
+      "inizio": "18:01",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "00:45",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1269": [
+     {
+      "linea": "12",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1269_VEN.jpg",
+      "inizio": "13:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "20:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1271": [
+     {
+      "linea": "12",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1271_VEN.jpg",
+      "inizio": "12:00",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "18:05",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1272": [
+     {
+      "linea": "12",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1272_VEN.jpg",
+      "inizio": "09:50",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "16:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1273": [
+     {
+      "linea": "12",
+      "turno": 23,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1273_VEN.jpg",
+      "inizio": "12:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "18:25",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "1301": [
+     {
+      "linea": "13",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1301_VEN.jpg",
+      "inizio": "04:49",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:53",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1302": [
+     {
+      "linea": "13",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1302_VEN.jpg",
+      "inizio": "05:49",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "12:53",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1303": [
+     {
+      "linea": "13",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1303_VEN.jpg",
+      "inizio": "15:39",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "22:43",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1304": [
+     {
+      "linea": "13",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1304_VEN.jpg",
+      "inizio": "14:37",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "21:43",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1351": [
+     {
+      "linea": "13",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1351_VEN.jpg",
+      "inizio": "04:49",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:53",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1352": [
+     {
+      "linea": "13",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1352_VEN.jpg",
+      "inizio": "05:49",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "12:53",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1353": [
+     {
+      "linea": "13",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1353_VEN.jpg",
+      "inizio": "15:39",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "22:43",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1354": [
+     {
+      "linea": "13",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1354_VEN.jpg",
+      "inizio": "14:37",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "21:43",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "1410": [
+     {
+      "linea": "14",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1410_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "PIETA'",
+      "fine": "05:34",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1411": [
+     {
+      "linea": "14",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1411_VEN.jpg",
+      "inizio": "05:10",
+      "luogoInizio": "PIETA'",
+      "fine": "12:25",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1412": [
+     {
+      "linea": "14",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1412_VEN.jpg",
+      "inizio": "06:18",
+      "luogoInizio": "PIETA'",
+      "fine": "13:21",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1418": [
+     {
+      "linea": "14",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1418_VEN.jpg",
+      "inizio": "06:51",
+      "luogoInizio": "PIETA'",
+      "fine": "13:55",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1419": [
+     {
+      "linea": "14",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1419_VEN.jpg",
+      "inizio": "12:41",
+      "luogoInizio": "PIETA'",
+      "fine": "19:45",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1421": [
+     {
+      "linea": "14",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1421_VEN.jpg",
+      "inizio": "15:59",
+      "luogoInizio": "PIETA'",
+      "fine": "23:02",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1460": [
+     {
+      "linea": "14",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1460_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "PIETA'",
+      "fine": "05:34",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1461": [
+     {
+      "linea": "14",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1461_VEN.jpg",
+      "inizio": "05:10",
+      "luogoInizio": "PIETA'",
+      "fine": "12:25",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1462": [
+     {
+      "linea": "14",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1462_VEN.jpg",
+      "inizio": "06:18",
+      "luogoInizio": "PIETA'",
+      "fine": "13:21",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1468": [
+     {
+      "linea": "14",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1468_VEN.jpg",
+      "inizio": "06:51",
+      "luogoInizio": "PIETA'",
+      "fine": "13:55",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1469": [
+     {
+      "linea": "14",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1469_VEN.jpg",
+      "inizio": "12:41",
+      "luogoInizio": "PIETA'",
+      "fine": "19:45",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1471": [
+     {
+      "linea": "14",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1471_VEN.jpg",
+      "inizio": "15:59",
+      "luogoInizio": "PIETA'",
+      "fine": "23:02",
+      "luogoFine": "PIETA'"
+     }
+    ],
+    "1701": [
+     {
+      "linea": "17",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1701_VEN.jpg",
+      "inizio": "06:55",
+      "luogoInizio": "DEP.S.NICOLO'",
+      "fine": "13:57",
+      "luogoFine": "DEP.S.NICOLO'"
+     }
+    ],
+    "1702": [
+     {
+      "linea": "17",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1702_VEN.jpg",
+      "inizio": "06:37",
+      "luogoInizio": "TRONCHETTO",
+      "fine": "14:00",
+      "luogoFine": "TRONCHETTO"
+     }
+    ],
+    "1703": [
+     {
+      "linea": "17",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1703_VEN.jpg",
+      "inizio": "13:55",
+      "luogoInizio": "S.NICOLO'",
+      "fine": "21:00",
+      "luogoFine": "DEP.S.NICOLO'"
+     }
+    ],
+    "1704": [
+     {
+      "linea": "17",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1704_VEN.jpg",
+      "inizio": "13:55",
+      "luogoInizio": "TRONCHETTO",
+      "fine": "21:03",
+      "luogoFine": "TRONCHETTO"
+     }
+    ],
+    "1751": [
+     {
+      "linea": "17",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1751_VEN.jpg",
+      "inizio": "06:55",
+      "luogoInizio": "DEP.S.NICOLO'",
+      "fine": "13:57",
+      "luogoFine": "DEP.S.NICOLO'"
+     }
+    ],
+    "1752": [
+     {
+      "linea": "17",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1752_VEN.jpg",
+      "inizio": "06:37",
+      "luogoInizio": "TRONCHETTO",
+      "fine": "14:00",
+      "luogoFine": "TRONCHETTO"
+     }
+    ],
+    "1753": [
+     {
+      "linea": "17",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1753_VEN.jpg",
+      "inizio": "13:55",
+      "luogoInizio": "S.NICOLO'",
+      "fine": "21:00",
+      "luogoFine": "DEP.S.NICOLO'"
+     }
+    ],
+    "1754": [
+     {
+      "linea": "17",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1754_VEN.jpg",
+      "inizio": "13:55",
+      "luogoInizio": "TRONCHETTO",
+      "fine": "21:03",
+      "luogoFine": "TRONCHETTO"
+     }
+    ],
+    "1C01": [
+     {
+      "linea": "1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C01_VEN.jpg",
+      "inizio": "11:43",
+      "luogoInizio": "S.TOMA'",
+      "fine": "18:07",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B01": [
+     {
+      "linea": "1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B01_VEN.jpg",
+      "inizio": "11:43",
+      "luogoInizio": "S.TOMA'",
+      "fine": "18:07",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C02": [
+     {
+      "linea": "1",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C02_VEN.jpg",
+      "inizio": "04:55",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "12:05",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1B02": [
+     {
+      "linea": "1",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B02_VEN.jpg",
+      "inizio": "04:55",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "12:05",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1C03": [
+     {
+      "linea": "1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C03_VEN.jpg",
+      "inizio": "13:51",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:32",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1B03": [
+     {
+      "linea": "1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B03_VEN.jpg",
+      "inizio": "13:51",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:32",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1C04": [
+     {
+      "linea": "1",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C04_VEN.jpg",
+      "inizio": "07:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "14:08",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B04": [
+     {
+      "linea": "1",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B04_VEN.jpg",
+      "inizio": "07:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "14:08",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C05": [
+     {
+      "linea": "1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C05_VEN.jpg",
+      "inizio": "14:03",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:59",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B05": [
+     {
+      "linea": "1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B05_VEN.jpg",
+      "inizio": "14:03",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:59",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1C06": [
+     {
+      "linea": "1",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C06_VEN.jpg",
+      "inizio": "04:41",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:18",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B06": [
+     {
+      "linea": "1",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B06_VEN.jpg",
+      "inizio": "04:41",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:18",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C07": [
+     {
+      "linea": "1",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C07_VEN.jpg",
+      "inizio": "06:58",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "14:00",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B07": [
+     {
+      "linea": "1",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B07_VEN.jpg",
+      "inizio": "06:58",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "14:00",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C08": [
+     {
+      "linea": "1",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C08_VEN.jpg",
+      "inizio": "09:51",
+      "luogoInizio": "S.TOMA'",
+      "fine": "17:00",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B08": [
+     {
+      "linea": "1",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B08_VEN.jpg",
+      "inizio": "09:51",
+      "luogoInizio": "S.TOMA'",
+      "fine": "17:00",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C09": [
+     {
+      "linea": "1",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C09_VEN.jpg",
+      "inizio": "13:06",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:11",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B09": [
+     {
+      "linea": "1",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B09_VEN.jpg",
+      "inizio": "13:06",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:11",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C10": [
+     {
+      "linea": "1",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C10_VEN.jpg",
+      "inizio": "13:31",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:29",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1B10": [
+     {
+      "linea": "1",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B10_VEN.jpg",
+      "inizio": "13:31",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:29",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1C11": [
+     {
+      "linea": "1",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C11_VEN.jpg",
+      "inizio": "17:38",
+      "luogoInizio": "P.ROMA",
+      "fine": "00:02",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B11": [
+     {
+      "linea": "1",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B11_VEN.jpg",
+      "inizio": "17:38",
+      "luogoInizio": "P.ROMA",
+      "fine": "00:02",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1C12": [
+     {
+      "linea": "1",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C12_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:34",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B12": [
+     {
+      "linea": "1",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B12_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:34",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C13": [
+     {
+      "linea": "1",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C13_VEN.jpg",
+      "inizio": "06:10",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "13:14",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "1B13": [
+     {
+      "linea": "1",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B13_VEN.jpg",
+      "inizio": "06:10",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "13:14",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "1C14": [
+     {
+      "linea": "1",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C14_VEN.jpg",
+      "inizio": "06:54",
+      "luogoInizio": "P.ROMA",
+      "fine": "13:54",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B14": [
+     {
+      "linea": "1",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B14_VEN.jpg",
+      "inizio": "06:54",
+      "luogoInizio": "P.ROMA",
+      "fine": "13:54",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C15": [
+     {
+      "linea": "1",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C15_VEN.jpg",
+      "inizio": "15:37",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "22:01",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1B15": [
+     {
+      "linea": "1",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B15_VEN.jpg",
+      "inizio": "15:37",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "22:01",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1C16": [
+     {
+      "linea": "1",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C16_VEN.jpg",
+      "inizio": "05:34",
+      "luogoInizio": "P.ROMA",
+      "fine": "12:47",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B16": [
+     {
+      "linea": "1",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B16_VEN.jpg",
+      "inizio": "05:34",
+      "luogoInizio": "P.ROMA",
+      "fine": "12:47",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C17": [
+     {
+      "linea": "1",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C17_VEN.jpg",
+      "inizio": "12:36",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "19:38",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "1B17": [
+     {
+      "linea": "1",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B17_VEN.jpg",
+      "inizio": "12:36",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "19:38",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "1C18": [
+     {
+      "linea": "1",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C18_VEN.jpg",
+      "inizio": "19:19",
+      "luogoInizio": "S.TOMA'",
+      "fine": "01:43",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B18": [
+     {
+      "linea": "1",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B18_VEN.jpg",
+      "inizio": "19:19",
+      "luogoInizio": "S.TOMA'",
+      "fine": "01:43",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1C19": [
+     {
+      "linea": "1",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C19_VEN.jpg",
+      "inizio": "18:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "01:15",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B19": [
+     {
+      "linea": "1",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B19_VEN.jpg",
+      "inizio": "18:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "01:15",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1C20": [
+     {
+      "linea": "1",
+      "turno": 20,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C20_VEN.jpg",
+      "inizio": "09:36",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "16:38",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1B20": [
+     {
+      "linea": "1",
+      "turno": 20,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B20_VEN.jpg",
+      "inizio": "09:36",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "16:38",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1C21": [
+     {
+      "linea": "1",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C21_VEN.jpg",
+      "inizio": "05:08",
+      "luogoInizio": "S.TOMA'",
+      "fine": "12:06",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B21": [
+     {
+      "linea": "1",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B21_VEN.jpg",
+      "inizio": "05:08",
+      "luogoInizio": "S.TOMA'",
+      "fine": "12:06",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C22": [
+     {
+      "linea": "1",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C22_VEN.jpg",
+      "inizio": "05:47",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:12",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B22": [
+     {
+      "linea": "1",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B22_VEN.jpg",
+      "inizio": "05:47",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:12",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C23": [
+     {
+      "linea": "1",
+      "turno": 23,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C23_VEN.jpg",
+      "inizio": "15:51",
+      "luogoInizio": "P.ROMA",
+      "fine": "22:15",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B23": [
+     {
+      "linea": "1",
+      "turno": 23,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B23_VEN.jpg",
+      "inizio": "15:51",
+      "luogoInizio": "P.ROMA",
+      "fine": "22:15",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C24": [
+     {
+      "linea": "1",
+      "turno": 24,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C24_VEN.jpg",
+      "inizio": "12:07",
+      "luogoInizio": "S.TOMA'",
+      "fine": "18:42",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B24": [
+     {
+      "linea": "1",
+      "turno": 24,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B24_VEN.jpg",
+      "inizio": "12:07",
+      "luogoInizio": "S.TOMA'",
+      "fine": "18:42",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C25": [
+     {
+      "linea": "1",
+      "turno": 25,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C25_VEN.jpg",
+      "inizio": "18:00",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "00:45",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1B25": [
+     {
+      "linea": "1",
+      "turno": 25,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B25_VEN.jpg",
+      "inizio": "18:00",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "00:45",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1C26": [
+     {
+      "linea": "1",
+      "turno": 26,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C26_VEN.jpg",
+      "inizio": "04:56",
+      "luogoInizio": "P.ROMA",
+      "fine": "11:20",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B26": [
+     {
+      "linea": "1",
+      "turno": 26,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B26_VEN.jpg",
+      "inizio": "04:56",
+      "luogoInizio": "P.ROMA",
+      "fine": "11:20",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C27": [
+     {
+      "linea": "1",
+      "turno": 27,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C27_VEN.jpg",
+      "inizio": "11:24",
+      "luogoInizio": "P.ROMA",
+      "fine": "17:48",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B27": [
+     {
+      "linea": "1",
+      "turno": 27,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B27_VEN.jpg",
+      "inizio": "11:24",
+      "luogoInizio": "P.ROMA",
+      "fine": "17:48",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C28": [
+     {
+      "linea": "1",
+      "turno": 28,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C28_VEN.jpg",
+      "inizio": "04:00",
+      "luogoInizio": "P.ROMA",
+      "fine": "10:24",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B28": [
+     {
+      "linea": "1",
+      "turno": 28,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B28_VEN.jpg",
+      "inizio": "04:00",
+      "luogoInizio": "P.ROMA",
+      "fine": "10:24",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C29": [
+     {
+      "linea": "1",
+      "turno": 29,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C29_VEN.jpg",
+      "inizio": "18:31",
+      "luogoInizio": "S.TOMA'",
+      "fine": "01:32",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B29": [
+     {
+      "linea": "1",
+      "turno": 29,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B29_VEN.jpg",
+      "inizio": "18:31",
+      "luogoInizio": "S.TOMA'",
+      "fine": "01:32",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1C30": [
+     {
+      "linea": "1",
+      "turno": 30,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C30_VEN.jpg",
+      "inizio": "05:01",
+      "luogoInizio": "S.TOMA'",
+      "fine": "11:25",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1B30": [
+     {
+      "linea": "1",
+      "turno": 30,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B30_VEN.jpg",
+      "inizio": "05:01",
+      "luogoInizio": "S.TOMA'",
+      "fine": "11:25",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "1C31": [
+     {
+      "linea": "1",
+      "turno": 31,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C31_VEN.jpg",
+      "inizio": "13:10",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:21",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B31": [
+     {
+      "linea": "1",
+      "turno": 31,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B31_VEN.jpg",
+      "inizio": "13:10",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:21",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1C32": [
+     {
+      "linea": "1",
+      "turno": 32,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C32_VEN.jpg",
+      "inizio": "11:15",
+      "luogoInizio": "S.TOMA'",
+      "fine": "18:36",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B32": [
+     {
+      "linea": "1",
+      "turno": 32,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B32_VEN.jpg",
+      "inizio": "11:15",
+      "luogoInizio": "S.TOMA'",
+      "fine": "18:36",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C33": [
+     {
+      "linea": "1",
+      "turno": 33,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C33_VEN.jpg",
+      "inizio": "06:16",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:36",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B33": [
+     {
+      "linea": "1",
+      "turno": 33,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B33_VEN.jpg",
+      "inizio": "06:16",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:36",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C34": [
+     {
+      "linea": "1",
+      "turno": 34,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C34_VEN.jpg",
+      "inizio": "04:54",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "11:48",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B34": [
+     {
+      "linea": "1",
+      "turno": 34,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B34_VEN.jpg",
+      "inizio": "04:54",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "11:48",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C35": [
+     {
+      "linea": "1",
+      "turno": 35,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C35_VEN.jpg",
+      "inizio": "11:00",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "18:14",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1B35": [
+     {
+      "linea": "1",
+      "turno": 35,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B35_VEN.jpg",
+      "inizio": "11:00",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "18:14",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1C36": [
+     {
+      "linea": "1",
+      "turno": 36,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C36_VEN.jpg",
+      "inizio": "05:58",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "12:41",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1B36": [
+     {
+      "linea": "1",
+      "turno": 36,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B36_VEN.jpg",
+      "inizio": "05:58",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "12:41",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "1C37": [
+     {
+      "linea": "1",
+      "turno": 37,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C37_VEN.jpg",
+      "inizio": "13:07",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:22",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1B37": [
+     {
+      "linea": "1",
+      "turno": 37,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B37_VEN.jpg",
+      "inizio": "13:07",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:22",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "1C38": [
+     {
+      "linea": "1",
+      "turno": 38,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C38_VEN.jpg",
+      "inizio": "05:48",
+      "luogoInizio": "P.ROMA",
+      "fine": "12:12",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1B38": [
+     {
+      "linea": "1",
+      "turno": 38,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B38_VEN.jpg",
+      "inizio": "05:48",
+      "luogoInizio": "P.ROMA",
+      "fine": "12:12",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "1C39": [
+     {
+      "linea": "1",
+      "turno": 39,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1C39_VEN.jpg",
+      "inizio": "13:55",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:38",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "1B39": [
+     {
+      "linea": "1",
+      "turno": 39,
+      "giorni": [
+       "ven"
+      ],
+      "img": "1B39_VEN.jpg",
+      "inizio": "13:55",
+      "luogoInizio": "S.TOMA'",
+      "fine": "20:38",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "4P01": [
+     {
+      "linea": "4.1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P01_VEN.jpg",
+      "inizio": "04:42",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:46",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4B01": [
+     {
+      "linea": "4.1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B01_VEN.jpg",
+      "inizio": "04:42",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:46",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4P02": [
+     {
+      "linea": "4.1",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P02_VEN.jpg",
+      "inizio": "06:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "13:56",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4B02": [
+     {
+      "linea": "4.1",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B02_VEN.jpg",
+      "inizio": "06:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "13:56",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4P03": [
+     {
+      "linea": "4.1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P03_VEN.jpg",
+      "inizio": "08:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "15:56",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4B03": [
+     {
+      "linea": "4.1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B03_VEN.jpg",
+      "inizio": "08:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "15:56",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4P04": [
+     {
+      "linea": "4.1",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P04_VEN.jpg",
+      "inizio": "14:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "21:56",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4B04": [
+     {
+      "linea": "4.1",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B04_VEN.jpg",
+      "inizio": "14:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "21:56",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4P05": [
+     {
+      "linea": "4.1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P05_VEN.jpg",
+      "inizio": "12:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "19:36",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4B05": [
+     {
+      "linea": "4.1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B05_VEN.jpg",
+      "inizio": "12:51",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "19:36",
+      "luogoFine": "F.TE NOVE"
+     }
+    ],
+    "4P06": [
+     {
+      "linea": "4.1",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P06_VEN.jpg",
+      "inizio": "16:40",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "23:44",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "4B06": [
+     {
+      "linea": "4.1",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B06_VEN.jpg",
+      "inizio": "16:40",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "23:44",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "4P07": [
+     {
+      "linea": "4.1",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4P07_VEN.jpg",
+      "inizio": "17:31",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "00:04",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "4B07": [
+     {
+      "linea": "4.1",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "4B07_VEN.jpg",
+      "inizio": "17:31",
+      "luogoInizio": "F.TE NOVE",
+      "fine": "00:04",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "5P01": [
+     {
+      "linea": "5.1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P01_VEN.jpg",
+      "inizio": "06:05",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:20",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5B01": [
+     {
+      "linea": "5.1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B01_VEN.jpg",
+      "inizio": "06:05",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:20",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5P02": [
+     {
+      "linea": "5.1",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P02_VEN.jpg",
+      "inizio": "06:35",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:50",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5B02": [
+     {
+      "linea": "5.1",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B02_VEN.jpg",
+      "inizio": "06:35",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:50",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5P03": [
+     {
+      "linea": "5.1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P03_VEN.jpg",
+      "inizio": "07:05",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "14:20",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5B03": [
+     {
+      "linea": "5.1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B03_VEN.jpg",
+      "inizio": "07:05",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "14:20",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5P04": [
+     {
+      "linea": "5.1",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P04_VEN.jpg",
+      "inizio": "06:17",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:21",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5B04": [
+     {
+      "linea": "5.1",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B04_VEN.jpg",
+      "inizio": "06:17",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:21",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5P05": [
+     {
+      "linea": "5.1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P05_VEN.jpg",
+      "inizio": "06:47",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:51",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5B05": [
+     {
+      "linea": "5.1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B05_VEN.jpg",
+      "inizio": "06:47",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "13:51",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5P06": [
+     {
+      "linea": "5.1",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P06_VEN.jpg",
+      "inizio": "07:17",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "14:42",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5B06": [
+     {
+      "linea": "5.1",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B06_VEN.jpg",
+      "inizio": "07:17",
+      "luogoInizio": "DEP.S.ELENA",
+      "fine": "14:42",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5P07": [
+     {
+      "linea": "5.1",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P07_VEN.jpg",
+      "inizio": "07:42",
+      "luogoInizio": "LIDO",
+      "fine": "14:57",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5B07": [
+     {
+      "linea": "5.1",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B07_VEN.jpg",
+      "inizio": "07:42",
+      "luogoInizio": "LIDO",
+      "fine": "14:57",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5P08": [
+     {
+      "linea": "5.1",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P08_VEN.jpg",
+      "inizio": "13:24",
+      "luogoInizio": "LIDO",
+      "fine": "20:39",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5B08": [
+     {
+      "linea": "5.1",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B08_VEN.jpg",
+      "inizio": "13:24",
+      "luogoInizio": "LIDO",
+      "fine": "20:39",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5P09": [
+     {
+      "linea": "5.1",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P09_VEN.jpg",
+      "inizio": "14:03",
+      "luogoInizio": "LIDO",
+      "fine": "20:27",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5B09": [
+     {
+      "linea": "5.1",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B09_VEN.jpg",
+      "inizio": "14:03",
+      "luogoInizio": "LIDO",
+      "fine": "20:27",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5P10": [
+     {
+      "linea": "5.1",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P10_VEN.jpg",
+      "inizio": "13:38",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "20:57",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5B10": [
+     {
+      "linea": "5.1",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B10_VEN.jpg",
+      "inizio": "13:38",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "20:57",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5P11": [
+     {
+      "linea": "5.1",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P11_VEN.jpg",
+      "inizio": "13:56",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "21:09",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5B11": [
+     {
+      "linea": "5.1",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B11_VEN.jpg",
+      "inizio": "13:56",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "21:09",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5P12": [
+     {
+      "linea": "5.1",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P12_VEN.jpg",
+      "inizio": "14:12",
+      "luogoInizio": "LIDO",
+      "fine": "21:27",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5B12": [
+     {
+      "linea": "5.1",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B12_VEN.jpg",
+      "inizio": "14:12",
+      "luogoInizio": "LIDO",
+      "fine": "21:27",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5P13": [
+     {
+      "linea": "5.1",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P13_VEN.jpg",
+      "inizio": "14:24",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "21:30",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5B13": [
+     {
+      "linea": "5.1",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B13_VEN.jpg",
+      "inizio": "14:24",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "21:30",
+      "luogoFine": "DEP.S.ELENA"
+     }
+    ],
+    "5P14": [
+     {
+      "linea": "5.1",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P14_VEN.jpg",
+      "inizio": "13:16",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "20:33",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5B14": [
+     {
+      "linea": "5.1",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B14_VEN.jpg",
+      "inizio": "13:16",
+      "luogoInizio": "S.ZACCARIA",
+      "fine": "20:33",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5P15": [
+     {
+      "linea": "5.1",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P15_VEN.jpg",
+      "inizio": "12:12",
+      "luogoInizio": "LIDO",
+      "fine": "19:37",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5B15": [
+     {
+      "linea": "5.1",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B15_VEN.jpg",
+      "inizio": "12:12",
+      "luogoInizio": "LIDO",
+      "fine": "19:37",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5P16": [
+     {
+      "linea": "5.1",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P16_VEN.jpg",
+      "inizio": "12:34",
+      "luogoInizio": "LIDO",
+      "fine": "19:59",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5B16": [
+     {
+      "linea": "5.1",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B16_VEN.jpg",
+      "inizio": "12:34",
+      "luogoInizio": "LIDO",
+      "fine": "19:59",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "5P17": [
+     {
+      "linea": "5.1",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5P17_VEN.jpg",
+      "inizio": "06:56",
+      "luogoInizio": "LIDO",
+      "fine": "14:21",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "5B17": [
+     {
+      "linea": "5.1",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "5B17_VEN.jpg",
+      "inizio": "06:56",
+      "luogoInizio": "LIDO",
+      "fine": "14:21",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "AG01": [
+     {
+      "linea": "AG",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AG01_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "P.ROMA",
+      "fine": "13:54",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "AG51": [
+     {
+      "linea": "AG",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AG51_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "P.ROMA",
+      "fine": "13:54",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C01": [
+     {
+      "linea": "2",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C01_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "05:34",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B01": [
+     {
+      "linea": "2",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B01_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "05:34",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C02": [
+     {
+      "linea": "2",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C02_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "05:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B02": [
+     {
+      "linea": "2",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B02_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "05:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C03": [
+     {
+      "linea": "2",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C03_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B03": [
+     {
+      "linea": "2",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B03_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C04": [
+     {
+      "linea": "2",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C04_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "05:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B04": [
+     {
+      "linea": "2",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B04_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "05:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C05": [
+     {
+      "linea": "2",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C05_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:34",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "2B05": [
+     {
+      "linea": "2",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B05_VEN.jpg",
+      "inizio": "22:30",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:34",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "2C06": [
+     {
+      "linea": "2",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C06_VEN.jpg",
+      "inizio": "04:30",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "11:34",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B06": [
+     {
+      "linea": "2",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B06_VEN.jpg",
+      "inizio": "04:30",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "11:34",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C07": [
+     {
+      "linea": "2",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C07_VEN.jpg",
+      "inizio": "05:00",
+      "luogoInizio": "M.V.E.",
+      "fine": "11:24",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B07": [
+     {
+      "linea": "2",
+      "turno": 7,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B07_VEN.jpg",
+      "inizio": "05:00",
+      "luogoInizio": "M.V.E.",
+      "fine": "11:24",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C08": [
+     {
+      "linea": "2",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C08_VEN.jpg",
+      "inizio": "05:25",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "11:49",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B08": [
+     {
+      "linea": "2",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B08_VEN.jpg",
+      "inizio": "05:25",
+      "luogoInizio": "DEP. ARSENALE",
+      "fine": "11:49",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C09": [
+     {
+      "linea": "2",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C09_VEN.jpg",
+      "inizio": "19:23",
+      "luogoInizio": "M.V.E.",
+      "fine": "02:27",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "2B09": [
+     {
+      "linea": "2",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B09_VEN.jpg",
+      "inizio": "19:23",
+      "luogoInizio": "M.V.E.",
+      "fine": "02:27",
+      "luogoFine": "S.ZACCARIA"
+     }
+    ],
+    "2C10": [
+     {
+      "linea": "2",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C10_VEN.jpg",
+      "inizio": "13:27",
+      "luogoInizio": "M.V.E.",
+      "fine": "20:46",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "2B10": [
+     {
+      "linea": "2",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B10_VEN.jpg",
+      "inizio": "13:27",
+      "luogoInizio": "M.V.E.",
+      "fine": "20:46",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "2C11": [
+     {
+      "linea": "2",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C11_VEN.jpg",
+      "inizio": "13:17",
+      "luogoInizio": "M.V.E.",
+      "fine": "19:49",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B11": [
+     {
+      "linea": "2",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B11_VEN.jpg",
+      "inizio": "13:17",
+      "luogoInizio": "M.V.E.",
+      "fine": "19:49",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C12": [
+     {
+      "linea": "2",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C12_VEN.jpg",
+      "inizio": "12:58",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:02",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B12": [
+     {
+      "linea": "2",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B12_VEN.jpg",
+      "inizio": "12:58",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:02",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C13": [
+     {
+      "linea": "2",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C13_VEN.jpg",
+      "inizio": "17:50",
+      "luogoInizio": "P.ROMA",
+      "fine": "00:54",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B13": [
+     {
+      "linea": "2",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B13_VEN.jpg",
+      "inizio": "17:50",
+      "luogoInizio": "P.ROMA",
+      "fine": "00:54",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C14": [
+     {
+      "linea": "2",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C14_VEN.jpg",
+      "inizio": "06:13",
+      "luogoInizio": "M.V.E.",
+      "fine": "13:17",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B14": [
+     {
+      "linea": "2",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B14_VEN.jpg",
+      "inizio": "06:13",
+      "luogoInizio": "M.V.E.",
+      "fine": "13:17",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C15": [
+     {
+      "linea": "2",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C15_VEN.jpg",
+      "inizio": "12:49",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:14",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B15": [
+     {
+      "linea": "2",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B15_VEN.jpg",
+      "inizio": "12:49",
+      "luogoInizio": "P.ROMA",
+      "fine": "20:14",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C16": [
+     {
+      "linea": "2",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C16_VEN.jpg",
+      "inizio": "06:20",
+      "luogoInizio": "M.V.E.",
+      "fine": "13:13",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B16": [
+     {
+      "linea": "2",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B16_VEN.jpg",
+      "inizio": "06:20",
+      "luogoInizio": "M.V.E.",
+      "fine": "13:13",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C17": [
+     {
+      "linea": "2",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C17_VEN.jpg",
+      "inizio": "07:34",
+      "luogoInizio": "P.ROMA",
+      "fine": "14:59",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B17": [
+     {
+      "linea": "2",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B17_VEN.jpg",
+      "inizio": "07:34",
+      "luogoInizio": "P.ROMA",
+      "fine": "14:59",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C18": [
+     {
+      "linea": "2",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C18_VEN.jpg",
+      "inizio": "04:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "10:24",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B18": [
+     {
+      "linea": "2",
+      "turno": 18,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B18_VEN.jpg",
+      "inizio": "04:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "10:24",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C19": [
+     {
+      "linea": "2",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C19_VEN.jpg",
+      "inizio": "04:11",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "10:35",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B19": [
+     {
+      "linea": "2",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B19_VEN.jpg",
+      "inizio": "04:11",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "10:35",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C20": [
+     {
+      "linea": "2",
+      "turno": 20,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C20_VEN.jpg",
+      "inizio": "05:09",
+      "luogoInizio": "P.ROMA",
+      "fine": "12:23",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B20": [
+     {
+      "linea": "2",
+      "turno": 20,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B20_VEN.jpg",
+      "inizio": "05:09",
+      "luogoInizio": "P.ROMA",
+      "fine": "12:23",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C21": [
+     {
+      "linea": "2",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C21_VEN.jpg",
+      "inizio": "12:37",
+      "luogoInizio": "P.ROMA",
+      "fine": "19:48",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "2B21": [
+     {
+      "linea": "2",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B21_VEN.jpg",
+      "inizio": "12:37",
+      "luogoInizio": "P.ROMA",
+      "fine": "19:48",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "2C22": [
+     {
+      "linea": "2",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C22_VEN.jpg",
+      "inizio": "06:45",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:35",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B22": [
+     {
+      "linea": "2",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B22_VEN.jpg",
+      "inizio": "06:45",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:35",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C23": [
+     {
+      "linea": "2",
+      "turno": 23,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C23_VEN.jpg",
+      "inizio": "10:59",
+      "luogoInizio": "P.ROMA",
+      "fine": "17:23",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B23": [
+     {
+      "linea": "2",
+      "turno": 23,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B23_VEN.jpg",
+      "inizio": "10:59",
+      "luogoInizio": "P.ROMA",
+      "fine": "17:23",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C24": [
+     {
+      "linea": "2",
+      "turno": 24,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C24_VEN.jpg",
+      "inizio": "15:56",
+      "luogoInizio": "M.V.E.",
+      "fine": "22:39",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B24": [
+     {
+      "linea": "2",
+      "turno": 24,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B24_VEN.jpg",
+      "inizio": "15:56",
+      "luogoInizio": "M.V.E.",
+      "fine": "22:39",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C25": [
+     {
+      "linea": "2",
+      "turno": 25,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C25_VEN.jpg",
+      "inizio": "18:31",
+      "luogoInizio": "P.ROMA",
+      "fine": "01:35",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "2B25": [
+     {
+      "linea": "2",
+      "turno": 25,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B25_VEN.jpg",
+      "inizio": "18:31",
+      "luogoInizio": "P.ROMA",
+      "fine": "01:35",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "2C26": [
+     {
+      "linea": "2",
+      "turno": 26,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C26_VEN.jpg",
+      "inizio": "14:45",
+      "luogoInizio": "P.ROMA",
+      "fine": "21:09",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B26": [
+     {
+      "linea": "2",
+      "turno": 26,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B26_VEN.jpg",
+      "inizio": "14:45",
+      "luogoInizio": "P.ROMA",
+      "fine": "21:09",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C27": [
+     {
+      "linea": "2",
+      "turno": 27,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C27_VEN.jpg",
+      "inizio": "11:44",
+      "luogoInizio": "M.V.E.",
+      "fine": "18:37",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2B27": [
+     {
+      "linea": "2",
+      "turno": 27,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B27_VEN.jpg",
+      "inizio": "11:44",
+      "luogoInizio": "M.V.E.",
+      "fine": "18:37",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "2C28": [
+     {
+      "linea": "2",
+      "turno": 28,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C28_VEN.jpg",
+      "inizio": "06:02",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:09",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B28": [
+     {
+      "linea": "2",
+      "turno": 28,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B28_VEN.jpg",
+      "inizio": "06:02",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:09",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C29": [
+     {
+      "linea": "2",
+      "turno": 29,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C29_VEN.jpg",
+      "inizio": "09:49",
+      "luogoInizio": "P.ROMA",
+      "fine": "17:09",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B29": [
+     {
+      "linea": "2",
+      "turno": 29,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B29_VEN.jpg",
+      "inizio": "09:49",
+      "luogoInizio": "P.ROMA",
+      "fine": "17:09",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C30": [
+     {
+      "linea": "2",
+      "turno": 30,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C30_VEN.jpg",
+      "inizio": "12:56",
+      "luogoInizio": "M.V.E.",
+      "fine": "20:10",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "2B30": [
+     {
+      "linea": "2",
+      "turno": 30,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B30_VEN.jpg",
+      "inizio": "12:56",
+      "luogoInizio": "M.V.E.",
+      "fine": "20:10",
+      "luogoFine": "DEP. ARSENALE"
+     }
+    ],
+    "2C31": [
+     {
+      "linea": "2",
+      "turno": 31,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C31_VEN.jpg",
+      "inizio": "06:10",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:11",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2B31": [
+     {
+      "linea": "2",
+      "turno": 31,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B31_VEN.jpg",
+      "inizio": "06:10",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "13:11",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "2C32": [
+     {
+      "linea": "2",
+      "turno": 32,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2C32_VEN.jpg",
+      "inizio": "12:13",
+      "luogoInizio": "P.ROMA",
+      "fine": "19:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "2B32": [
+     {
+      "linea": "2",
+      "turno": 32,
+      "giorni": [
+       "ven"
+      ],
+      "img": "2B32_VEN.jpg",
+      "inizio": "12:13",
+      "luogoInizio": "P.ROMA",
+      "fine": "19:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "PT01": [
+     {
+      "linea": "PT",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PT01_VEN.jpg",
+      "inizio": "14:23",
+      "luogoInizio": "P.ROMA",
+      "fine": "19:24",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "PT51": [
+     {
+      "linea": "PT",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PT51_VEN.jpg",
+      "inizio": "14:23",
+      "luogoInizio": "P.ROMA",
+      "fine": "19:24",
+      "luogoFine": "S.TOMA'"
+     }
+    ],
+    "M101": [
+     {
+      "linea": "M1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M101_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:54",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M151": [
+     {
+      "linea": "M1",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M151_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:54",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M103": [
+     {
+      "linea": "M1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M103_VEN.jpg",
+      "inizio": "11:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "18:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M153": [
+     {
+      "linea": "M1",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M153_VEN.jpg",
+      "inizio": "11:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "18:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M105": [
+     {
+      "linea": "M1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M105_VEN.jpg",
+      "inizio": "17:35",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "00:39",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M155": [
+     {
+      "linea": "M1",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M155_VEN.jpg",
+      "inizio": "17:35",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "00:39",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M108": [
+     {
+      "linea": "M1",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M108_VEN.jpg",
+      "inizio": "11:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "18:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M158": [
+     {
+      "linea": "M1",
+      "turno": 8,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M158_VEN.jpg",
+      "inizio": "11:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "18:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M109": [
+     {
+      "linea": "M1",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M109_VEN.jpg",
+      "inizio": "17:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "00:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M159": [
+     {
+      "linea": "M1",
+      "turno": 9,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M159_VEN.jpg",
+      "inizio": "17:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "00:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M110": [
+     {
+      "linea": "M1",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M110_VEN.jpg",
+      "inizio": "16:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "23:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M160": [
+     {
+      "linea": "M1",
+      "turno": 10,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M160_VEN.jpg",
+      "inizio": "16:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "23:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M111": [
+     {
+      "linea": "M1",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M111_VEN.jpg",
+      "inizio": "22:36",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:40",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M161": [
+     {
+      "linea": "M1",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M161_VEN.jpg",
+      "inizio": "22:36",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:40",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M112": [
+     {
+      "linea": "M1",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M112_VEN.jpg",
+      "inizio": "22:50",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:54",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M162": [
+     {
+      "linea": "M1",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M162_VEN.jpg",
+      "inizio": "22:50",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:54",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M113": [
+     {
+      "linea": "M1",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M113_VEN.jpg",
+      "inizio": "04:10",
+      "luogoInizio": "M.V.E.",
+      "fine": "11:14",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "M163": [
+     {
+      "linea": "M1",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M163_VEN.jpg",
+      "inizio": "04:10",
+      "luogoInizio": "M.V.E.",
+      "fine": "11:14",
+      "luogoFine": "M.V.E."
+     }
+    ],
+    "M115": [
+     {
+      "linea": "M1",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M115_VEN.jpg",
+      "inizio": "17:44",
+      "luogoInizio": "P.ROMA",
+      "fine": "00:48",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "M165": [
+     {
+      "linea": "M1",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M165_VEN.jpg",
+      "inizio": "17:44",
+      "luogoInizio": "P.ROMA",
+      "fine": "00:48",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "M116": [
+     {
+      "linea": "M1",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M116_VEN.jpg",
+      "inizio": "18:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "01:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M166": [
+     {
+      "linea": "M1",
+      "turno": 16,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M166_VEN.jpg",
+      "inizio": "18:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "01:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M117": [
+     {
+      "linea": "M1",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M117_VEN.jpg",
+      "inizio": "04:10",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:14",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M167": [
+     {
+      "linea": "M1",
+      "turno": 17,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M167_VEN.jpg",
+      "inizio": "04:10",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:14",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "M121": [
+     {
+      "linea": "M1",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M121_VEN.jpg",
+      "inizio": "04:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "11:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "M171": [
+     {
+      "linea": "M1",
+      "turno": 21,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M171_VEN.jpg",
+      "inizio": "04:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "11:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "M122": [
+     {
+      "linea": "M1",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M122_VEN.jpg",
+      "inizio": "11:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "18:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "M172": [
+     {
+      "linea": "M1",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M172_VEN.jpg",
+      "inizio": "11:30",
+      "luogoInizio": "P.ROMA",
+      "fine": "18:34",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "M124": [
+     {
+      "linea": "M1",
+      "turno": 24,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M124_VEN.jpg",
+      "inizio": "13:00",
+      "luogoInizio": "LIDO",
+      "fine": "20:04",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "M174": [
+     {
+      "linea": "M1",
+      "turno": 24,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M174_VEN.jpg",
+      "inizio": "13:00",
+      "luogoInizio": "LIDO",
+      "fine": "20:04",
+      "luogoFine": "LIDO"
+     }
+    ],
+    "M201": [
+     {
+      "linea": "M2",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M201_VEN.jpg",
+      "inizio": "04:00",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:04",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M251": [
+     {
+      "linea": "M2",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M251_VEN.jpg",
+      "inizio": "04:00",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:04",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M202": [
+     {
+      "linea": "M2",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M202_VEN.jpg",
+      "inizio": "10:30",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M252": [
+     {
+      "linea": "M2",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M252_VEN.jpg",
+      "inizio": "10:30",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M203": [
+     {
+      "linea": "M2",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M203_VEN.jpg",
+      "inizio": "16:30",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "23:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M253": [
+     {
+      "linea": "M2",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M253_VEN.jpg",
+      "inizio": "16:30",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "23:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M204": [
+     {
+      "linea": "M2",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M204_VEN.jpg",
+      "inizio": "04:10",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:14",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M254": [
+     {
+      "linea": "M2",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M254_VEN.jpg",
+      "inizio": "04:10",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:14",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M205": [
+     {
+      "linea": "M2",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M205_VEN.jpg",
+      "inizio": "15:22",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "22:26",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M255": [
+     {
+      "linea": "M2",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M255_VEN.jpg",
+      "inizio": "15:22",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "22:26",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M206": [
+     {
+      "linea": "M2",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M206_VEN.jpg",
+      "inizio": "11:30",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "18:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "M256": [
+     {
+      "linea": "M2",
+      "turno": 6,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M256_VEN.jpg",
+      "inizio": "11:30",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "18:34",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "PO32": [
+     {
+      "linea": "PO",
+      "turno": 32,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PO32_VEN.jpg",
+      "inizio": "07:00",
+      "luogoInizio": "S.NICOLO'",
+      "fine": "14:04",
+      "luogoFine": "S.NICOLO'"
+     }
+    ],
+    "PO33": [
+     {
+      "linea": "PO",
+      "turno": 33,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PO33_VEN.jpg",
+      "inizio": "13:20",
+      "luogoInizio": "S.NICOLO'",
+      "fine": "20:24",
+      "luogoFine": "S.NICOLO'"
+     }
+    ],
+    "AD04": [
+     {
+      "linea": "AD",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD04_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AD54": [
+     {
+      "linea": "AD",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD54_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AD14": [
+     {
+      "linea": "AD",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD14_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AD64": [
+     {
+      "linea": "AD",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD64_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AD15": [
+     {
+      "linea": "AD",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD15_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AD65": [
+     {
+      "linea": "AD",
+      "turno": 15,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD65_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AD19": [
+     {
+      "linea": "AD",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD19_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "DEP. CHIOGGIA",
+      "fine": "11:54",
+      "luogoFine": "DEP. CHIOGGIA"
+     }
+    ],
+    "AD69": [
+     {
+      "linea": "AD",
+      "turno": 19,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AD69_VEN.jpg",
+      "inizio": "04:50",
+      "luogoInizio": "DEP. CHIOGGIA",
+      "fine": "11:54",
+      "luogoFine": "DEP. CHIOGGIA"
+     }
+    ],
+    "M304": [
+     {
+      "linea": "M3",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M304_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "CANTIERE",
+      "fine": "13:54",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "M354": [
+     {
+      "linea": "M3",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M354_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "CANTIERE",
+      "fine": "13:54",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "M305": [
+     {
+      "linea": "M3",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M305_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "CANTIERE",
+      "fine": "13:54",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "M355": [
+     {
+      "linea": "M3",
+      "turno": 5,
+      "giorni": [
+       "ven"
+      ],
+      "img": "M355_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "CANTIERE",
+      "fine": "13:54",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "PR20": [
+     {
+      "linea": "PR",
+      "turno": 20,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PR20_VEN.jpg",
+      "inizio": "21:00",
+      "luogoInizio": "CANTIERE",
+      "fine": "04:04",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "PR70": [
+     {
+      "linea": "PR",
+      "turno": 20,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PR70_VEN.jpg",
+      "inizio": "21:00",
+      "luogoInizio": "CANTIERE",
+      "fine": "04:04",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "PR50": [
+     {
+      "linea": "PR",
+      "turno": 50,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PR50_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "CANTIERE",
+      "fine": "13:54",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "PR100": [
+     {
+      "linea": "PR",
+      "turno": 50,
+      "giorni": [
+       "ven"
+      ],
+      "img": "PR100_VEN.jpg",
+      "inizio": "06:50",
+      "luogoInizio": "CANTIERE",
+      "fine": "13:54",
+      "luogoFine": "CANTIERE"
+     }
+    ],
+    "AT01": [
+     {
+      "linea": "AT",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT01_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT51": [
+     {
+      "linea": "AT",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT51_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT02": [
+     {
+      "linea": "AT",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT02_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "17:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT52": [
+     {
+      "linea": "AT",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT52_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "17:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT03": [
+     {
+      "linea": "AT",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT03_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "23:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT53": [
+     {
+      "linea": "AT",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT53_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "23:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT04": [
+     {
+      "linea": "AT",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT04_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT54": [
+     {
+      "linea": "AT",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT54_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT11": [
+     {
+      "linea": "AT",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT11_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT61": [
+     {
+      "linea": "AT",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT61_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "11:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT12": [
+     {
+      "linea": "AT",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT12_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "17:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT62": [
+     {
+      "linea": "AT",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT62_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "17:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT13": [
+     {
+      "linea": "AT",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT13_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "23:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT63": [
+     {
+      "linea": "AT",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT63_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "23:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT14": [
+     {
+      "linea": "AT",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT14_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AT64": [
+     {
+      "linea": "AT",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AT64_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "05:24",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AF01": [
+     {
+      "linea": "AF",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF01_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF51": [
+     {
+      "linea": "AF",
+      "turno": 1,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF51_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF02": [
+     {
+      "linea": "AF",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF02_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF52": [
+     {
+      "linea": "AF",
+      "turno": 2,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF52_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF03": [
+     {
+      "linea": "AF",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF03_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "23:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF53": [
+     {
+      "linea": "AF",
+      "turno": 3,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF53_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "23:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF04": [
+     {
+      "linea": "AF",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF04_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "05:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF54": [
+     {
+      "linea": "AF",
+      "turno": 4,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF54_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "05:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF11": [
+     {
+      "linea": "AF",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF11_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF61": [
+     {
+      "linea": "AF",
+      "turno": 11,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF61_VEN.jpg",
+      "inizio": "04:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "11:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF12": [
+     {
+      "linea": "AF",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF12_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF62": [
+     {
+      "linea": "AF",
+      "turno": 12,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF62_VEN.jpg",
+      "inizio": "10:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "17:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF13": [
+     {
+      "linea": "AF",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF13_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "23:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF63": [
+     {
+      "linea": "AF",
+      "turno": 13,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF63_VEN.jpg",
+      "inizio": "16:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "23:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF14": [
+     {
+      "linea": "AF",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF14_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "05:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AF64": [
+     {
+      "linea": "AF",
+      "turno": 14,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AF64_VEN.jpg",
+      "inizio": "22:20",
+      "luogoInizio": "DEP. F.TE NOVE",
+      "fine": "05:24",
+      "luogoFine": "DEP. F.TE NOVE"
+     }
+    ],
+    "AC22": [
+     {
+      "linea": "AC",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AC22_VEN.jpg",
+      "inizio": "13:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "20:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "AC72": [
+     {
+      "linea": "AC",
+      "turno": 22,
+      "giorni": [
+       "ven"
+      ],
+      "img": "AC72_VEN.jpg",
+      "inizio": "13:00",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "20:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ]
+   }
   }
  }
 }

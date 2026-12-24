@@ -1,0 +1,190 @@
+{
+  "11": {
+    "1115_GIO": [
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "22:40",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "22:45"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "22:45",
+        "arrivo_luogo": "PELLESTRINA",
+        "arrivo_ora": "23:10"
+      },
+      {
+        "partenza_luogo": "PELLESTRINA",
+        "partenza_ora": "23:15",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "23:40"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "23:45",
+        "arrivo_luogo": "PELLESTRINA",
+        "arrivo_ora": "0:10"
+      },
+      {
+        "partenza_luogo": "PELLESTRINA",
+        "partenza_ora": "0:15",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "0:40"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "0:45",
+        "arrivo_luogo": "PELLESTRINA",
+        "arrivo_ora": "1:10"
+      },
+      {
+        "partenza_luogo": "PELLESTRINA",
+        "partenza_ora": "1:10",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "1:35"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "1:45",
+        "arrivo_luogo": "PELLESTRINA",
+        "arrivo_ora": "2:10"
+      },
+      {
+        "partenza_luogo": "PELLESTRINA",
+        "partenza_ora": "2:15",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "2:40"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "2:45",
+        "arrivo_luogo": "PELLESTRINA",
+        "arrivo_ora": "3:10"
+      },
+      {
+        "partenza_luogo": "PELLESTRINA",
+        "partenza_ora": "3:15",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "3:40"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "3:50",
+        "arrivo_luogo": "PELLESTRINA",
+        "arrivo_ora": "4:15"
+      },
+      {
+        "partenza_luogo": "PELLESTRINA",
+        "partenza_ora": "4:15",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "4:40"
+      },
+      {
+        "partenza_luogo": "CHIOGGIA",
+        "partenza_ora": "4:40",
+        "arrivo_luogo": "CHIOGGIA",
+        "arrivo_ora": "4:50"
+      }
+    ]
+  },
+  "14": {
+    "1410_GIO": [
+      {
+        "partenza_luogo": "PIETA'",
+        "partenza_ora": "22:30",
+        "arrivo_luogo": "PIETA'",
+        "arrivo_ora": "22:31"
+      },
+      {
+        "partenza_luogo": "PIETA'",
+        "partenza_ora": "0:11",
+        "arrivo_luogo": "PIETA'",
+        "arrivo_ora": "0:26"
+      },
+      {
+        "partenza_luogo": "PIETA'",
+        "partenza_ora": "0:26",
+        "arrivo_luogo": "S.ZACCARIA",
+        "arrivo_ora": "0:30"
+      },
+      {
+        "partenza_luogo": "S.ZACCARIA",
+        "partenza_ora": "0:30",
+        "arrivo_luogo": "P.SABBIONI",
+        "arrivo_ora": "1:05"
+      },
+      {
+        "partenza_luogo": "P.SABBIONI",
+        "partenza_ora": "1:10",
+        "arrivo_luogo": "LIDO",
+        "arrivo_ora": "1:31"
+      },
+      {
+        "partenza_luogo": "LIDO",
+        "partenza_ora": "1:40",
+        "arrivo_luogo": "P.SABBIONI",
+        "arrivo_ora": "2:01"
+      },
+      {
+        "partenza_luogo": "P.SABBIONI",
+        "partenza_ora": "2:05",
+        "arrivo_luogo": "LIDO",
+        "arrivo_ora": "2:26"
+      },
+      {
+        "partenza_luogo": "LIDO",
+        "partenza_ora": "2:26",
+        "arrivo_luogo": "LIDOAIPALI",
+        "arrivo_ora": "2:28"
+      },
+      {
+        "partenza_luogo": "LIDOAIPALI",
+        "partenza_ora": "2:28",
+        "arrivo_luogo": "LIDOAIPALI",
+        "arrivo_ora": "2:38"
+      },
+      {
+        "partenza_luogo": "LIDOAIPALI",
+        "partenza_ora": "2:59",
+        "arrivo_luogo": "LIDOAIPALI",
+        "arrivo_ora": "3:14"
+      },
+      {
+        "partenza_luogo": "LIDOAIPALI",
+        "partenza_ora": "3:14",
+        "arrivo_luogo": "LIDO",
+        "arrivo_ora": "3:16"
+      },
+      {
+        "partenza_luogo": "LIDO",
+        "partenza_ora": "3:16",
+        "arrivo_luogo": "P.SABBIONI",
+        "arrivo_ora": "3:37"
+      },
+      {
+        "partenza_luogo": "P.SABBIONI",
+        "partenza_ora": "3:40",
+        "arrivo_luogo": "LIDO",
+        "arrivo_ora": "4:01"
+      },
+      {
+        "partenza_luogo": "LIDO",
+        "partenza_ora": "4:16",
+        "arrivo_luogo": "P.SABBIONI",
+        "arrivo_ora": "4:37"
+      },
+      {
+        "partenza_luogo": "P.SABBIONI",
+        "partenza_ora": "4:40",
+        "arrivo_luogo": "S.ZACCARIA",
+        "arrivo_ora": "5:15"
+      },
+      {
+        "partenza_luogo": "S.ZACCARIA",
+        "partenza_ora": "5:29",
+        "arrivo_luogo": "PIETA'",
+        "arrivo_ora": "5:34"
+      }
+    ]
+  }
+}

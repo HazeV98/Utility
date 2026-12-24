@@ -185,6 +185,12 @@ export function initUIAdmin() {
                         <input type="text" id="gt-evento" class="input-field" placeholder="Es. Redentore" autocomplete="off">
                         <label class="editor-label">Testo da inserire in nome.txt:</label>
                         <input type="text" id="gt-testo" class="input-field" placeholder="Testo mostrato nell'app per questa variante" autocomplete="off">
+                        <label class="editor-label">Date di validità (tocca i singoli giorni):</label>
+                        <input type="text" id="gt-date" class="input-field" placeholder="Clicca per selezionare..." readonly style="cursor: pointer;">
+                        <label class="editor-label">Oppure aggiungi un intervallo:</label>
+                        <input type="text" id="gt-intervallo" class="input-field" placeholder="Primo e ultimo giorno" readonly style="cursor: pointer;">
+                        <button class="btn-action" style="padding: 10px; font-size: 13px;" onclick="window.caricaVariantiPubblicate()"><i class="fa-solid fa-list"></i> Varianti pubblicate (date / rimozione)</button>
+                        <div id="gt-var-lista" style="margin-bottom: 15px;"></div>
                     </div>
 
                     <label class="editor-label">Nota PDF (opzionale):</label>
@@ -945,6 +951,80 @@ export function avviaMotoreAdmin() {
         document.getElementById('gt-campi-varianti').style.display = gtModo === 'varianti' ? 'block' : 'none';
     };
 
+    // ---------- date di validità delle varianti ----------
+    let gtDateFp = null;
+    const isoData = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    window.initDateVarianti = () => {
+        if (!window.flatpickr) return setTimeout(window.initDateVarianti, 300);
+        if (!document.getElementById('gt-date')) return;
+        const opzioni = { dateFormat: 'Y-m-d', locale: 'it' };
+        gtDateFp = window.flatpickr('#gt-date', { ...opzioni, mode: 'multiple' });
+        window.flatpickr('#gt-intervallo', {
+            ...opzioni, mode: 'range',
+            onClose: (scelte, _, fp) => {
+                if (!scelte.length) return;
+                const giorni = [...gtDateFp.selectedDates];
+                const fine = scelte[1] || scelte[0];
+                for (let d = new Date(scelte[0]); d <= fine; d.setDate(d.getDate() + 1)) {
+                    if (!giorni.some((x) => isoData(x) === isoData(d))) giorni.push(new Date(d));
+                }
+                gtDateFp.setDate(giorni.sort((a, b) => a - b));
+                fp.clear();
+            }
+        });
+    };
+
+    async function chiamaVarianti(corpo) {
+        const token = document.getElementById('gt-token').value.trim();
+        if (!token) throw new Error('Inserisci il token dashboard del server.');
+        if (!window.URL_BACKEND) throw new Error("Collegamento al server non disponibile: aggiorna l'app.");
+        const res = await fetch(window.URL_BACKEND + '/api/admin/turni-gestione/varianti', {
+            method: corpo ? 'POST' : 'GET',
+            headers: { 'Authorization': 'Bearer ' + token, ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+            body: corpo ? JSON.stringify(corpo) : undefined
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.errore || ('Errore ' + res.status));
+        return j;
+    }
+
+    window.caricaVariantiPubblicate = async () => {
+        const lista = document.getElementById('gt-var-lista');
+        lista.textContent = 'Caricamento...';
+        try {
+            const { varianti } = await chiamaVarianti();
+            lista.textContent = varianti.length ? '' : 'Nessuna variante pubblicata.';
+            for (const v of varianti) {
+                const box = document.createElement('div');
+                box.style.cssText = 'border:1px solid var(--border-color); border-radius:var(--radius-md); padding:12px; margin-top:10px;';
+                const titolo = document.createElement('b');
+                titolo.textContent = `${v.testo} (linee ${v.linee.join(', ')})`;
+                const campo = document.createElement('input');
+                campo.className = 'input-field';
+                campo.readOnly = true;
+                box.append(titolo, campo);
+                const bottone = (testo, classe, azione) => {
+                    const b = document.createElement('button');
+                    b.className = 'btn-action ' + classe;
+                    b.textContent = testo;
+                    b.onclick = async () => {
+                        const corpo = azione();
+                        if (!corpo) return;
+                        b.disabled = true;
+                        try { await chiamaVarianti(corpo); await window.caricaVariantiPubblicate(); }
+                        catch (e) { alert(e.message); b.disabled = false; }
+                    };
+                    box.append(b);
+                };
+                lista.append(box);
+                const fp = window.flatpickr(campo, { mode: 'multiple', dateFormat: 'Y-m-d', locale: 'it', defaultDate: v.date });
+                bottone('Salva date', 'btn-success', () => fp.selectedDates.length ? { evento: v.evento, date: fp.selectedDates.map(isoData) } : null);
+                bottone('Rimuovi variante', 'btn-danger', () => confirm(`Rimuovere la variante "${v.testo}"? Le cartelle restano nella repository.`) ? { evento: v.evento, rimuovi: true } : null);
+            }
+        } catch (e) { lista.textContent = e.message; }
+    };
+
     window.avviaGestioneTurni = async () => {
         if (gtInCorso) return;
         const stato = document.getElementById('status-log-gt');
@@ -967,6 +1047,8 @@ export function avviaMotoreAdmin() {
         if (!file) return errore('Seleziona il file PDF.');
         if (gtModo === 'normale' && !data) return errore('Inserisci la data di validità.');
         if (gtModo === 'varianti' && !evento) return errore("Inserisci il nome dell'evento.");
+        const date = gtDateFp ? gtDateFp.selectedDates.map(isoData) : [];
+        if (gtModo === 'varianti' && !date.length) return errore('Seleziona le date di validità della variante.');
 
         const cosa = gtModo === 'normale' ? `turni dal ${data}` : `varianti "${evento}"`;
         if (!confirm(`Elaborare "${file.name}" (${cosa}) e pubblicare sulla repository GitHub?\n\nI file già presenti non vengono eliminati.`)) return;
@@ -975,7 +1057,7 @@ export function avviaMotoreAdmin() {
         else localStorage.removeItem('dash_admin_token');
 
         const qs = new URLSearchParams({ modo: gtModo, nome: file.name, nota, nascondi: nascondi ? '1' : '0' });
-        if (gtModo === 'normale') qs.set('data', data); else { qs.set('evento', evento); qs.set('testo', testo); }
+        if (gtModo === 'normale') qs.set('data', data); else { qs.set('evento', evento); qs.set('testo', testo); qs.set('date', date.join(',')); }
         const intest = { 'Authorization': 'Bearer ' + token };
 
         gtInCorso = true;
@@ -1053,5 +1135,6 @@ export function avviaMotoreAdmin() {
         if (savedDash && document.getElementById('pr-token')) document.getElementById('pr-token').value = savedDash;
         window.setModoGestioneTurni('normale');
         window.initVarianti('multiple');
+        window.initDateVarianti();
     }, 500);
       } 

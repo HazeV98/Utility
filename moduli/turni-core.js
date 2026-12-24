@@ -683,7 +683,7 @@ async function _scarica() {
 
     // rot = cache per data (compatibile con dashboard, gps e il vecchio codice); rotazioni = versioni di ogni rotazione
     // meta = elenco di tutte le versioni di ogni rotazione (dall'indice); rotazioni/rot = solo quelle gia' scaricate
-    const dati = { albero, rot: {}, rotazioni: {}, meta: {}, disp: {}, db: {}, varianti: {}, ferie: { versione: null, inv: [], est: [] }, incompleto: false, _nocache: nocache, _inVolo: {} };
+    const dati = { albero, rot: {}, rotazioni: {}, meta: {}, disp: {}, db: {}, varianti: {}, variantiTurni: { eventi: {} }, ferie: { versione: null, inv: [], est: [] }, incompleto: false, _nocache: nocache, _inVolo: {} };
     const lavori = [];
     const scarica = (file, dest) => lavori.push(
         fetch(file + nocache)
@@ -716,6 +716,9 @@ async function _scarica() {
     if (albero.includes("presenza_varianti.json")) {
         scarica("presenza_varianti.json", (v) => { dati.varianti = v || {}; });
     }
+    if (albero.includes("varianti_turni.json")) {
+        scarica("varianti_turni.json", (v) => { dati.variantiTurni = (v && v.eventi) ? v : { eventi: {} }; });
+    }
     for (const file of albero) {
         const data = estraiDataDaNome(file);
         if (!data) continue;
@@ -737,4 +740,60 @@ async function _scarica() {
 // Il giorno ha varianti di servizio? (true anche se l'elenco delle linee e' vuoto: vuol dire "verificare le DDS")
 export function haVarianti(dati, dStr) {
     return !!(dati && dati.varianti && dati.varianti[dStr]);
+}
+
+// ==========================================
+// 6. VARIANTI AI TURNI (varianti_turni.json, generato da admin > Gestione Turni > Varianti)
+// ==========================================
+// Linea senza direzione: "4.1" e "4P03" -> "4". La "2/" resta diversa dalla 2.
+function _lineaBase(l) {
+    return String(l || "").toUpperCase().replace(/^\s*(LINEE|LINEA|L\.)\s*/, "").trim().split(".")[0];
+}
+
+export function lineaDaCodice(codice) {
+    const c = String(codice || "").trim().toUpperCase().split("_")[0];
+    const lettera = c.match(/^([1-9])[A-Z]\d{2}$/);
+    if (lettera) return lettera[1];
+    const m = c.match(/^([A-Z0-9/]+?)(\d{2})$/);
+    if (!m) return null;
+    return m[1].replace(/^(\d+)[A-Z]+$/, "$1"); // 17SN -> 17
+}
+
+// Cosa succede al turno "codice" nel giorno dStr. Restituisce { tipo, ... }:
+//   nessuna        giorno senza varianti
+//   turno          il turno e' nel libro varianti: { evento, testo, img, inizio, luogoInizio, fine, luogoFine }
+//   altra_linea    le varianti non riguardano la linea del turno: vale il turno normale
+//   non_nel_libro  la linea ha varianti ma questo turno non e' nel libro: turno normale, con avviso
+//   da_verificare  varianti segnalate per la linea (o generiche) senza libro caricato
+export function situazioneVariante(dati, codice, dStr) {
+    const cod = String(codice || "").trim().toUpperCase().split("_")[0];
+    const eventi = Object.entries((dati && dati.variantiTurni && dati.variantiTurni.eventi) || {})
+        .filter(([, ev]) => (ev.date || []).includes(dStr))
+        .sort((a, b) => (b[1].aggiornato || 0) - (a[1].aggiornato || 0)); // il piu' recente vince
+    const avviso = dati && dati.varianti ? dati.varianti[dStr] : undefined;
+    if (!eventi.length && avviso === undefined) return { tipo: "nessuna" };
+
+    const codici = [cod];
+    const m = cod.match(/^([A-Z0-9]+?)(\d{2})$/);
+    if (m && Number(m[2]) >= 50) codici.push(m[1] + String(Number(m[2]) - 50).padStart(2, "0"));
+    const giorno = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"][creaDataSicura(dStr).getDay()];
+
+    for (const c of codici) {
+        for (const [nome, ev] of eventi) {
+            const v = ((ev.turni || {})[c] || []).find(x => !x.giorni || x.giorni.includes(giorno));
+            if (v) return { ...v, tipo: "turno", evento: nome, testo: ev.testo || nome.replace(/_/g, " "), img: `${ev.cartella}/${v.img}` };
+        }
+    }
+
+    const linea = lineaDaCodice(cod);
+    if (eventi.some(([, ev]) => (ev.linee || []).some(l => _lineaBase(l) === linea))) return { tipo: "non_nel_libro" };
+
+    // avviso scritto a mano (presenza_varianti.json): elenco vuoto o testo non riconosciuto = prudenza
+    if (avviso !== undefined) {
+        const linee = (Array.isArray(avviso) ? avviso : String(avviso || "").split(","))
+            .flatMap(x => String(x).split(/,|-|\se\s/i)).map(_lineaBase).filter(Boolean);
+        if (!linee.length) return eventi.length ? { tipo: "altra_linea" } : { tipo: "da_verificare" };
+        if (linee.includes(linea) || linee.some(l => !/^([0-9]+\/?|M\d|N|NM|PO|PT|AG|AD|AT|AF|AC|PR)$/.test(l))) return { tipo: "da_verificare" };
+    }
+    return { tipo: "altra_linea" };
 }

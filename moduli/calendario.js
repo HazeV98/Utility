@@ -3,7 +3,8 @@ import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteField, deleteDoc, o
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
 import {
     dateToLocalISO, haSegmenti, trovaSegmento, cfgBasePerGiorno, versioneInVigore, aggiornamentiPendenti, creaSegmento, aggiungiSegmento, versioniNecessarie, versioniMancanti, caricaVersioniRotazione, stringToNum, creaDataSicura, convertiTurnoPerMansione,
-    isGiornoRiposoBase, trovaChiaveEsatta, cachePerData, calcolaTurnoBase, ferieDelGiorno, caricaDatiTurni
+    isGiornoRiposoBase, trovaChiaveEsatta, cachePerData, calcolaTurnoBase, ferieDelGiorno, caricaDatiTurni,
+    situazioneVariante
 } from "./turni-core.js"; // logica turni condivisa con dashboard e gps: va importato sempre con questo stesso percorso
 import { apriTurno } from "./turno-view.js"; // finestra con tutti i dati del turno (condivisa con dashboard e turni)
 
@@ -861,11 +862,6 @@ const HTML_CALENDARIO = `
                 <option value="tfg_lido">T.F.G. Lido</option>
                 <option value="m115">M115</option>
                 <option value="m116">M116</option>
-                <option value="m117">M117</option>
-                <option value="m109-08-">M116</option>
-                <option value="m109-08-07">M109-08-07</option>
-                <option value="tc_m109-08-07">T.C. M109-08-07</option>
-                <option value="m104-02-01">M104-02-01</option>
                 <option value="notti">Notti</option>
             </optgroup>
         </select>
@@ -1561,6 +1557,8 @@ async function apriDettaglioGiornoCollega(date) {
 
         let chiaveTrovata = trovaChiaveEsatta(dbCorrente, codiceBase, date);
         let dettagli = dbCorrente[chiaveTrovata];
+        const variante = situazioneVariante(datiTurni, codiceBase, date);
+        if (variante.tipo === 'turno' && variante.inizio) dettagli = variante;
 
         let htmlInfo = dettagli
             ? `<b>Inizio:</b> ${dettagli.inizio} (${dettagli.luogoInizio})<br><b>Fine:</b> ${dettagli.fine} (${dettagli.luogoFine})`
@@ -1587,6 +1585,7 @@ async function apriDettaglioGiornoCollega(date) {
                 imgBaseFallback = "";
             }
             azioniTurno.style.display = 'flex';
+            if (variante.tipo === 'turno') { currentImagePath = variante.img; imgBaseFallback = ""; }
             turnoViewCtx = { codice: codiceBase, data: date, variante: giornoHaVarianti(date) };
         } else {
             currentImagePath = "";
@@ -2866,6 +2865,13 @@ async function gestisciInterazione(date) {
         let chiaveTrovata = trovaChiaveEsatta(dbCorrente, codiceBase, date); 
         let dettagli = dbCorrente[chiaveTrovata];
         
+        const variante = situazioneVariante(datiTurni, codiceBase, date);
+        if (variante.tipo === 'turno') {
+            if (variante.inizio) dettagli = variante;
+            areaVarianti.textContent = `⚠️ Il tuo turno è in variante: ${variante.testo}. Sono mostrati orari e immagine della variante.`;
+            areaVarianti.style.display = 'block';
+        }
+        
         if (dettagli) { 
             htmlInfo += `<hr style="margin:10px 0; border:0; border-top:1px solid var(--border-color);">`; 
             htmlInfo += `<b>Inizio:</b> ${dettagli.inizio} (${dettagli.luogoInizio})<br><b>Fine:</b> ${dettagli.fine} (${dettagli.luogoFine})`; 
@@ -2902,6 +2908,7 @@ async function gestisciInterazione(date) {
                 currentImagePath = `turni_${dataAttiva}/${codiceBase}.jpg`; 
                 imgBaseFallback = ""; 
             }
+            if (variante.tipo === 'turno') { currentImagePath = variante.img; imgBaseFallback = ""; }
             azioniTurno.style.display = 'flex';
             turnoViewCtx = { codice: codiceBase, data: date, variante: giornoHaVarianti(date) };
         } else { 

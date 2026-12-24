@@ -14,7 +14,7 @@
 // ==========================================================================
 import {
     API_URL, TURNI_SENZA_CORSE, stringToNum, esc, getLineStyle,
-    trovaChiaveEsatta, unisciRebecchini, caricaDatiTurni
+    trovaChiaveEsatta, unisciRebecchini, caricaDatiTurni, situazioneVariante
 } from "./turni-core.js";
 
 const e = v => esc(String(v ?? ''));
@@ -417,6 +417,12 @@ function caricaMappaImmagini() {
 async function risolviPercorsoImmagine(codice, dateStr) {
     const cod = String(codice || '').trim().toUpperCase();
     const dSelezionata = stringToNum(dateStr);
+
+    // Giorno di variante: se il turno e' nel libro varianti vale la sua immagine
+    try {
+        const v = situazioneVariante(await caricaDatiTurni({ lazy: true }), cod, dateStr);
+        if (v.tipo === 'turno') return { percorso: v.img, fallback: '' };
+    } catch (_) { /* senza dati si prosegue con l'immagine normale */ }
 
     try {
         const mappa = await caricaMappaImmagini();
@@ -1078,13 +1084,25 @@ export function creaVistaTurno(container, { espansa = false } = {}) {
             return;
         }
 
-        if (variante) {
+        mostraCaricamento(true);
+
+        let situazione = null;
+        try {
+            situazione = situazioneVariante(await caricaDatiTurni({ lazy: true }), cod, data);
+        } catch (err) {
+            console.error("Dati varianti non disponibili", err);
+        }
+        if (mio !== richiesta) return;
+
+        // Varianti senza libro caricato (o dati non scaricati in un giorno segnalato): come prima, solo l'avviso
+        if (situazione ? situazione.tipo === 'da_verificare' : variante) {
             mostraAvviso(TESTO_VARIANTE);
             mostraCaricamento(false);
             return;
         }
 
-        mostraCaricamento(true);
+        const inVariante = situazione?.tipo === 'turno';
+        if (inVariante) ctx.apriImmagine = null; // apriImmagineTurno sceglie l'immagine della variante
 
         try {
             const resp = await fetch(
@@ -1097,7 +1115,16 @@ export function creaVistaTurno(container, { espansa = false } = {}) {
 
             if (mio !== richiesta) return;
 
+            // Il server non ha ancora i dati della variante: non mostrare il turno normale al suo posto
+            if (inVariante && !json.variante) throw new Error("Variante non presente sul server");
+
             renderizza(json.turno, cod, data);
+
+            if (json.variante) {
+                mostraAvviso(`<i class="fa-solid fa-code-merge"></i> Turno in variante: ${e(json.variante.testo)}`);
+            } else if (situazione?.tipo === 'non_nel_libro') {
+                mostraAvviso('<i class="fa-solid fa-circle-exclamation"></i> La linea ha varianti ma questo turno non è nel libro varianti: è mostrato il turno normale, verifica le DDS.');
+            }
 
             // Nella dashboard la freccetta compare accanto alla foto.
             // Nella finestra dettaglio, già espansa, non serve.
@@ -1113,7 +1140,9 @@ export function creaVistaTurno(container, { espansa = false } = {}) {
                 err
             );
 
-            mostraAvviso(TESTO_OFFLINE);
+            mostraAvviso(inVariante
+                ? '<i class="fa-solid fa-code-merge"></i> Turno in variante: dettagli non disponibili, apri l\'immagine della variante con il pulsante in alto.'
+                : TESTO_OFFLINE);
         }
 
         mostraCaricamento(false);

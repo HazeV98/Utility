@@ -9,6 +9,8 @@ const API_ORIGIN = 'https://utilitybe.homeserver.foo';
 const API_BACHECA = API_ORIGIN + '/api/bacheca';
 const MAX_ALLEGATI = 6;
 const MAX_MB_ALLEGATO = 100;
+// Opzione nascosta: il pulsante con contatore è un sondaggio, così il server non va modificato
+const OPZIONE_PULSANTE = '__pulsante__';
 const LATO_MAX_FOTO = 1600; // le foto vengono ridimensionate prima dell'invio (risparmia spazio e dati)
 
 let ddsDatesArray = [];
@@ -192,6 +194,11 @@ export function initUIBachecaUtility() {
                 <div id="lista-opzioni-sondaggio" style="margin-top: 10px;"></div>
                 <button class="btn-outline" style="width: 100%; margin-top: 8px; justify-content:center;" onclick="window.aggiungiOpzioneSondaggio()"><i class="fa-solid fa-plus"></i> Aggiungi un'opzione</button>
             </div>
+
+            <label style="font-size: 15px; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 10px; margin-bottom: 16px; cursor:pointer;">
+                <input type="checkbox" id="pub-has-pulsante" onchange="document.getElementById('pub-testo-pulsante').style.display = this.checked ? 'block' : 'none'" style="width:18px; height:18px; accent-color:var(--primary);"> <i class="fa-solid fa-hand-pointer"></i> Aggiungi Pulsante con contatore
+            </label>
+            <input type="text" id="pub-testo-pulsante" class="input-field" placeholder="Testo del pulsante (es. Auguri)" maxlength="30" style="display:none; text-transform:none;">
 
             <label class="editor-label">Data di Scadenza (Auto-Elimina):</label>
             <input type="date" id="pub-scadenza" class="input-field">
@@ -396,6 +403,9 @@ window.apriModaleNuovoAvviso = () => {
     document.getElementById('pub-multi-risposta').checked = false;
     document.getElementById('lista-opzioni-sondaggio').innerHTML = "";
     window.toggleSondaggio();
+    document.getElementById('pub-has-pulsante').checked = false;
+    document.getElementById('pub-testo-pulsante').value = "";
+    document.getElementById('pub-testo-pulsante').style.display = 'none';
     document.getElementById('modal-nuovo-avviso').style.display = 'flex';
 };
 
@@ -419,6 +429,13 @@ window.pubblicaMessaggio = async () => {
             if (inp.value.trim()) arraySondaggio.push(inp.value.trim());
         });
         if (arraySondaggio.length < 2) return alert("Inserisci almeno 2 opzioni per il sondaggio.");
+    }
+
+    if (document.getElementById('pub-has-pulsante').checked) {
+        const testoPulsante = document.getElementById('pub-testo-pulsante').value.trim();
+        if (!testoPulsante) return alert("Scrivi il testo del pulsante.");
+        if (arraySondaggio.length) return alert("Scegli il sondaggio oppure il pulsante, non entrambi.");
+        arraySondaggio = [testoPulsante, OPZIONE_PULSANTE];
     }
 
     let targetVal = "tutti";
@@ -483,6 +500,19 @@ function htmlSondaggio(m) {
     const s = m.sondaggio;
     if (!s) return '';
     const id = esc(m.id);
+    if (s.opzioni.includes(OPZIONE_PULSANTE)) {
+        const testo = s.opzioni[0];
+        const cliccato = s.mie.includes(testo);
+        const stile = cliccato ? "background: var(--primary); color: white;" : "background: var(--surface); color: var(--primary);";
+        const dettaglio = permessi.admin
+            ? `<button class="bu-btn-icon" title="Chi ha cliccato" aria-label="Chi ha cliccato" onclick="window.mostraVotiDettaglio('${id}')"><i class="fa-solid fa-users-viewfinder"></i></button>`
+            : '';
+        return `<div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn-outline" style="flex:1; justify-content:center; align-items:center; gap:10px; padding:14px 16px; border-color: var(--primary); font-size:16px; font-weight:700; ${stile}" ${cliccato ? 'disabled' : ''} onclick="window.inviaVotoSondaggio('${id}', 0)">
+                <span>${esc(testo)}</span><span>${s.conteggi[testo] || 0}</span>
+            </button>${dettaglio}
+        </div>`;
+    }
     const btnVoti = permessi.admin
         ? `<button class="bu-btn-icon" style="width:30px; height:30px;" title="Dettaglio voti" aria-label="Dettaglio voti" onclick="window.mostraVotiDettaglio('${id}')"><i class="fa-solid fa-users-viewfinder"></i></button>`
         : '';

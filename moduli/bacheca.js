@@ -1,4 +1,4 @@
-import { doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, deleteDoc, orderBy, serverTimestamp, onSnapshot, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, deleteDoc, orderBy, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // ==========================================
 // 1. INIEZIONE UI BACHECA
@@ -41,10 +41,6 @@ export function initUIBacheca() {
         .bacheca-post-body a { color: #3498db; text-decoration: underline; }
         .bacheca-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; background: rgba(52, 152, 219, 0.1); color: #3498db; letter-spacing: 0.5px; }
         
-        .btn-post-clic { display: flex; width: 100%; justify-content: center; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px; border: 2px solid var(--primary); border-radius: 12px; background: transparent; color: var(--primary); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
-        .btn-post-clic.cliccato { background: var(--primary); color: #fff; cursor: default; }
-        .post-clic-count { min-width: 26px; padding: 2px 8px; border-radius: 12px; background: rgba(127,127,127,0.2); font-size: 13px; }
-
         .bacheca-actions { display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px; position: relative; }
         
         .btn-bacheca { padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; transition: opacity 0.2s; position: static !important; }
@@ -140,12 +136,6 @@ export function initUIBacheca() {
             <input type="text" id="bacheca-in-titolo" class="input-bacheca" placeholder="Titolo dell'annuncio *">
             <textarea id="bacheca-in-testo" class="input-bacheca" placeholder="Testo dell'annuncio... (I link saranno cliccabili)" rows="6" style="resize: vertical;"></textarea>
             
-            <label style="display:flex; align-items:center; gap:8px; margin-bottom:15px; font-size:14px; font-weight:bold; color:var(--text-main); cursor:pointer;">
-                <input type="checkbox" id="bacheca-in-btn-on" onchange="document.getElementById('bacheca-in-btn-testo').style.display = this.checked ? 'block' : 'none'">
-                Aggiungi un pulsante con contatore
-            </label>
-            <input type="text" id="bacheca-in-btn-testo" class="input-bacheca" placeholder="Testo del pulsante (es. Auguri)" maxlength="30" style="display:none;">
-
             <input type="hidden" id="bacheca-edit-id">
             <button class="btn-action" style="width: 100%; margin-top: 5px; border-radius: 12px; padding: 14px; font-size: 15px;" onclick="window.bachecaAPI.salvaAnnuncio()">Pubblica Annuncio</button>
         </div>
@@ -277,11 +267,6 @@ export function avviaMotoreBacheca(db, auth, userDataPrivate) {
                 document.getElementById('bacheca-in-cat-pers').style.display = 'none';
             }
 
-            const btnTesto = postToEdit?.pulsanteTesto || "";
-            document.getElementById('bacheca-in-btn-on').checked = !!btnTesto;
-            document.getElementById('bacheca-in-btn-testo').value = btnTesto;
-            document.getElementById('bacheca-in-btn-testo').style.display = btnTesto ? 'block' : 'none';
-
             document.getElementById('modal-bacheca-publish').style.display = 'flex';
         },
 
@@ -303,14 +288,6 @@ export function avviaMotoreBacheca(db, auth, userDataPrivate) {
             const tit = document.getElementById('bacheca-in-titolo').value.trim();
             const test = document.getElementById('bacheca-in-testo').value.trim();
             const idModifica = document.getElementById('bacheca-edit-id').value;
-
-            const btnOn = document.getElementById('bacheca-in-btn-on').checked;
-            const btnTesto = btnOn ? document.getElementById('bacheca-in-btn-testo').value.trim() : "";
-
-            if (btnOn && !btnTesto) {
-                alert("Scrivi il testo del pulsante.");
-                return;
-            }
 
             if (!cat || !tit || !test) {
                 alert("Compila categoria, titolo e testo.");
@@ -337,13 +314,12 @@ export function avviaMotoreBacheca(db, auth, userDataPrivate) {
                     categoria: cat,
                     titolo: tit,
                     testo: test,
-                    pulsanteTesto: btnTesto,
                     timestamp: idModifica ? undefined : serverTimestamp()
                 };
 
                 if (idModifica) {
                     await updateDoc(doc(db, "bacheca", idModifica), {
-                        categoria: cat, titolo: tit, testo: test, pulsanteTesto: btnTesto
+                        categoria: cat, titolo: tit, testo: test
                     });
                 } else {
                     await addDoc(collection(db, "bacheca"), postData);
@@ -380,18 +356,6 @@ export function avviaMotoreBacheca(db, auth, userDataPrivate) {
                         }
                     } catch (e) { console.error("Errore eliminazione", e); }
                 }
-            }
-        },
-
-        cliccaPulsante: async function(id) {
-            const post = posts.find(p => p.id === id);
-            if (!post || post.cliccatoDa?.includes(currentUserUid)) return;
-            try {
-                // arrayUnion: ogni utente viene contato una sola volta
-                await updateDoc(doc(db, "bacheca", id), { cliccatoDa: arrayUnion(currentUserUid) });
-            } catch (e) {
-                console.error("Errore clic pulsante", e);
-                alert("Non è stato possibile registrare il clic.");
             }
         },
 
@@ -491,12 +455,6 @@ export function avviaMotoreBacheca(db, auth, userDataPrivate) {
                 <div style="margin-bottom: 8px;"><span class="bacheca-tag">${p.categoria.toUpperCase()}</span></div>
                 <h4 class="bacheca-post-title">${p.titolo}</h4>
                 <div class="bacheca-post-body">${linkify(p.testo)}</div>
-                ${p.pulsanteTesto ? `
-                <button class="btn-post-clic ${p.cliccatoDa?.includes(currentUserUid) ? 'cliccato' : ''}" onclick="window.bachecaAPI.cliccaPulsante('${p.id}')">
-                    <span>${p.pulsanteTesto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
-                    <span class="post-clic-count">${p.cliccatoDa?.length || 0}</span>
-                </button>
-                ` : ''}
                 
                 <div style="background: rgba(0,0,0,0.03); padding: 10px 15px; border-radius: 8px; display:inline-flex; align-items: center; gap: 15px; margin-top: 5px;">
                     <span style="font-size: 13px; color: var(--text-muted);">Contatto: <b style="color: var(--text-main);">${p.autoreContatto}</b></span>

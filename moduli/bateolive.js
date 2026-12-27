@@ -8,7 +8,7 @@
 
 import {
     TURNI_SENZA_CORSE, dateToLocalISO, stringToNum, esc,
-    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni, assicuraRotazioniPerCfg
+    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, situazioneVariante, caricaDatiTurni, assicuraRotazioniPerCfg
 } from "./turni-core.js"; // va importato sempre con questo stesso percorso (vedi turni-core.js)
 
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js"; // stessa versione del calendario: così le istanze sono compatibili
@@ -3837,11 +3837,6 @@ async function fetchAndUpdateBoats() {
 // ricava ritardo/anticipo, prossima fermata e rotta della corsa in corso.
 // ==========================================
 
-// Nei giorni con varianti di servizio gli orari dei turni possono non valere: come la dashboard,
-// in quei giorni non si carica il turno. Metti false per usare comunque gli orari del libro turni.
-const BLOCCA_SE_VARIANTI = true;
-
-
 // --- parametri della navigazione
 const SOGLIA_FERMATA_M = 30;      // entro questa distanza dalla fermata il mezzo è "in fermata"
 const ACCURATEZZA_MAX_M = 80;     // fix GPS meno precisi di così non servono per la posizione sul percorso
@@ -4287,7 +4282,14 @@ async function turnoDelGiorno(dStr, forzato = null) {
 
     if (senzaCorse) { esito.stato = 'riposo'; return esito; }
     if (esito.codice === "N/D") { esito.stato = 'nd'; return esito; }
-    if (BLOCCA_SE_VARIANTI && haVarianti(datiTurni, dStr)) { esito.stato = 'varianti'; return esito; }
+    // varianti: stessa logica di turno-view.js
+    let situazione = null;
+    try { situazione = situazioneVariante(datiTurni, String(esito.codice).trim(), dStr); }
+    catch (e) { console.warn("GPS: dati varianti non disponibili", e); }
+    // variante senza libro caricato (o dati mancanti in un giorno segnalato): orari non affidabili
+    if (situazione ? situazione.tipo === 'da_verificare' : (datiTurni && haVarianti(datiTurni, dStr))) { esito.stato = 'varianti'; return esito; }
+    const inVariante = situazione?.tipo === 'turno';
+
 
     try {
         const urlTurno = (cod) => `${API_TURNI_URL}/api/v1/turno?codice=${encodeURIComponent(cod)}&data=${encodeURIComponent(dStr)}`;
@@ -4299,6 +4301,14 @@ async function turnoDelGiorno(dStr, forzato = null) {
             if (forzato && codice !== codice.toUpperCase()) { codice = codice.toUpperCase(); esito.codice = codice; dati = await fetchJson(urlTurno(codice)); }
             else throw e;
         }
+        // il server non ha ancora la variante: non usare il turno normale al suo posto
+        if (inVariante && !dati.variante) {
+            cacheFetch.delete(urlTurno(codice));
+            esito.stato = 'varianti';
+            return esito;
+        }
+        if (dati.variante) esito.avviso = `Turno in variante: ${esc(String(dati.variante.testo ?? ''))}`;
+        else if (situazione?.tipo === 'non_nel_libro') esito.avviso = 'Linea con varianti, turno non nel libro: orari normali, verifica le DDS';
         esito.turno = dati.turno;
         esito.attivita = preparaAttivita(dati.turno);
     } catch (e) {
@@ -4307,6 +4317,10 @@ async function turnoDelGiorno(dStr, forzato = null) {
     }
     return esito;
 }
+
+const htmlAvvisoVariante = () => turnoCorrente?.avviso
+    ? `<div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px;"><i class="fa-solid fa-code-merge"></i> ${turnoCorrente.avviso}</div>`
+    : '';
 
 // Attività in ordine, con partenza/arrivo in minuti dalla mezzanotte del giorno del turno (_p, _a)
 function preparaAttivita(turno) {
@@ -4736,7 +4750,7 @@ function renderNavigatore() {
     customLine = (tipo === 'in corso' && eCorsa(act)) ? lineaDellAttivita(act, nowMin) : '';
     corsaCondivisa = null; fermateCondivise = null;
 
-    impostaAttivitaNav(htmlAttivitaNav(act, tipo, serve && percorsoStato === 'ok' ? direzioneCorsa : '', nowMin));
+    impostaAttivitaNav(htmlAvvisoVariante() + htmlAttivitaNav(act, tipo, serve && percorsoStato === 'ok' ? direzioneCorsa : '', nowMin));
 
     // ritardo e prossima fermata
     let ritardo = null;

@@ -13,13 +13,8 @@
 
 import {
     API_URL, TURNI_SENZA_CORSE, dateToLocalISO, stringToNum, esc, getLineStyle,
-    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, caricaDatiTurni, assicuraRotazioniPerCfg
+    turnoEffettivo, unisciRebecchini, ferieDelGiorno, haVarianti, situazioneVariante, caricaDatiTurni, assicuraRotazioniPerCfg
 } from "./turni-core.js"; // logica turni condivisa con calendario e dashboard: va importato sempre con questo stesso percorso
-
-// Nei giorni con varianti di servizio gli orari dei turni possono non valere: come la dashboard,
-// in quei giorni non si carica il turno. Metti false per usare comunque gli orari del libro turni.
-const BLOCCA_SE_VARIANTI = true;
-
 
 // Backend distinti, come in BateoLive: turni/corse su Utility, geometrie e limiti su BateoLive.
 const API_BATEOLIVE_URL = 'https://bateolivebe.homeserver.foo';
@@ -730,11 +725,26 @@ export function avviaMotoreGPS(db, auth, userDataPrivate) {
 
         if (senzaCorse) { esito.stato = 'riposo'; return esito; }
         if (esito.codice === "N/D") { esito.stato = 'nd'; return esito; }
-        if (BLOCCA_SE_VARIANTI && haVarianti(datiTurni, dStr)) { esito.stato = 'varianti'; return esito; }
+        // varianti: stessa logica di turno-view.js
+        let situazione = null;
+        try { situazione = situazioneVariante(datiTurni, String(esito.codice).trim(), dStr); }
+        catch (e) { console.warn("GPS: dati varianti non disponibili", e); }
+        // variante senza libro caricato (o dati mancanti in un giorno segnalato): orari non affidabili
+        if (situazione ? situazione.tipo === 'da_verificare' : (datiTurni && haVarianti(datiTurni, dStr))) { esito.stato = 'varianti'; return esito; }
+        const inVariante = situazione?.tipo === 'turno';
+
 
         try {
             const dati = await fetchJson(`${API_URL}/api/v1/turno?codice=${encodeURIComponent(codice)}&data=${encodeURIComponent(dStr)}`);
-            esito.turno = dati.turno;
+            // il server non ha ancora la variante: non usare il turno normale al suo posto
+            if (inVariante && !dati.variante) {
+                cacheFetch.delete(`${API_URL}/api/v1/turno?codice=${encodeURIComponent(codice)}&data=${encodeURIComponent(dStr)}`);
+                esito.stato = 'varianti';
+                return esito;
+            }
+            if (dati.variante) esito.avviso = `Turno in variante: ${esc(String(dati.variante.testo ?? ''))}`;
+            else if (situazione?.tipo === 'non_nel_libro') esito.avviso = 'Linea con varianti, turno non nel libro: orari normali, verifica le DDS';
+                esito.turno = dati.turno;
             esito.attivita = preparaAttivita(dati.turno);
         } catch (e) {
             console.warn("GPS: turno non disponibile", e);
@@ -771,6 +781,10 @@ export function avviaMotoreGPS(db, auth, userDataPrivate) {
             });
         }
     });
+
+    const htmlAvvisoVariante = () => turnoCorrente?.avviso
+        ? `<div style="font-size:12px;font-weight:700;color:#d97706;margin-bottom:6px;"><i class="fa-solid fa-code-merge"></i> ${turnoCorrente.avviso}</div>`
+        : '';
 
     // Attività in ordine, con partenza/arrivo in minuti dalla mezzanotte del giorno del turno (_p, _a)
     function preparaAttivita(turno) {
@@ -1134,7 +1148,7 @@ export function avviaMotoreGPS(db, auth, userDataPrivate) {
         else if (serve && percorsoStato === 'errore' && Date.now() - percorsoErroreTs > 30000) caricaPercorso(act);
         else if (!serve && attKey) { attKey = null; percorso = null; percorsoStato = 'nessuno'; tokenPercorso++; }
 
-        impostaAttivita(htmlAttivita(act, tipo, serve && percorsoStato === 'ok' ? direzioneCorsa : ''));
+        impostaAttivita(htmlAvvisoVariante() + htmlAttivita(act, tipo, serve && percorsoStato === 'ok' ? direzioneCorsa : ''));
 
         let ritardo = null;
         if (serve && percorsoStato === 'ok') {

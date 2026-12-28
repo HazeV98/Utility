@@ -144,19 +144,6 @@
         "splitModule": true
     },
     {
-        "id": "bachecaturni",
-        "label": "Bacheca Turni",
-        "icon": "fa-solid fa-handshake-angle",
-        "defaultColor": "#e83e8c",
-        "conditions": [
-            "tutti"
-        ],
-        "isModule": true,
-        "moduleId": "bachecaturni",
-        "moduleName": "bacheca_turni",
-        "splitModule": true
-    },
-    {
         "id": "bateolive",
         "label": "BateoLive",
         "icon": "fa-solid fa-map-location-dot",
@@ -169,6 +156,29 @@
         "moduleId": "bateolive",
         "moduleName": "bateolive",
         "splitModule": false
+    },
+    {
+        "id": "spriss",
+        "label": "Spriss",
+        "icon": "fa-solid fa-martini-glass",
+        "defaultColor": "#fd7e14",
+        "conditions": [
+            "tutti"
+        ],
+        "href": "https://spriss.avmspa.it/"
+    },
+    {
+        "id": "bachecaturni",
+        "label": "Bacheca Turni",
+        "icon": "fa-solid fa-handshake-angle",
+        "defaultColor": "#e83e8c",
+        "conditions": [
+            "tutti"
+        ],
+        "isModule": true,
+        "moduleId": "bachecaturni",
+        "moduleName": "bacheca_turni",
+        "splitModule": true
     },
     {
         "id": "orari",
@@ -374,16 +384,6 @@
         "moduleId": "report",
         "moduleName": "report",
         "splitModule": false
-    },
-    {
-        "id": "spriss",
-        "label": "Spriss",
-        "icon": "fa-solid fa-martini-glass",
-        "defaultColor": "#fd7e14",
-        "conditions": [
-            "tutti"
-        ],
-        "href": "https://spriss.avmspa.it/"
     },
     {
         "id": "admin",

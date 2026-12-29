@@ -24,6 +24,12 @@ export function initUIDashboard() {
         .dash-alert { display: none; padding: 15px; border-radius: var(--radius-sm); margin-bottom: 15px; text-align: left; align-items: center; gap: 12px; font-weight: bold; font-size: 14px; line-height: 1.4; }
         .dash-alert-danger { background: rgba(220, 53, 69, 0.1); border-left: 5px solid var(--danger); color: var(--danger); }
         .dash-alert-warning { background: rgba(255, 193, 7, 0.1); border-left: 5px solid #ffc107; color: #856404; }
+
+        .dash-varianti-btn { display: none; align-items: center; justify-content: center; width: 34px; height: 34px; margin-left: 10px; margin-right: auto; padding: 0; border: 1px solid rgba(255, 193, 7, 0.45); border-radius: 50%; background: rgba(255, 193, 7, 0.14); color: #f59e0b; font-size: 16px; cursor: pointer; flex-shrink: 0; transition: transform 0.15s, background 0.15s; }
+        .dash-varianti-btn:active { transform: scale(0.92); background: rgba(255, 193, 7, 0.25); }
+        .dash-varianti-btn:focus-visible { outline: 3px solid #ffc107; outline-offset: 2px; }
+        .dash-varianti-panel { width: min(420px, 100%); }
+        .dash-varianti-body { font-size: 15px; line-height: 1.5; color: var(--text-main); background: rgba(255, 193, 7, 0.12); border-left: 4px solid #ffc107; border-radius: var(--radius-sm); padding: 14px; }
         
         
         .dash-prom-card { background: rgba(52, 152, 219, 0.1); border-left: 5px solid #3498db; padding: 12px; border-radius: var(--radius-sm); margin-bottom: 15px; text-align: left; }
@@ -51,7 +57,7 @@ export function initUIDashboard() {
         .dash-modal-close:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
         .dash-scroll-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; width: 100%; padding: 2px 2px 12px; }
         .dash-scroll-grid > * { min-width: 0; }
-        .dash-scroll-grid #dash-alert-varianti, .dash-scroll-grid #dash-card-turno-oggi, .dash-scroll-grid #dash-alert-pioggia, .dash-scroll-grid #dash-promemoria-container { grid-column: 1 / -1; }
+        .dash-scroll-grid #dash-card-turno-oggi, .dash-scroll-grid #dash-alert-pioggia, .dash-scroll-grid #dash-promemoria-container { grid-column: 1 / -1; }
         .dash-scroll-grid #dash-card-meteo, .dash-scroll-grid #dash-card-meteomarino { height: 100%; }
         .dash-scroll-grid #dash-card-meteomarino { grid-column: 1 / -1; }
         .dash-meteo-current { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
@@ -113,11 +119,6 @@ export function initUIDashboard() {
             </div>
 
             <div class="dash-scroll-grid">
-                
-                <div id="dash-alert-varianti" class="dash-alert dash-alert-warning">
-                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 24px; color: #ffc107;"></i>
-                    <span id="dash-varianti-text"></span>
-                </div>
 
                 <div class="dash-card" id="dash-card-turno-oggi">
                     <div class="dash-turno-title">TURNO DI OGGI</div>
@@ -162,8 +163,24 @@ export function initUIDashboard() {
         </div>
     </div>
 
+    <div id="dash-varianti-modal" class="dash-tide-modal" onclick="if(event.target===this) window.chiudiAvvisoVarianti()">
+        <div class="dash-tide-panel dash-varianti-panel" role="dialog" aria-modal="true" aria-labelledby="dash-varianti-title">
+            <div class="dash-tide-head">
+                <div>
+                    <div id="dash-varianti-title" style="font-size:18px;font-weight:900;color:#f59e0b;display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Avviso varianti</div>
+                    <div id="dash-varianti-date" style="font-size:12px;color:var(--text-muted);margin-top:3px;text-transform:capitalize;"></div>
+                </div>
+                <button class="dash-tide-close" type="button" aria-label="Chiudi" onclick="window.chiudiAvvisoVarianti()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div id="dash-varianti-modal-text" class="dash-varianti-body"></div>
+        </div>
+    </div>
+
     `;
     document.body.insertAdjacentHTML('beforeend', uiHTML);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && window.chiudiAvvisoVarianti) window.chiudiAvvisoVarianti();
+    });
 
 }
 
@@ -178,9 +195,42 @@ export function avviaMotoreDashboard(db, auth, userDataPrivate) {
     let cacheMeteomarinoDashboard = null;
     let meteomarinoDashboardUltimoFetch = 0;
     let meteomarinoDashboardInCaricamento = false;
+    let messaggioVariantiCorrente = '';
 
     // la visualizzazione del turno (riepilogo, timeline, corse, immagine) vive in turno-view.js
-    const vistaTurno = creaVistaTurno(document.getElementById('dash-turno-view'));
+    const turnoViewEl = document.getElementById('dash-turno-view');
+    const vistaTurno = creaVistaTurno(turnoViewEl);
+
+    // icona avviso varianti posizionata a fianco del codice del turno (.tv-val)
+    let btnVarianti = document.getElementById('dash-varianti-btn');
+    if (!btnVarianti && turnoViewEl) {
+        const valEl = turnoViewEl.querySelector('.tv-val');
+        if (valEl && valEl.parentNode) {
+            btnVarianti = document.createElement('button');
+            btnVarianti.type = 'button';
+            btnVarianti.id = 'dash-varianti-btn';
+            btnVarianti.className = 'dash-varianti-btn';
+            btnVarianti.setAttribute('aria-label', 'Avviso varianti del servizio');
+            btnVarianti.setAttribute('title', 'Varianti presenti');
+            btnVarianti.innerHTML = '<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>';
+            btnVarianti.addEventListener('click', () => window.apriAvvisoVarianti());
+            valEl.insertAdjacentElement('afterend', btnVarianti);
+        }
+    }
+
+    window.apriAvvisoVarianti = function() {
+        if (!messaggioVariantiCorrente) return;
+        const modal = document.getElementById('dash-varianti-modal');
+        const textEl = document.getElementById('dash-varianti-modal-text');
+        const dateEl = document.getElementById('dash-varianti-date');
+        if (textEl) textEl.innerHTML = messaggioVariantiCorrente;
+        if (dateEl) dateEl.textContent = dataCorrente.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        if (modal) modal.classList.add('open');
+    };
+    window.chiudiAvvisoVarianti = function() {
+        const modal = document.getElementById('dash-varianti-modal');
+        if (modal) modal.classList.remove('open');
+    };
 
     // HELPER FUNZIONI
     function dataIt(iso) { return iso.split('-').reverse().join('/'); }
@@ -262,9 +312,9 @@ export function avviaMotoreDashboard(db, auth, userDataPrivate) {
             if (ferieGiorno) mioTurnoOggi = ferieGiorno;
         }
         
-        const alertVar = document.getElementById('dash-alert-varianti');
-        const alertVarText = document.getElementById('dash-varianti-text');
-        alertVar.style.display = 'none';
+        messaggioVariantiCorrente = '';
+        if (btnVarianti) btnVarianti.style.display = 'none';
+        window.chiudiAvvisoVarianti();
         
         let haVarianti = false;
 
@@ -274,12 +324,12 @@ export function avviaMotoreDashboard(db, auth, userDataPrivate) {
             let isEmpty = (Array.isArray(lineeData) && lineeData.length === 0) || (typeof lineeData === 'string' && lineeData.trim() === '') || !lineeData;
             
             if (isEmpty) { 
-                alertVarText.innerHTML = "Attenzione: nella data selezionata sono presenti varianti per il servizio, verificare le DDS su spriss.";
+                messaggioVariantiCorrente = "Attenzione: nella data selezionata sono presenti varianti per il servizio, verificare le DDS su spriss.";
             } else { 
                 let linee = Array.isArray(lineeData) ? lineeData.join(", ") : lineeData;
-                alertVarText.innerHTML = "Attenzione: nella data selezionata sono presenti varianti per le linee: <b>" + linee + "</b>";
+                messaggioVariantiCorrente = "Attenzione: nella data selezionata sono presenti varianti per le linee: <b>" + testoSicuroMeteo(linee) + "</b>";
             }
-            alertVar.style.display = 'flex';
+            if (btnVarianti) btnVarianti.style.display = 'inline-flex';
         }
         
         vistaTurno.carica({ codice: mioTurnoOggi, data: dStr, variante: haVarianti });
@@ -300,7 +350,7 @@ export function avviaMotoreDashboard(db, auth, userDataPrivate) {
     function distanzaMeteoKm(a, b) {
         if (!Number.isFinite(a?.latitudine) || !Number.isFinite(a?.longitudine)) return Infinity;
         const rad = x => x * Math.PI / 180;
-        const dLat = rad(a.latitudine - b.lat), dLon = rad(a.longitudine - b.lon);
+        const dLat = rad(a.latitudine - b.latitudine), dLon = rad(a.longitudine - b.longitudine);
         const h = Math.sin(dLat/2)**2 + Math.cos(rad(b.lat))*Math.cos(rad(a.latitudine))*Math.sin(dLon/2)**2;
         return 6371 * 2 * Math.asin(Math.sqrt(h));
     }

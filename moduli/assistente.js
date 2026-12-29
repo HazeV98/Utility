@@ -11,14 +11,16 @@ const MASCOTTE = `<svg viewBox="0 0 48 52" aria-hidden="true">
 <path d="M17 46v4m14-4v4" stroke="#17324d" stroke-width="4" stroke-linecap="round"/></svg>`;
 
 const CSS = `
-#uty-barra{position:relative;display:flex;gap:8px;margin:30px 0 14px}
+#uty-barra{position:relative;display:flex;gap:8px;margin:4px 0 14px}
+.uty-guscio{position:relative;flex:1;min-width:0;display:flex;cursor:text}
+#uty-barra .uty-campo{pointer-events:none}
 .uty-campo{flex:1;min-width:0;height:46px;border-radius:23px;border:1px solid var(--border-color,#ccc);background:var(--surface,#fff);color:var(--text-main,#222);padding:0 18px;font:inherit;font-size:16px}
 .uty-invia{flex:0 0 46px;height:46px;border-radius:50%;border:0;background:var(--primary,#2f7fb8);color:#fff;font-size:17px;cursor:pointer}
 .uty-campo:focus-visible,.uty-invia:focus-visible,.uty-chiudi:focus-visible{outline:2px solid var(--primary,#2f7fb8);outline-offset:2px}
-.uty-passeggio{position:absolute;left:14px;right:68px;bottom:44px;height:36px;pointer-events:none}
-.uty-va{position:absolute;bottom:0;width:32px;animation:uty-va 16s linear infinite}
+.uty-passeggio{position:absolute;left:10px;right:10px;bottom:6px;height:34px;pointer-events:none}
+.uty-va{position:absolute;bottom:0;width:30px;animation:uty-va 16s linear infinite}
 .uty-va svg,.uty-va img{display:block;width:100%;animation:uty-passo .5s ease-in-out infinite alternate}
-@keyframes uty-va{0%{left:0;transform:scaleX(1)}45%{left:calc(100% - 32px);transform:scaleX(1)}50%{left:calc(100% - 32px);transform:scaleX(-1)}95%{left:0;transform:scaleX(-1)}100%{left:0;transform:scaleX(1)}}
+@keyframes uty-va{0%{left:0;transform:scaleX(1)}45%{left:calc(100% - 30px);transform:scaleX(1)}50%{left:calc(100% - 30px);transform:scaleX(-1)}95%{left:0;transform:scaleX(-1)}100%{left:0;transform:scaleX(1)}}
 @keyframes uty-passo{to{transform:translateY(-3px)}}
 #uty-chat{position:fixed;left:0;top:0;width:100%;height:100dvh;z-index:5000;display:flex;flex-direction:column;box-sizing:border-box;background:var(--surface,#fff);color:var(--text-main,#222);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);visibility:hidden;clip-path:inset(var(--uty-da));transition:clip-path .3s ease,visibility 0s .3s}
 #uty-chat.aperta{visibility:visible;clip-path:inset(0);transition:clip-path .3s ease}
@@ -43,7 +45,10 @@ export function avviaAssistente(backend) {
     const applica = (profilo) => {
         admin = profilo?.ruolo === 'admin';
         if (admin) monta(backend);
-        else ['uty-barra', 'uty-chat', 'uty-stile'].forEach((id) => document.getElementById(id)?.remove());
+        else {
+            if (document.getElementById('uty-chat')?.classList.contains('aperta')) document.documentElement.style.overflow = '';
+            ['uty-barra', 'uty-chat', 'uty-stile'].forEach((id) => document.getElementById(id)?.remove());
+        }
     };
     window.addEventListener('utility-profilo', (e) => applica(e.detail));
     applica(window.currentUserData); // se il profilo è arrivato prima del modulo
@@ -61,7 +66,9 @@ function monta(backend) {
     if (document.getElementById('uty-barra')) return;
 
     document.head.insertAdjacentHTML('beforeend', `<style id="uty-stile">${CSS}</style>`);
-    home.insertAdjacentHTML('afterend', `<form id="uty-barra"><div class="uty-passeggio"><div class="uty-va">${MASCOTTE}</div></div>${riga('')}</form>`);
+    home.insertAdjacentHTML('afterend', `<form id="uty-barra"><div class="uty-guscio"><input class="uty-campo" readonly placeholder="Chiedi a ${NOME}" aria-label="Chiedi a ${NOME}">
+<div class="uty-passeggio"><div class="uty-va">${MASCOTTE}</div></div></div>
+<button type="submit" class="uty-invia" aria-label="Apri la chat"><i class="fa-solid fa-paper-plane"></i></button></form>`);
     document.body.insertAdjacentHTML('beforeend', `<section id="uty-chat" role="dialog" aria-label="${NOME}">
 <div class="uty-testa"><span>${NOME}</span><button type="button" class="uty-chiudi" aria-label="Chiudi">&times;</button></div>
 <div class="uty-messaggi" aria-live="polite"></div>
@@ -86,19 +93,33 @@ function monta(backend) {
         const r = barra.getBoundingClientRect();
         chat.style.setProperty('--uty-da', `${r.top}px ${innerWidth - r.right}px ${Math.max(0, innerHeight - r.bottom)}px ${r.left}px round 23px`);
     };
+    // la chat occupa sempre la parte di schermo visibile, anche con la tastiera aperta
+    const adatta = () => {
+        const v = window.visualViewport;
+        if (!v || !chat.classList.contains('aperta')) return;
+        chat.style.top = `${v.offsetTop}px`;
+        chat.style.height = `${v.height}px`;
+        lista.scrollTop = lista.scrollHeight;
+    };
+    window.visualViewport?.addEventListener('resize', adatta);
+    window.visualViewport?.addEventListener('scroll', adatta);
+
     const apri = () => {
         origine();
         chat.offsetHeight; // applica il punto di partenza prima dell'animazione
         chat.classList.add('aperta');
-        if (!lista.children.length) scrivi('uty', `Ciao, sono ${NOME}. Prova con: com'è il turno 4P19 domani?`);
+        document.documentElement.style.overflow = 'hidden';
+        adatta();
+        if (!lista.children.length) scrivi('uty', `Ciao, sono ${NOME}, come posso aiutarti?`);
+        campo.focus({ preventScroll: true }); // subito, nello stesso tocco, così si apre la tastiera
     };
-    const chiudi = () => { origine(); chat.classList.remove('aperta'); };
-
-    // con la tastiera aperta la chat occupa solo la parte visibile
-    window.visualViewport?.addEventListener('resize', () => {
-        chat.style.height = `${visualViewport.height}px`;
-        lista.scrollTop = lista.scrollHeight;
-    });
+    const chiudi = () => {
+        campo.blur();
+        document.documentElement.style.overflow = '';
+        chat.style.top = chat.style.height = '';
+        origine();
+        chat.classList.remove('aperta');
+    };
 
     async function chiedi(frase) {
         scrivi('io', frase);
@@ -121,11 +142,11 @@ function monta(backend) {
         const frase = input.value.trim();
         if (!frase) return;
         input.value = '';
-        apri();
-        campo.focus();
+        campo.focus({ preventScroll: true });
         chiedi(frase);
     };
-    barra.addEventListener('submit', invio);
+    barra.addEventListener('click', (e) => { e.preventDefault(); apri(); });
+    barra.addEventListener('submit', (e) => { e.preventDefault(); apri(); });
     chat.querySelector('form').addEventListener('submit', invio);
     chat.querySelector('.uty-chiudi').addEventListener('click', chiudi);
     chat.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudi(); });

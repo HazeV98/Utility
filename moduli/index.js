@@ -2526,6 +2526,7 @@ onAuthStateChanged(auth, async (user) => {
             const dati = await window.verificaProfilo(user); // null se il server non è raggiungibile
             let safeData = { ...cachedData, ...(dati || {}), ...(window.profiloInRegistrazione || {}) };
             window.currentUserData = safeData; 
+            window.dispatchEvent(new CustomEvent('utility-profilo', { detail: safeData }));
             if (window.LayoutEngine?.caricaPreferenzeUtente) window.LayoutEngine.caricaPreferenzeUtente(safeData.preferenze_layout);
             globalIsCollab = safeData.ruolo === 'collaborator';
             globalIsVip = safeData.ruolo === 'vip';
@@ -2546,6 +2547,7 @@ onAuthStateChanged(auth, async (user) => {
             if (profiloOk && window.mostraPromoNotificheMessenger) window.mostraPromoNotificheMessenger(safeData);
         } catch(e) {}
     } else { 
+        window.currentUserData = {}; window.dispatchEvent(new CustomEvent('utility-profilo', { detail: null }));
         vLoad.style.display = 'none'; window.LayoutEngine.init(); vGuest.style.display = 'flex'; vApp.style.display = 'none';
     }
 });
@@ -2637,3 +2639,6 @@ window.apriCartella = (folderName) => {
     window.apriModal('modal-folder-view');
     window.sincronizzaBadgeDOM();
 };
+
+// Assistente Uty: barra sotto la dashboard e chat
+import('./assistente.js').then((m) => m.avviaAssistente(BACKEND_URL)).catch((e) => console.error('Assistente non avviato:', e));

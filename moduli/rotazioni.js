@@ -308,34 +308,6 @@ export function initUIRotazioni() {
             </div>
         </div>
 
-        <div id="rot-future-search-modal" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-future-search-modal')">
-            <div class="modal-content" style="max-width: 500px; height: 85vh; display: flex; flex-direction: column; padding: 20px; position: relative;">
-                <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModalRotazioni('rot-future-search-modal')"></i>
-                <h3 id="rot-future-modal-title" style="margin-top:0; margin-bottom: 20px; color:var(--primary); font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0;"><i class="fa-solid fa-crystal-ball"></i> Ricerca Mesi Successivi</h3>
-
-                <div style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 10px; display: flex; flex-direction: column; padding-bottom: 20px;">
-                    <div class="rot-modulo-ricerca" style="margin-top: 0; background: transparent; border: none; padding: 0;">
-                        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display:block; margin-bottom:8px;">DATA FUTURA *</label>
-                        <div style="position: relative;">
-                            <i class="fa-regular fa-calendar" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
-                            <input type="date" id="rot-input-date-futura" class="rot-input" style="margin-bottom: 20px; padding-left: 40px;">
-                        </div>
-                        
-                        <label style="font-size: 12px; font-weight: 700; color: var(--text-muted); display:block; margin-bottom:8px;">TROVA I COLLEGHI IN FASE DI:</label>
-                        <select id="rot-select-fase-futura" class="rot-select" style="margin-bottom: 20px;">
-                            <option value="Terzo">Di Terzo (1° o 2° Giorno)</option>
-                            <option value="Mezzo">Di Mezzo (3° o 4° Giorno)</option>
-                            <option value="Primo">Di Primo (5° o 6° Giorno)</option>
-                            <option value="Riposo">Di Riposo (Singolo o Doppio)</option>
-                        </select>
-                        
-                        <button class="rot-btn" style="background-color: var(--success); padding: 16px;" onclick="window.eseguiRicercaFuturaRot()"><i class="fa-solid fa-search"></i> Avvia Previsione</button>
-                        <div id="rot-risultato-futuro" class="rot-risultato-box" style="display: none;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div id="rot-table-modal" class="modal-overlay" onclick="window.chiudiSeSfondoRotazioni(event, 'rot-table-modal')">
             <div class="modal-content" style="max-width: 1200px; height: 85vh; display: flex; flex-direction: column; padding: 20px; position: relative; background: var(--bg-color);">
                 <i class="fa-solid fa-xmark close-modal" style="position: absolute; right: 20px; top: 20px; font-size: 24px; cursor: pointer; color: var(--text-muted); transition: 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'" onclick="window.chiudiModalRotazioni('rot-table-modal')"></i>
@@ -556,7 +528,6 @@ export function avviaMotoreRotazioni(db, auth) {
 
     // Stato Interno
     let databaseTurni = []; 
-    let activePredictors = []; 
     let globalShiftData = {};
     let globalImgDir = "";
     let globalRotPatternCache = {}; // cache dei file rotazioni_YYYY-MM-DD.json (pattern posizionali, come in varianti.js)
@@ -594,10 +565,6 @@ export function avviaMotoreRotazioni(db, auth) {
             document.getElementById('rot-input-codice-turno').value = '';
             document.getElementById('rot-input-giorno-turno').value = '';
             document.getElementById('rot-input-giorno-cambio').value = '';
-        } else if (modalId === 'rot-future-search-modal') {
-            document.getElementById('rot-risultato-futuro').innerHTML = '';
-            document.getElementById('rot-risultato-futuro').style.display = 'none';
-            document.getElementById('rot-input-date-futura').value = '';
         }
     };
     
@@ -1377,15 +1344,6 @@ export function avviaMotoreRotazioni(db, auth) {
                             btnSearch.onclick = () => window.apriRicercaJsonRot(rotName, jsonData);
                             rotContainer.appendChild(btnSearch);
 
-                            let btnFuturo = document.createElement('button');
-                            btnFuturo.className = "rot-file-btn rot-btn-search";
-                            btnFuturo.style.marginTop = "10px";
-                            btnFuturo.style.backgroundColor = "var(--warning)";
-                            btnFuturo.style.color = "#fff";
-                            btnFuturo.innerHTML = `<i class="fa-solid fa-crystal-ball"></i> Ricerca mesi successivi`;
-                            btnFuturo.onclick = () => window.apriRicercaFuturaRot(g.base, rotName, jsonData);
-                            rotContainer.appendChild(btnFuturo);
-
                             btnGrid.appendChild(rotContainer);
                         });
                     } catch(e) { console.error("Errore lettura JSON", e); }
@@ -1646,136 +1604,6 @@ export function avviaMotoreRotazioni(db, auth) {
             boxRisultato.innerHTML = `<div style="margin-bottom:12px; font-weight:700; color:var(--success);">Colleghi in fase "Di ${faseDesiderata}" il giorno ${giorno}:</div><ul style="padding-left:0; list-style:none; margin:0;"><li style='margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:10px;'>` + risultatiHtml.join("</li><li style='margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:10px;'>") + "</li></ul>";
         } else {
             boxRisultato.innerHTML = "<i class='fa-solid fa-user-slash' style='color:var(--text-muted);'></i> Nessun collega in questa fase.";
-        }
-    };
-
-    function buildColleaguePredictor(nome, turniMese, m, y, rotazione) {
-        let refNum = null;
-        let is51 = rotazione && rotazione.includes("5-1");
-
-        if (is51) {
-            let riIndex = turniMese.findIndex(t => t === "RI" || t === "AL");
-            if (riIndex !== -1) {
-                let dNum = stringToNum(`${y}-${m}-${riIndex + 1}`);
-                refNum = dNum - 5; 
-            }
-        } else {
-            let alIndex = turniMese.findIndex(t => t === "AL");
-            if (alIndex !== -1) {
-                refNum = stringToNum(`${y}-${m}-${alIndex + 1}`) - 7;
-            } else {
-                for (let i = 0; i < turniMese.length; i++) {
-                    if (turniMese[i] === "RI") {
-                        let prevAL = (i - 1 >= 0 && turniMese[i-1] === "AL");
-                        let prevRI = (i - 1 >= 0 && turniMese[i-1] === "RI");
-                        let nextRI = (i + 1 < turniMese.length && turniMese[i+1] === "RI");
-                        
-                        let dNum = stringToNum(`${y}-${m}-${i + 1}`);
-                        if (prevAL || prevRI) { refNum = dNum - 8; } 
-                        else if (nextRI) { refNum = dNum - 7; } 
-                        else { refNum = dNum; }
-                        break;
-                    }
-                }
-            }
-        }
-        if (refNum === null) return null; 
-        return { nome, refNum, rotazione };
-    }
-
-    window.apriRicercaFuturaRot = (baseName, rotName, jsonData) => {
-        document.getElementById('rot-future-modal-title').innerHTML = `<i class="fa-solid fa-crystal-ball"></i> ${rotName}`;
-        
-        let parts = baseName.split('_'); 
-        let meseStr = parts[1];
-        let annoStr = parts[2];
-        const mesiMap = { "gennaio": 1, "febbraio": 2, "marzo": 3, "aprile": 4, "maggio": 5, "giugno": 6, "luglio": 7, "agosto": 8, "settembre": 9, "ottobre": 10, "novembre": 11, "dicembre": 12 };
-        let m = mesiMap[meseStr.toLowerCase()];
-        let y = parseInt(annoStr);
-
-        activePredictors = [];
-        
-        let dipendenti = jsonData[rotName];
-        for (let nome in dipendenti) {
-            if (paroleDaSaltare.some(p => nome.toUpperCase().includes(p)) || nome.trim() === "") continue;
-
-            let turniMese = [];
-            for (let i = 1; i <= 31; i++) {
-                let t = dipendenti[nome][i.toString()] || "";
-                turniMese.push(t.toUpperCase().replace(/\s+/g, ''));
-            }
-
-            let p = buildColleaguePredictor(nome.split(" - ").join(" e "), turniMese, m, y, rotName);
-            if (p) activePredictors.push(p);
-        }
-
-        document.getElementById('rot-future-search-modal').style.display = 'flex';
-        document.getElementById('rot-risultato-futuro').innerHTML = "";
-        document.getElementById('rot-risultato-futuro').style.display = 'none';
-    };
-
-    window.eseguiRicercaFuturaRot = () => {
-        const dateStr = document.getElementById('rot-input-date-futura').value;
-        const faseDesiderata = document.getElementById('rot-select-fase-futura').value;
-        const boxRisultato = document.getElementById('rot-risultato-futuro');
-
-        boxRisultato.style.display = 'block';
-
-        if (!dateStr) {
-            boxRisultato.innerHTML = "<i class='fa-solid fa-triangle-exclamation' style='color:var(--warning);'></i> Seleziona una data.";
-            return;
-        }
-
-        let targetNum = stringToNum(dateStr);
-        let trovati = [];
-
-        activePredictors.forEach(p => {
-            let faseCalcolata = "";
-            let infoExtra = "";
-            let giornoLav = 0;
-
-            if (p.rotazione && p.rotazione.includes("5-1")) {
-                let pos = ((targetNum - p.refNum) % 6 + 6) % 6;
-                if (pos === 5) { 
-                    faseCalcolata = "Riposo"; infoExtra = "Singolo (RI)"; 
-                } else {
-                    giornoLav = pos + 1;
-                    if (giornoLav === 1 || giornoLav === 2) faseCalcolata = "Terzo";
-                    else if (giornoLav === 3) faseCalcolata = "Mezzo";
-                    else if (giornoLav === 4 || giornoLav === 5) faseCalcolata = "Primo";
-                }
-            } 
-            else {
-                let pos = ((targetNum - p.refNum + 6) % 15 + 15) % 15;
-                if (pos === 6) { faseCalcolata = "Riposo"; infoExtra = "Singolo (RI)"; }
-                else if (pos === 13) { faseCalcolata = "Riposo"; infoExtra = "Doppio (1° g. AL)"; }
-                else if (pos === 14) { faseCalcolata = "Riposo"; infoExtra = "Doppio (2° g. RI)"; }
-                else {
-                    if (pos >= 0 && pos <= 5) giornoLav = pos + 1; 
-                    else if (pos >= 7 && pos <= 12) giornoLav = pos - 6; 
-                    
-                    if (giornoLav === 1 || giornoLav === 2) faseCalcolata = "Terzo";
-                    else if (giornoLav === 3 || giornoLav === 4) faseCalcolata = "Mezzo";
-                    else if (giornoLav === 5 || giornoLav === 6) faseCalcolata = "Primo";
-                }
-            }
-
-            if (faseCalcolata === faseDesiderata) {
-                if (faseCalcolata === "Riposo") {
-                    trovati.push(`<strong>${p.nome}</strong> <span style="float:right; color:var(--danger); font-size:12px; font-weight:700;">[Riposo ${infoExtra}]</span>`);
-                } else {
-                    trovati.push(`<strong>${p.nome}</strong> <span style="color:var(--text-muted); font-size:12px; margin-left:6px;">(Giorno lav. ${giornoLav})</span>`);
-                }
-            }
-        });
-
-        if (trovati.length > 0) {
-            let p = dateStr.split('-');
-            let f = `${p[2]}/${p[1]}/${p[0]}`;
-            let msg = `Colleghi in fase di <strong style="color:var(--success); text-transform:uppercase;">${faseDesiderata}</strong> il ${f}:`;
-            boxRisultato.innerHTML = `<div style="margin-bottom:12px;">${msg}</div><ul style="padding-left:0; list-style:none; margin:0;"><li style='margin-bottom:10px; border-bottom:1px solid var(--border-color); padding-bottom:8px;'>` + trovati.join("</li><li style='margin-bottom:10px; border-bottom:1px solid var(--border-color); padding-bottom:8px;'>") + "</li></ul>";
-        } else {
-            boxRisultato.innerHTML = "<i class='fa-solid fa-user-slash' style='color:var(--text-muted);'></i> Nessun collega in questa fase per la data indicata.";
         }
     };
 

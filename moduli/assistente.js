@@ -161,11 +161,14 @@ function monta(backend) {
         scrivi('io', frase);
         const attesa = scrivi('uty', 'Ci penso…');
         try {
-            const r = await fetch(`${backend}/api/v1/assistente`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ frase }),
-            });
+            const headers = { 'Content-Type': 'application/json' };
+            // il token serve al server per le richieste riservate (es. "chi fa")
+            const { getAuth } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+            const utente = getAuth().currentUser;
+            if (utente) headers.Authorization = `Bearer ${await utente.getIdToken()}`;
+            const r = await fetch(`${backend}/api/v1/assistente`, { method: 'POST', headers, body: JSON.stringify({ frase }) });
             const j = await r.json();
-            attesa.textContent = j.testo || j.error || 'Non ho ricevuto una risposta.';
+            attesa.textContent = j.testo || j.errore || j.error || 'Non ho ricevuto una risposta.';
         } catch {
             attesa.textContent = 'Non riesco a raggiungere il server. Controlla la connessione e riprova.';
         }

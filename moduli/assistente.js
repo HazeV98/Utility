@@ -30,6 +30,13 @@ const CSS = `
 .uty-msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;line-height:1.4}
 .uty-msg.io{align-self:flex-end;background:var(--primary,#2f7fb8);color:#fff;border-bottom-right-radius:4px}
 .uty-msg.uty{align-self:flex-start;border:1px solid var(--border-color,#ccc);border-bottom-left-radius:4px}
+.uty-testa .uty-nome{margin-right:auto}
+.uty-opzioni{width:min(320px,86vw);border:1px solid var(--border-color,#ccc);border-radius:18px;background:var(--surface,#fff);color:var(--text-main,#222);padding:18px}
+.uty-opzioni::backdrop{background:rgba(0,0,0,.5)}
+.uty-opzioni h3{margin:0 0 14px;font-size:17px}
+.uty-opzioni button{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--border-color,#ccc);background:none;color:inherit;font:inherit;cursor:pointer}
+.uty-opzioni .uty-salva{background:var(--primary,#2f7fb8);border-color:transparent;color:#fff}
+.uty-opzioni p{margin:12px 0 0;font-size:14px}
 .uty-fondo{display:flex;gap:8px;align-items:flex-end;padding:10px 12px}
 .uty-posto{flex:0 0 44px}.uty-posto svg,.uty-posto img{display:block;width:100%}
 @media(prefers-reduced-motion:reduce){.uty-va,.uty-va svg,.uty-va img{animation:none}#uty-chat,#uty-chat.aperta{transition:none}}
@@ -70,14 +77,43 @@ function monta(backend) {
 <div class="uty-passeggio"><div class="uty-va">${MASCOTTE}</div></div></div>
 <button type="submit" class="uty-invia" aria-label="Apri la chat"><i class="fa-solid fa-paper-plane"></i></button></form>`);
     document.body.insertAdjacentHTML('beforeend', `<section id="uty-chat" role="dialog" aria-label="${NOME}">
-<div class="uty-testa"><span>${NOME}</span><button type="button" class="uty-chiudi" aria-label="Chiudi">&times;</button></div>
+<div class="uty-testa"><span class="uty-nome">${NOME}</span>${admin ? '<button type="button" class="uty-chiudi uty-ingranaggio" aria-label="Impostazioni"><i class="fa-solid fa-gear"></i></button>' : ''}<button type="button" class="uty-chiudi" aria-label="Chiudi">&times;</button></div>
 <div class="uty-messaggi" aria-live="polite"></div>
+<dialog class="uty-opzioni"><h3>Impostazioni ${NOME}</h3><button type="button" class="uty-salva">Azzera e salva log</button><button type="button" class="uty-ok">Chiudi</button><p aria-live="polite"></p></dialog>
 <form class="uty-fondo"><div class="uty-posto">${MASCOTTE}</div>${riga('')}</form></section>`);
 
     const barra = document.getElementById('uty-barra');
     const chat = document.getElementById('uty-chat');
     const lista = chat.querySelector('.uty-messaggi');
     const campo = chat.querySelector('.uty-campo');
+
+    // impostazioni (admin)
+    const opzioni = chat.querySelector('.uty-opzioni');
+    const esito = opzioni.querySelector('p');
+    const salvaBtn = opzioni.querySelector('.uty-salva');
+    chat.querySelector('.uty-ingranaggio')?.addEventListener('click', () => { esito.textContent = ''; campo.blur(); opzioni.showModal(); });
+    opzioni.querySelector('.uty-ok').addEventListener('click', () => opzioni.close());
+    salvaBtn.addEventListener('click', async () => {
+        salvaBtn.disabled = true;
+        esito.textContent = 'Salvataggio in corso…';
+        try {
+            const { getAuth } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+            const r = await fetch(`${backend}/api/v1/assistente/salvalog`, {
+                method: 'POST', headers: { Authorization: `Bearer ${await getAuth().currentUser.getIdToken()}` },
+            });
+            const j = await r.json();
+            if (!j.ok) esito.textContent = j.errore || j.error || 'Salvataggio non riuscito.';
+            else {
+                const url = URL.createObjectURL(new Blob([JSON.stringify(j.log, null, 1)], { type: 'application/json' }));
+                Object.assign(document.createElement('a'), { href: url, download: j.file }).click();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                esito.textContent = `Scaricato ${j.file} (${j.richieste} richieste). Il log riparte da zero.`;
+            }
+        } catch {
+            esito.textContent = 'Non riesco a raggiungere il server. Riprova.';
+        }
+        salvaBtn.disabled = false;
+    });
 
     const scrivi = (chi, testo) => {
         const d = document.createElement('div');
@@ -149,5 +185,5 @@ function monta(backend) {
     barra.addEventListener('submit', (e) => { e.preventDefault(); apri(); });
     chat.querySelector('form').addEventListener('submit', invio);
     chat.querySelector('.uty-chiudi').addEventListener('click', chiudi);
-    chat.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudi(); });
+    chat.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !opzioni.open) chiudi(); });
 }

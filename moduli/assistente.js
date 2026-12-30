@@ -107,6 +107,7 @@ function monta(backend) {
                 const url = URL.createObjectURL(new Blob([JSON.stringify(j.log, null, 1)], { type: 'application/json' }));
                 Object.assign(document.createElement('a'), { href: url, download: j.file }).click();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
+                contesto = null;
                 esito.textContent = `Scaricato ${j.file} (${j.richieste} richieste). Il log riparte da zero.`;
             }
         } catch {
@@ -157,6 +158,7 @@ function monta(backend) {
         chat.classList.remove('aperta');
     };
 
+    let contesto = null; // ultimo turno e data di cui si è parlato
     async function chiedi(frase) {
         scrivi('io', frase);
         const attesa = scrivi('uty', 'Ci penso…');
@@ -166,8 +168,9 @@ function monta(backend) {
             const { getAuth } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
             const utente = getAuth().currentUser;
             if (utente) headers.Authorization = `Bearer ${await utente.getIdToken()}`;
-            const r = await fetch(`${backend}/api/v1/assistente`, { method: 'POST', headers, body: JSON.stringify({ frase }) });
+            const r = await fetch(`${backend}/api/v1/assistente`, { method: 'POST', headers, body: JSON.stringify({ frase, contesto }) });
             const j = await r.json();
+            if (j.contesto) contesto = j.contesto;
             attesa.textContent = j.testo || j.errore || j.error || 'Non ho ricevuto una risposta.';
         } catch {
             attesa.textContent = 'Non riesco a raggiungere il server. Controlla la connessione e riprova.';

@@ -184,6 +184,6 @@ function monta(backend) {
     barra.addEventListener('click', (e) => { e.preventDefault(); apri(); });
     barra.addEventListener('submit', (e) => { e.preventDefault(); apri(); });
     chat.querySelector('form').addEventListener('submit', invio);
-    chat.querySelector('.uty-chiudi').addEventListener('click', chiudi);
+    chat.querySelector('.uty-chiudi:not(.uty-ingranaggio)').addEventListener('click', chiudi);
     chat.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !opzioni.open) chiudi(); });
 }

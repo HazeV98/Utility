@@ -179,6 +179,49 @@ function monta(backend) {
         bolla.appendChild(link);
     }
 
+    // nessuna modifica al calendario senza il tocco su "Conferma"
+    function chiediConferma(bolla, azione) {
+        const riga = document.createElement('div');
+        riga.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;';
+        const tasto = (testo, pieno, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = testo;
+            b.style.cssText = `padding:8px 14px;border-radius:18px;border:1px solid var(--primary,#4aa3ff);font:inherit;cursor:pointer;background:${pieno ? 'var(--primary,#4aa3ff)' : 'transparent'};color:${pieno ? '#fff' : 'inherit'};`;
+            b.onclick = fn;
+            riga.appendChild(b);
+        };
+        const chiudi = (testo) => {
+            riga.remove();
+            const esito = document.createElement('div');
+            esito.style.marginTop = '8px';
+            esito.textContent = testo;
+            bolla.appendChild(esito);
+            lista.scrollTop = lista.scrollHeight;
+        };
+        const applica = async (opzioni) => {
+            riga.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+            try {
+                const { applicaAlCalendario } = await import('./calendario_uty.js');
+                const r = await applicaAlCalendario(azione, opzioni);
+                chiudi(!r.giorni ? 'Non c’era nulla da cambiare.'
+                    : `✅ Fatto: ${r.giorni === 1 ? '1 giorno modificato' : `${r.giorni} giorni modificati`}.${r.confermato ? '' : ' La sincronizzazione sul cloud è ancora in corso.'}`);
+            } catch (e) {
+                riga.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+                const avviso = bolla.querySelector('[data-errore]') || bolla.appendChild(Object.assign(document.createElement('div'), { style: 'margin-top:8px;' }));
+                avviso.dataset.errore = '1';
+                avviso.textContent = e.message || 'Modifica non riuscita.';
+            }
+        };
+        tasto('Conferma', true, () => applica());
+        if (azione.date.length > 1 && azione.operazioni.some((o) => o.campo === 'variazioni')) {
+            tasto(azione.escludiRiposi ? 'Anche i riposi' : 'Salta i riposi', false, () => applica({ escludiRiposi: !azione.escludiRiposi }));
+        }
+        tasto('Annulla', false, () => chiudi('Annullato, non ho modificato nulla.'));
+        bolla.appendChild(riga);
+        lista.scrollTop = lista.scrollHeight;
+    }
+
     let contesto = null; // ultimo turno e data di cui si è parlato
     async function chiedi(frase) {
         scrivi('io', frase);
@@ -194,6 +237,7 @@ function monta(backend) {
             if (j.contesto) contesto = j.contesto;
             attesa.textContent = j.testo || j.errore || j.error || 'Non ho ricevuto una risposta.';
             for (const a of j.allegati || []) mostraAllegato(attesa, a);
+            if (j.azione?.tipo === 'calendario') chiediConferma(attesa, j.azione);
         } catch {
             attesa.textContent = 'Non riesco a raggiungere il server. Controlla la connessione e riprova.';
         }

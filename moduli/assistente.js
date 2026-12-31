@@ -202,7 +202,12 @@ function monta(backend) {
         const applica = async (opzioni) => {
             riga.querySelectorAll('button').forEach((b) => { b.disabled = true; });
             try {
-                const { applicaAlCalendario } = await import('./calendario_uty.js');
+                const { applicaAlCalendario, applicaBuoni } = await import('./calendario_uty.js');
+                if (azione.tipo === 'buoni') {
+                    const esito = await applicaBuoni(azione.delta);
+                    chiudi(`✅ Saldo aggiornato.${esito.confermato ? '' : ' La sincronizzazione sul cloud è ancora in corso.'}`);
+                    return;
+                }
                 const r = await applicaAlCalendario(azione, opzioni);
                 chiudi(!r.giorni ? 'Non c’era nulla da cambiare.'
                     : `✅ Fatto: ${r.giorni === 1 ? '1 giorno modificato' : `${r.giorni} giorni modificati`}.${r.confermato ? '' : ' La sincronizzazione sul cloud è ancora in corso.'}`);
@@ -214,7 +219,7 @@ function monta(backend) {
             }
         };
         tasto('Conferma', true, () => applica());
-        if (azione.date.length > 1 && azione.operazioni.some((o) => o.campo === 'variazioni')) {
+        if (azione.date?.length > 1 && azione.operazioni.some((o) => o.campo === 'variazioni')) {
             tasto(azione.escludiRiposi ? 'Anche i riposi' : 'Salta i riposi', false, () => applica({ escludiRiposi: !azione.escludiRiposi }));
         }
         tasto('Annulla', false, () => chiudi('Annullato, non ho modificato nulla.'));
@@ -237,7 +242,7 @@ function monta(backend) {
             if (j.contesto) contesto = j.contesto;
             attesa.textContent = j.testo || j.errore || j.error || 'Non ho ricevuto una risposta.';
             for (const a of j.allegati || []) mostraAllegato(attesa, a);
-            if (j.azione?.tipo === 'calendario') chiediConferma(attesa, j.azione);
+            if (j.azione?.tipo === 'calendario' || j.azione?.tipo === 'buoni') chiediConferma(attesa, j.azione);
         } catch {
             attesa.textContent = 'Non riesco a raggiungere il server. Controlla la connessione e riprova.';
         }

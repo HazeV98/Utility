@@ -24,6 +24,41 @@ function eRiposo(stato, data) {
     return [6, 13, 14].includes((((d + 6) % 15) + 15) % 15);
 }
 
+// saldo dei buoni: come il tasto + / - del modulo Buoni Pasto
+export async function applicaBuoni(delta) {
+    const utente = getAuth().currentUser;
+    if (!utente) throw new Error('Devi aver effettuato l’accesso.');
+    if (!Number.isInteger(delta) || !delta || Math.abs(delta) > 99) throw new Error('Numero di buoni non valido.');
+    const rif = doc(getFirestore(), 'calendario', utente.uid);
+    let cloud;
+    try {
+        const snap = await getDocFromServer(rif);
+        cloud = snap.exists() ? snap.data() : null;
+    } catch (_) {
+        throw new Error('Serve la connessione per modificare i buoni. Riprova.');
+    }
+    if (!cloud) throw new Error('Apri prima il modulo Buoni Pasto.');
+    const pid = cloud.profiloAttivoId || 'default';
+    const dati = { [`buoni_pasto_totali_${pid}`]: (Number(cloud[`buoni_pasto_totali_${pid}`]) || 0) + delta };
+    localStorage.setItem(`buoni_salvati_${pid}`, dati[`buoni_pasto_totali_${pid}`]);
+    // con il calcolo automatico il saldo è base + maturati: si sposta la base
+    if (cloud[`buoni_base_data_${pid}`]) {
+        dati[`buoni_base_saldo_${pid}`] = (Number(cloud[`buoni_base_saldo_${pid}`]) || 0) + delta;
+        dati[`buoni_base_data_${pid}`] = cloud[`buoni_base_data_${pid}`];
+        localStorage.setItem(`buoni_base_saldo_${pid}`, dati[`buoni_base_saldo_${pid}`]);
+        localStorage.setItem(`buoni_base_data_${pid}`, dati[`buoni_base_data_${pid}`]);
+    }
+    if (window.URL_BACKEND && window.ottieniTokenServer) {
+        window.ottieniTokenServer().then((token) => fetch(`${window.URL_BACKEND}/api/dati/buoni`, {
+            method: 'PUT', keepalive: true,
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(dati),
+        })).catch((e) => console.error('Buoni, copia sul server:', e));
+    }
+    const scrittura = setDoc(rif, dati, { merge: true }).then(() => true);
+    return { confermato: await Promise.race([scrittura, new Promise((ok) => setTimeout(() => ok(false), 6000))]) };
+}
+
 export async function applicaAlCalendario(azione, { escludiRiposi = azione.escludiRiposi } = {}) {
     const utente = getAuth().currentUser;
     if (!utente) throw new Error('Devi aver effettuato l’accesso.');

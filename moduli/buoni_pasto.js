@@ -176,6 +176,38 @@ const DATA_INIZIO_NUOVI_TURNI = "2026-03-02"; // solo per i calendari non ancora
 
 let unsubBuoni = null;
 
+// ---------- Copia sul server (la legge l'assistente Uty): in background, Firebase resta invariato ----------
+let serverBuoniAttesa = {};
+let serverBuoniTimer = null;
+
+async function inviaBuoniAlServer() {
+    clearTimeout(serverBuoniTimer);
+    const corpo = serverBuoniAttesa;
+    if (!Object.keys(corpo).length || !window.URL_BACKEND || !window.ottieniTokenServer) return;
+    serverBuoniAttesa = {};
+    try {
+        const token = await window.ottieniTokenServer();
+        const res = await fetch(window.URL_BACKEND + '/api/dati/buoni', {
+            method: 'PUT', keepalive: true,
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(corpo),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    } catch (e) {
+        serverBuoniAttesa = { ...corpo, ...serverBuoniAttesa };   // i valori più recenti vincono
+        serverBuoniTimer = setTimeout(inviaBuoniAlServer, 60000);
+    }
+}
+
+// attende un attimo, così più tocchi su + e - diventano un solo invio
+function programmaBuoniServer(dati) {
+    Object.assign(serverBuoniAttesa, dati);
+    clearTimeout(serverBuoniTimer);
+    serverBuoniTimer = setTimeout(inviaBuoniAlServer, 2000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) inviaBuoniAlServer(); });
+window.addEventListener('online', inviaBuoniAlServer);
+
 // --- FUNZIONI DI UTILITÀ ---
 function formatStr(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
@@ -593,6 +625,7 @@ export async function avviaMotoreBuoniPasto(db, auth) {
                 dataToSave[`buoni_base_saldo_${pid}`] = parseInt(localStorage.getItem(`buoni_base_saldo_${pid}`)) || 0;
                 dataToSave[`buoni_base_data_${pid}`] = localStorage.getItem(`buoni_base_data_${pid}`) || "";
                 
+                programmaBuoniServer(dataToSave);   // copia sul server, in background
                 await setDoc(docRef, dataToSave, { merge: true });
             } catch(e) { console.error("Errore Sync Cloud Buoni:", e); }
         }
@@ -646,6 +679,10 @@ export async function avviaMotoreBuoniPasto(db, auth) {
                         sincronizzaBuoni(true);
                     }
                 }
+
+                // all'apertura il server si allinea a quello che c'è già su Firebase
+                const buoniCloud = Object.fromEntries(Object.entries(datiCloud).filter(([k]) => k.startsWith('buoni_')));
+                if (Object.keys(buoniCloud).length) programmaBuoniServer(buoniCloud);
 
                 // 2. Recupero Contatore Buoni Pasto
                 pid = stateApp.profiloAttivoId || 'default'; 

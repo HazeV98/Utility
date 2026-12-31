@@ -158,6 +158,27 @@ function monta(backend) {
         chat.classList.remove('aperta');
     };
 
+    // immagine (si tocca per aprirla intera) o link al PDF, dentro la risposta
+    function mostraAllegato(bolla, a) {
+        const link = document.createElement('a');
+        link.href = backend + a.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.style.cssText = 'display:block;margin-top:8px;color:inherit;';
+        if (a.tipo === 'immagine') {
+            const img = document.createElement('img');
+            img.src = link.href;
+            img.alt = a.nome;
+            img.style.cssText = 'display:block;width:100%;min-width:220px;border-radius:10px;background:#fff;';
+            img.onload = () => { lista.scrollTop = lista.scrollHeight; };
+            link.appendChild(img);
+        } else {
+            link.textContent = `📄 ${a.nome.replace(/\.pdf$/i, '').replace(/_/g, ' ')}`;
+            link.style.textDecoration = 'underline';
+        }
+        bolla.appendChild(link);
+    }
+
     let contesto = null; // ultimo turno e data di cui si è parlato
     async function chiedi(frase) {
         scrivi('io', frase);
@@ -172,6 +193,7 @@ function monta(backend) {
             const j = await r.json();
             if (j.contesto) contesto = j.contesto;
             attesa.textContent = j.testo || j.errore || j.error || 'Non ho ricevuto una risposta.';
+            for (const a of j.allegati || []) mostraAllegato(attesa, a);
         } catch {
             attesa.textContent = 'Non riesco a raggiungere il server. Controlla la connessione e riprova.';
         }

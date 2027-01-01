@@ -108,6 +108,7 @@ function monta(backend) {
                 Object.assign(document.createElement('a'), { href: url, download: j.file }).click();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
                 contesto = null;
+                storia = [];
                 esito.textContent = `Scaricato ${j.file} (${j.richieste} richieste). Il log riparte da zero.`;
             }
         } catch {
@@ -179,6 +180,15 @@ function monta(backend) {
         bolla.appendChild(link);
     }
 
+    // contatti e link: si toccano per chiamare, scrivere o aprire
+    function mostraCollegamento(bolla, c) {
+        if (!/^(https?:|tel:|mailto:)/i.test(c.href)) return;
+        const link = Object.assign(document.createElement('a'), { href: c.href, textContent: c.testo, rel: 'noopener' });
+        if (/^http/i.test(c.href)) link.target = '_blank';
+        link.style.cssText = 'display:block;margin-top:10px;color:var(--primary,#4aa3ff);text-decoration:underline;overflow-wrap:anywhere;';
+        bolla.appendChild(link);
+    }
+
     // nessuna modifica al calendario senza il tocco su "Conferma"
     function chiediConferma(bolla, azione) {
         const riga = document.createElement('div');
@@ -228,6 +238,7 @@ function monta(backend) {
     }
 
     let contesto = null; // ultimo turno e data di cui si è parlato
+    let storia = []; // ultimi messaggi: finiscono nel log solo se una richiesta non viene capita
     async function chiedi(frase) {
         scrivi('io', frase);
         const attesa = scrivi('uty', 'Ci penso…');
@@ -237,11 +248,13 @@ function monta(backend) {
             const { getAuth } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
             const utente = getAuth().currentUser;
             if (utente) headers.Authorization = `Bearer ${await utente.getIdToken()}`;
-            const r = await fetch(`${backend}/api/v1/assistente`, { method: 'POST', headers, body: JSON.stringify({ frase, contesto }) });
+            const r = await fetch(`${backend}/api/v1/assistente`, { method: 'POST', headers, body: JSON.stringify({ frase, contesto, storia }) });
             const j = await r.json();
             if (j.contesto) contesto = j.contesto;
+            storia = [...storia, { frase, skill: j.skill || null }].slice(-6);
             attesa.textContent = j.testo || j.errore || j.error || 'Non ho ricevuto una risposta.';
             for (const a of j.allegati || []) mostraAllegato(attesa, a);
+            for (const c of j.collegamenti || []) mostraCollegamento(attesa, c);
             if (j.azione?.tipo === 'calendario' || j.azione?.tipo === 'buoni') chiediConferma(attesa, j.azione);
         } catch {
             attesa.textContent = 'Non riesco a raggiungere il server. Controlla la connessione e riprova.';

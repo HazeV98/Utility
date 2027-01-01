@@ -45,16 +45,20 @@ const CSS = `
 const riga = (classe) => `<input class="uty-campo ${classe}" maxlength="200" placeholder="Chiedi a ${NOME}" aria-label="Chiedi a ${NOME}" autocomplete="off" enterkeyhint="send">
 <button type="submit" class="uty-invia" aria-label="Invia"><i class="fa-solid fa-paper-plane"></i></button>`;
 
-// Per ora Uty è visibile solo agli admin. Il ruolo arriva dal profilo già letto da index.js: nessuna lettura in più.
+// Uty è visibile ad admin e vip (fase di test); le impostazioni restano solo agli admin. Il ruolo arriva dal profilo già letto da index.js: nessuna lettura in più.
 let admin = false;
+let abilitato = false;
 
 export function avviaAssistente(backend) {
     const applica = (profilo) => {
+        const eraAdmin = admin;
         admin = profilo?.ruolo === 'admin';
-        if (admin) monta(backend);
+        abilitato = admin || profilo?.ruolo === 'vip';
+        if (abilitato && eraAdmin === admin) monta(backend);
         else {
             if (document.getElementById('uty-chat')?.classList.contains('aperta')) document.documentElement.style.overflow = '';
             ['uty-barra', 'uty-chat', 'uty-stile'].forEach((id) => document.getElementById(id)?.remove());
+            if (abilitato) monta(backend);
         }
     };
     window.addEventListener('utility-profilo', (e) => applica(e.detail));
@@ -65,7 +69,7 @@ function monta(backend) {
     const home = document.getElementById('home-dashboard');
     if (!home) { // la home non è ancora stata creata
         const oss = new MutationObserver(() => {
-            if (document.getElementById('home-dashboard')) { oss.disconnect(); if (admin) monta(backend); }
+            if (document.getElementById('home-dashboard')) { oss.disconnect(); if (abilitato) monta(backend); }
         });
         oss.observe(document.body, { childList: true, subtree: true });
         return;

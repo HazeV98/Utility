@@ -282,10 +282,10 @@ export function initUIAdmin() {
         },
         {
             id: 'dati', icona: 'fa-solid fa-database', colore: 'var(--primary)',
-            titolo: 'Dati sul Server', descrizione: 'Copia utenti e calendari da Firebase',
+            titolo: 'Dati sul Server', descrizione: 'Copia utenti, calendari, contatti e link da Firebase',
             corpo: `
                     <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
-                        Copia in un colpo solo utenti, calendari e permessi rotazioni da Firebase al database del server. Usa circa <b>1.400 letture</b> di Firebase (una per documento): da fare solo quando serve.
+                        Copia in un colpo solo utenti, calendari, permessi rotazioni, contatti e link da Firebase al database del server. Usa circa <b>1.400 letture</b> di Firebase più una per ogni contatto e link: da fare solo quando serve.
                     </p>
                     <button class="btn-action" style="background-color: var(--text-muted);" onclick="window.statoDatiServer()"><i class="fa-solid fa-circle-info"></i> Aggiorna Stato</button>
                     <button class="btn-action btn-success" onclick="window.copiaDatiSulServer()"><i class="fa-solid fa-cloud-arrow-down"></i> Copia Dati sul Server</button>
@@ -411,7 +411,7 @@ export function initUIAdmin() {
 export function avviaMotoreAdmin() {
 
     // ==========================================================================================
-    // DATI SUL SERVER: copia di utenti, calendari e permessi rotazioni da Firebase al database del mini PC
+    // DATI SUL SERVER: copia di utenti, calendari, permessi rotazioni, contatti e link da Firebase al database del mini PC
     // ==========================================================================================
     const chiamaServerDati = async (metodo, percorso, corpo) => {
         if (!window.ottieniTokenServer || !window.URL_BACKEND) throw new Error("Collegamento al server non disponibile: aggiorna l'app.");
@@ -445,7 +445,7 @@ export function avviaMotoreAdmin() {
     };
 
     window.copiaDatiSulServer = async () => {
-        if (!confirm('Copiare utenti, calendari e permessi rotazioni da Firebase al server?\n\nUsa circa 1.400 letture di Firebase (una per documento): fallo solo quando serve.')) return;
+        if (!confirm('Copiare utenti, calendari, permessi rotazioni, contatti e link da Firebase al server?\n\nUsa circa 1.400 letture di Firebase più una per ogni contatto e link: fallo solo quando serve.')) return;
         const box = document.getElementById('status-log-dati');
         if (!box) return;
         box.style.color = 'var(--text-muted)';
@@ -454,7 +454,7 @@ export function avviaMotoreAdmin() {
             const r = await chiamaServerDati('POST', '/api/dati/importa', {});
             box.style.color = 'var(--success)';
             box.innerHTML = `✅ Copia completata in ${r.secondi} s<br>` + r.risultati.map((x) =>
-                `${x.collezione}: ${x.letti} letti, ${x.inseriti} nuovi, ${x.aggiornati} aggiornati, ${x.invariati} invariati${x.saltati ? `, ${x.saltati} saltati (più recenti sul server)` : ''}`).join('<br>');
+                `${x.collezione}: ${x.letti} letti, ${x.inseriti} nuovi, ${x.aggiornati} aggiornati, ${x.invariati} invariati${x.saltati ? `, ${x.saltati} saltati (più recenti sul server)` : ''}${x.eliminati ? `, ${x.eliminati} eliminati` : ''}`).join('<br>');
         } catch (e) {
             box.style.color = 'var(--danger)';
             box.textContent = 'Errore: ' + e.message;

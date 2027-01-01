@@ -109,6 +109,25 @@ let firestoreDB = null;
 let isAdminSession = false;
 const MIO_ID_ADMIN = "xm1LR5TeiKgBfuo0Htt6q3G1LdU2";
 
+// ==========================================
+// COPIA SUL SERVER (in background: non blocca il salvataggio su Firebase)
+// ==========================================
+async function salvaSulServer(metodo, id, dati) {
+    try {
+        if (!window.ottieniTokenServer || !window.URL_BACKEND) throw new Error("collegamento al server non disponibile");
+        const token = await window.ottieniTokenServer();
+        const res = await fetch(`${window.URL_BACKEND}/api/dati/link/${encodeURIComponent(id)}`, {
+            method: metodo,
+            headers: { 'Authorization': 'Bearer ' + token, ...(dati ? { 'Content-Type': 'application/json' } : {}) },
+            body: dati ? JSON.stringify(dati) : undefined
+        });
+        if (!res.ok) throw new Error('errore ' + res.status);
+    } catch (e) {
+        console.error("Copia link sul server non riuscita:", e);
+        alert("Salvato su Firebase, ma non sul server (" + e.message + ").\nPer riallineare usa Admin > Dati sul Server > Copia Dati sul Server.");
+    }
+}
+
 export async function avviaMotoreLink(db, auth) {
     firestoreDB = db; 
     
@@ -429,12 +448,14 @@ window.salvaNuovoLink = async () => {
                 categoria: categoriaFinale,
                 url: url
             });
+            salvaSulServer('PUT', id, { nome, categoria: categoriaFinale, url });
         } else {
-            await addDoc(collection(firestoreDB, "link"), {
+            const nuovo = await addDoc(collection(firestoreDB, "link"), {
                 nome: nome,
                 categoria: categoriaFinale,
                 url: url
             });
+            salvaSulServer('PUT', nuovo.id, { nome, categoria: categoriaFinale, url });
         }
         
         window.chiudiModal('modal-aggiungi-link');
@@ -462,6 +483,7 @@ window.eliminaLink = async () => {
 
     try {
         await deleteDoc(doc(firestoreDB, "link", id));
+        salvaSulServer('DELETE', id);
         window.chiudiModal('modal-aggiungi-link');
         await caricaLinkDaFirebase();
     } catch(e) {

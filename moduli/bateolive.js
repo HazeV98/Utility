@@ -3057,7 +3057,7 @@ async function verificaRuoloAdmin(db, userData) {
         } catch (e) { /* senza profilo leggibile niente modifica */ }
     }
     webcamAdmin = ruolo === 'admin';
-    equipaggioAbilitato = ruolo === 'admin' || ruolo === 'vip';
+    equipaggioAbilitato = ruolo === 'admin';
     segnaliPuoModificare = ruolo === 'admin' || ruolo === 'collab-mappe';   // stesso criterio per vedere e modificare i segnali
     const fab = document.getElementById('bv-fab-cam-admin');
     if (fab) fab.style.display = webcamAdmin && opzMappa.cam ? '' : 'none';

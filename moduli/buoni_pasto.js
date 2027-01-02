@@ -394,7 +394,24 @@ function sincronizzaBuoni(fromCloud = false) {
     }
 }
 
+// Al 1° gennaio il conto riparte da zero: la base diventa il 31/12 dell'anno scorso
+function chiudiAnno() {
+    const anno = new Date().getFullYear();
+    if (Number(localStorage.getItem(`buoni_anno_${pid}`)) >= anno) return false;
+
+    localStorage.setItem(`buoni_anno_${pid}`, anno);
+    localStorage.setItem(`buoni_base_saldo_${pid}`, 0);
+    localStorage.setItem(`buoni_base_data_${pid}`, `${anno - 1}-12-31`);
+    localStorage.setItem(`buoni_salvati_${pid}`, 0);
+
+    buoniAttuali = 0;
+    const countDisplay = document.getElementById('bp-buoni-count');
+    if(countDisplay) countDisplay.innerText = buoniAttuali;
+    return true;
+}
+
 function impostaSaldoDaInput(inputValore) {
+    localStorage.setItem(`buoni_anno_${pid}`, new Date().getFullYear());
     let state = JSON.parse(localStorage.getItem('myTurniApp')) || { variazioni: {} };
     let esclusiArray = [...TURNI_ESCLUSI_FISSI];
     
@@ -450,6 +467,7 @@ function calcolaPresenzeInMese(giornoInizio, giornoFine, mese, anno, state, escl
 // ==============================================================
 
 window.modificaBuoniBP = function(valore) {
+    if (chiudiAnno() && integrazioneAttiva) sincronizzaBuoni(true);
     buoniAttuali += valore;
     
     const countDisplay = document.getElementById('bp-buoni-count');
@@ -625,6 +643,9 @@ export async function avviaMotoreBuoniPasto(db, auth) {
                 dataToSave[`buoni_base_saldo_${pid}`] = parseInt(localStorage.getItem(`buoni_base_saldo_${pid}`)) || 0;
                 dataToSave[`buoni_base_data_${pid}`] = localStorage.getItem(`buoni_base_data_${pid}`) || "";
                 
+                const annoConto = Number(localStorage.getItem(`buoni_anno_${pid}`));
+                if (annoConto) dataToSave[`buoni_anno_${pid}`] = annoConto;
+                
                 programmaBuoniServer(dataToSave);   // copia sul server, in background
                 await setDoc(docRef, dataToSave, { merge: true });
             } catch(e) { console.error("Errore Sync Cloud Buoni:", e); }
@@ -634,8 +655,10 @@ export async function avviaMotoreBuoniPasto(db, auth) {
     // Impostazione UI e Caricamento
     await caricaFerie(); 
     inizializzaTondini();
+    // Senza utente chiudo subito l'anno; con l'utente aspetto i dati del cloud (ascoltatore sotto)
+    if (!currentUser) chiudiAnno();
     if (integrazioneAttiva) {
-        sincronizzaBuoni(false);
+        sincronizzaBuoni(!!currentUser);
     } else {
         const countDisplay = document.getElementById('bp-buoni-count');
         if(countDisplay) countDisplay.innerText = buoniAttuali;
@@ -695,6 +718,11 @@ export async function avviaMotoreBuoniPasto(db, auth) {
                         localStorage.setItem(`buoni_base_data_${pid}`, datiCloud[`buoni_base_data_${pid}`]);
                     }
                     
+                    const annoCloud = datiCloud[`buoni_anno_${pid}`];
+                    if (annoCloud !== undefined) localStorage.setItem(`buoni_anno_${pid}`, annoCloud);
+                    else localStorage.removeItem(`buoni_anno_${pid}`);
+                    const annoChiuso = chiudiAnno();
+                    
                     integrazioneAttiva = cloudInt;
                     localStorage.setItem(`buoni_integrazione_attiva_${pid}`, cloudInt ? 'true' : 'false');
                     
@@ -704,12 +732,14 @@ export async function avviaMotoreBuoniPasto(db, auth) {
                     if (integrazioneAttiva) {
                         sincronizzaBuoni(true);
                     } else {
-                        let cloudBuoni = parseInt(datiCloud[`buoni_pasto_totali_${pid}`]);
+                        let cloudBuoni = annoChiuso ? 0 : parseInt(datiCloud[`buoni_pasto_totali_${pid}`]);
                         buoniAttuali = cloudBuoni;
                         localStorage.setItem(`buoni_salvati_${pid}`, cloudBuoni);
                         const countDisplay = document.getElementById('bp-buoni-count');
                         if(countDisplay) countDisplay.innerText = buoniAttuali;
                     }
+                    
+                    if (annoChiuso) window.syncBuoniToCloudBP();
                     
                 } else {
                     if (localStorage.getItem(`buoni_salvati_${pid}`) !== null) {

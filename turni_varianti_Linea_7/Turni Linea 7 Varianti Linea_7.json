@@ -1,0 +1,212 @@
+{
+  "7P01": [
+    {
+      "partenza_luogo": "DEP. TRONCHETT",
+      "partenza_ora": "9:40",
+      "arrivo_luogo": "DEP. TRONCHETT",
+      "arrivo_ora": "9:50"
+    },
+    {
+      "partenza_luogo": "DEP. TRONCHETT",
+      "partenza_ora": "9:50",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "10:08"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "10:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "11:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "11:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "12:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "12:36",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "12:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "12:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "13:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "14:06",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "14:08"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "14:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "15:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "15:36",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "15:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "15:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "16:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "16:41",
+      "arrivo_luogo": "P.ROMA",
+      "arrivo_ora": "16:56"
+    }
+  ],
+  "7P02": [
+    {
+      "partenza_luogo": "DEP. TRONCHETT",
+      "partenza_ora": "10:10",
+      "arrivo_luogo": "DEP. TRONCHETT",
+      "arrivo_ora": "10:20"
+    },
+    {
+      "partenza_luogo": "DEP. TRONCHETT",
+      "partenza_ora": "10:20",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "10:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "10:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "11:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "12:06",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "12:08"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "12:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "13:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "13:36",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "13:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "13:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "14:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "15:06",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "15:08"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "15:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "16:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "16:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "17:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "17:06",
+      "arrivo_luogo": "DEP. TRONCHETT",
+      "arrivo_ora": "17:24"
+    },
+    {
+      "partenza_luogo": "DEP. TRONCHETT",
+      "partenza_ora": "17:24",
+      "arrivo_luogo": "DEP. TRONCHETT",
+      "arrivo_ora": "17:34"
+    }
+  ],
+  "7P03": [
+    {
+      "partenza_luogo": "P.ROMA",
+      "partenza_ora": "11:21",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "11:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "11:36",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "11:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "11:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "12:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "13:06",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "13:08"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "13:08",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "14:06"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "14:36",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "14:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "14:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "15:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "16:36",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "16:38"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "16:38",
+      "arrivo_luogo": "S.ZACCARIA",
+      "arrivo_ora": "17:36"
+    },
+    {
+      "partenza_luogo": "S.ZACCARIA",
+      "partenza_ora": "17:36",
+      "arrivo_luogo": "DEP. TRONCHETT",
+      "arrivo_ora": "17:54"
+    },
+    {
+      "partenza_luogo": "DEP. TRONCHETT",
+      "partenza_ora": "17:54",
+      "arrivo_luogo": "DEP. TRONCHETT",
+      "arrivo_ora": "18:04"
+    }
+  ]
+}

@@ -8590,6 +8590,163 @@
      }
     ]
    }
+  },
+  "Linea_7": {
+   "testo": "Turni Linea 7",
+   "date": [
+    "2026-12-26",
+    "2026-12-27",
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30",
+    "2026-12-31",
+    "2027-01-01",
+    "2027-01-02",
+    "2027-01-03",
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06"
+   ],
+   "aggiornato": 1798903651047,
+   "cartella": "turni_jpg_varianti_Linea_7",
+   "linee": [
+    "7"
+   ],
+   "turni": {
+    "7P01": [
+     {
+      "linea": "7",
+      "turno": 1,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "ven",
+       "sab",
+       "dom"
+      ],
+      "img": "7P01.jpg",
+      "inizio": "09:40",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "16:56",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "7B01": [
+     {
+      "linea": "7",
+      "turno": 1,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "ven",
+       "sab",
+       "dom"
+      ],
+      "img": "7B01.jpg",
+      "inizio": "09:40",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "16:56",
+      "luogoFine": "P.ROMA"
+     }
+    ],
+    "7P02": [
+     {
+      "linea": "7",
+      "turno": 2,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "ven",
+       "sab",
+       "dom"
+      ],
+      "img": "7P02.jpg",
+      "inizio": "10:10",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "17:34",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "7B02": [
+     {
+      "linea": "7",
+      "turno": 2,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "ven",
+       "sab",
+       "dom"
+      ],
+      "img": "7B02.jpg",
+      "inizio": "10:10",
+      "luogoInizio": "DEP. TRONCHETT",
+      "fine": "17:34",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "7P03": [
+     {
+      "linea": "7",
+      "turno": 3,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "ven",
+       "sab",
+       "dom"
+      ],
+      "img": "7P03.jpg",
+      "inizio": "11:21",
+      "luogoInizio": "P.ROMA",
+      "fine": "18:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ],
+    "7B03": [
+     {
+      "linea": "7",
+      "turno": 3,
+      "giorni": [
+       "lun",
+       "mar",
+       "mer",
+       "gio",
+       "ven",
+       "sab",
+       "dom"
+      ],
+      "img": "7B03.jpg",
+      "inizio": "11:21",
+      "luogoInizio": "P.ROMA",
+      "fine": "18:04",
+      "luogoFine": "DEP. TRONCHETT"
+     }
+    ]
+   },
+   "file": [
+    "turni_jpg_varianti_Linea_7/7B01.jpg",
+    "turni_jpg_varianti_Linea_7/7B02.jpg",
+    "turni_jpg_varianti_Linea_7/7B03.jpg",
+    "turni_jpg_varianti_Linea_7/7P01.jpg",
+    "turni_jpg_varianti_Linea_7/7P02.jpg",
+    "turni_jpg_varianti_Linea_7/7P03.jpg",
+    "turni_varianti_Linea_7/Libro Turni Varianti Linea_7.json",
+    "turni_varianti_Linea_7/Libro Turni Varianti Linea_7.pdf",
+    "turni_varianti_Linea_7/Turni Linea 7 Varianti Linea_7.json",
+    "turni_varianti_Linea_7/Turni Linea 7 Varianti Linea_7.pdf",
+    "turni_varianti_Linea_7/nome.txt"
+   ]
   }
  }
 }

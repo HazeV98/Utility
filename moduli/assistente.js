@@ -152,7 +152,7 @@ function monta(backend) {
         chat.classList.add('aperta');
         document.documentElement.style.overflow = 'hidden';
         adatta();
-        if (!lista.children.length) scrivi('uty', `Ciao, sono ${NOME}, come posso aiutarti?`);
+        if (!lista.children.length) scrivi('uty', `Ciao, sono ${NOME}. Non sono un’intelligenza artificiale che chiacchiera: cerco per te informazioni in Utility (turni, colleghi, ferie, buoni, varianti, meteo, contatti).\nScrivi richieste brevi, per esempio “turno 4P03 domani” o “che turno ho sabato?”. Per l’elenco scrivi “cosa puoi fare”.`);
         campo.focus({ preventScroll: true }); // subito, nello stesso tocco, così si apre la tastiera
     };
     const chiudi = () => {

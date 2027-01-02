@@ -200,9 +200,6 @@ export function initUIAdmin() {
                         <input type="checkbox" id="gt-nascondi"> Non aggiungere i giorni al nome delle immagini esportate
                     </label>
 
-                    <label class="editor-label">Token dashboard del server:</label>
-                    <input type="password" id="gt-token" class="input-field" placeholder="DASHBOARD_TOKEN (si ricorda con la spunta in alto)" autocomplete="off" oninput="window.sincronizzaTokenDash('gt-token','pr-token')">
-
                     <button class="btn-action btn-success" id="gt-avvia" onclick="window.avviaGestioneTurni()"><i class="fa-solid fa-gears"></i> Elabora e Pubblica</button>
                     <div class="gt-barra" id="gt-barra"><div id="gt-barra-riempimento"></div></div>
                     <div id="status-log-gt" class="status-log">In attesa...</div>
@@ -216,9 +213,6 @@ export function initUIAdmin() {
                     <p style="font-size: 13px; color: var(--text-muted); margin-top: 0; line-height: 1.5; margin-bottom: 20px;">
                         Il server aggiorna la repository (pull) e te ne mostra file e cartelle. Le eliminazioni restano in attesa finché non premi Push: un solo commit e un solo push, con la mappa aggiornata.
                     </p>
-
-                    <label class="editor-label">Token dashboard del server:</label>
-                    <input type="password" id="pr-token" class="input-field" placeholder="DASHBOARD_TOKEN (si ricorda con la spunta in alto)" autocomplete="off" oninput="window.sincronizzaTokenDash('pr-token','gt-token')">
 
                     <button class="btn-action" id="pr-carica" style="background-color: #343a40;" onclick="window.caricaElencoFile()"><i class="fa-solid fa-cloud-arrow-down"></i> Carica Dati Repository</button>
 
@@ -304,15 +298,19 @@ export function initUIAdmin() {
             `
         },
         {
-            id: 'cred', icona: 'fa-brands fa-github', colore: 'var(--text-main)',
-            titolo: 'Credenziali Repository', descrizione: 'Utente, repository e token GitHub',
+            id: 'cred', icona: 'fa-solid fa-key', colore: 'var(--text-main)',
+            titolo: 'Credenziali', descrizione: 'Repository, token GitHub e token del server',
             corpo: `
+                    <label class="editor-label">Username GitHub:</label>
                     <input type="text" id="gh-owner" class="input-field" placeholder="Username GitHub" value="HazeV98">
+                    <label class="editor-label">Nome repository:</label>
                     <input type="text" id="gh-repo" class="input-field" placeholder="Nome Repository" value="Utility">
-                    <input type="password" id="gh-token" class="input-field" placeholder="Token GitHub (PAT)">
-                    <label class="admin-checkbox-container">
-                        <input type="checkbox" id="remember-token"> Ricorda Token su questo dispositivo
-                    </label>
+                    <label class="editor-label">Token GitHub (PAT):</label>
+                    <input type="password" id="gh-token" class="input-field" placeholder="Token GitHub (PAT)" autocomplete="off">
+                    <label class="editor-label">Token dashboard del server:</label>
+                    <input type="password" id="dash-token" class="input-field" placeholder="DASHBOARD_TOKEN" autocomplete="off">
+                    <button class="btn-action btn-success" onclick="window.salvaCredenziali()"><i class="fa-solid fa-floppy-disk"></i> Salva Credenziali</button>
+                    <div id="status-log-cred" class="status-log">Salvate solo su questo dispositivo. Un token lasciato vuoto viene cancellato.</div>
             `
         },
     ];
@@ -469,9 +467,23 @@ export function avviaMotoreAdmin() {
     // FUNZIONI GLOBALI (esposte su window)
     // ==========================================
 
-    window.gestisciMemoriaToken = (token, remember) => {
-        if (remember) localStorage.setItem('gh_admin_token', token);
-        else localStorage.removeItem('gh_admin_token');
+    // Campo -> chiave in localStorage: le funzioni admin leggono direttamente dai campi
+    const CREDENZIALI = { 'gh-owner': 'gh_admin_owner', 'gh-repo': 'gh_admin_repo', 'gh-token': 'gh_admin_token', 'dash-token': 'dash_admin_token' };
+
+    window.salvaCredenziali = () => {
+        const stato = document.getElementById('status-log-cred');
+        try {
+            for (const [id, chiave] of Object.entries(CREDENZIALI)) {
+                const valore = document.getElementById(id).value.trim();
+                if (valore) localStorage.setItem(chiave, valore);
+                else localStorage.removeItem(chiave);
+            }
+            stato.innerHTML = "<i class='fa-solid fa-circle-check'></i> Credenziali salvate.";
+            stato.style.color = 'var(--success)';
+        } catch (e) {
+            stato.innerHTML = "<i class='fa-solid fa-triangle-exclamation'></i> Salvataggio non riuscito.";
+            stato.style.color = 'var(--danger)';
+        }
     };
 
     window.aggiornaMappaFiles = async (owner, repo, token) => {
@@ -551,17 +563,10 @@ export function avviaMotoreAdmin() {
     // ==========================================================================================
     let prInCorso = false;
 
-    window.sincronizzaTokenDash = (da, a) => {
-        const x = document.getElementById(da), y = document.getElementById(a);
-        if (x && y) y.value = x.value;
-    };
-
     window.chiamaPulizia = async (azione, body) => {
-        const token = (document.getElementById('pr-token').value || document.getElementById('gt-token').value || '').trim();
+        const token = document.getElementById('dash-token').value.trim();
         if (!window.URL_BACKEND) throw new Error("Collegamento al server non disponibile: aggiorna l'app.");
-        if (!token) throw new Error('Inserisci il token dashboard del server.');
-        if (document.getElementById('remember-token').checked) localStorage.setItem('dash_admin_token', token);
-        else localStorage.removeItem('dash_admin_token');
+        if (!token) throw new Error('Inserisci il token dashboard in Credenziali.');
         const res = await fetch(window.URL_BACKEND + '/api/admin/repo-pulizia/' + azione, {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -846,7 +851,6 @@ export function avviaMotoreAdmin() {
             statusLog.style.color = "var(--danger)"; return;
         }
 
-        window.gestisciMemoriaToken(token, document.getElementById('remember-token').checked);
         statusLog.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> Recupero json varianti...";
         statusLog.style.color = "var(--text-main)";
 
@@ -976,8 +980,8 @@ export function avviaMotoreAdmin() {
     };
 
     async function chiamaVarianti(corpo) {
-        const token = document.getElementById('gt-token').value.trim();
-        if (!token) throw new Error('Inserisci il token dashboard del server.');
+        const token = document.getElementById('dash-token').value.trim();
+        if (!token) throw new Error('Inserisci il token dashboard in Credenziali.');
         if (!window.URL_BACKEND) throw new Error("Collegamento al server non disponibile: aggiorna l'app.");
         const res = await fetch(window.URL_BACKEND + '/api/admin/turni-gestione/varianti', {
             method: corpo ? 'POST' : 'GET',
@@ -1020,7 +1024,7 @@ export function avviaMotoreAdmin() {
                 lista.append(box);
                 const fp = window.flatpickr(campo, { mode: 'multiple', dateFormat: 'Y-m-d', locale: 'it', defaultDate: v.date });
                 bottone('Salva date', 'btn-success', () => fp.selectedDates.length ? { evento: v.evento, date: fp.selectedDates.map(isoData) } : null);
-                bottone('Rimuovi variante', 'btn-danger', () => confirm(`Rimuovere la variante "${v.testo}"? Le cartelle restano nella repository.`) ? { evento: v.evento, rimuovi: true } : null);
+                bottone('Rimuovi variante', 'btn-danger', () => confirm(`Rimuovere la variante "${v.testo}"? Verranno eliminati anche immagini e PDF dalla repository.`) ? { evento: v.evento, rimuovi: true } : null);
             }
         } catch (e) { lista.textContent = e.message; }
     };
@@ -1035,7 +1039,7 @@ export function avviaMotoreAdmin() {
         const errore = (msg) => { stato.innerHTML = `<i class='fa-solid fa-triangle-exclamation'></i> ${msg}`; stato.style.color = 'var(--danger)'; };
 
         const file = document.getElementById('gt-pdf').files[0];
-        const token = document.getElementById('gt-token').value.trim();
+        const token = document.getElementById('dash-token').value.trim();
         const data = document.getElementById('gt-data').value.trim();
         const evento = document.getElementById('gt-evento').value.trim();
         const testo = document.getElementById('gt-testo').value.trim();
@@ -1043,7 +1047,7 @@ export function avviaMotoreAdmin() {
         const nascondi = document.getElementById('gt-nascondi').checked;
 
         if (!window.URL_BACKEND) return errore("Collegamento al server non disponibile: aggiorna l'app.");
-        if (!token) return errore('Inserisci il token dashboard del server.');
+        if (!token) return errore('Inserisci il token dashboard in Credenziali.');
         if (!file) return errore('Seleziona il file PDF.');
         if (gtModo === 'normale' && !data) return errore('Inserisci la data di validità.');
         if (gtModo === 'varianti' && !evento) return errore("Inserisci il nome dell'evento.");
@@ -1052,9 +1056,6 @@ export function avviaMotoreAdmin() {
 
         const cosa = gtModo === 'normale' ? `turni dal ${data}` : `varianti "${evento}"`;
         if (!confirm(`Elaborare "${file.name}" (${cosa}) e pubblicare sulla repository GitHub?\n\nI file già presenti non vengono eliminati.`)) return;
-
-        if (document.getElementById('remember-token').checked) localStorage.setItem('dash_admin_token', token);
-        else localStorage.removeItem('dash_admin_token');
 
         const qs = new URLSearchParams({ modo: gtModo, nome: file.name, nota, nascondi: nascondi ? '1' : '0' });
         if (gtModo === 'normale') qs.set('data', data); else { qs.set('evento', evento); qs.set('testo', testo); qs.set('date', date.join(',')); }
@@ -1125,14 +1126,11 @@ export function avviaMotoreAdmin() {
     // AZIONI DI AVVIO DEL MOTORE ADMIN
     // ==========================================
     setTimeout(() => {
-        const savedToken = localStorage.getItem('gh_admin_token');
-        if (savedToken && document.getElementById('gh-token')) {
-            document.getElementById('gh-token').value = savedToken;
-            document.getElementById('remember-token').checked = true;
+        for (const [id, chiave] of Object.entries(CREDENZIALI)) {
+            const salvato = localStorage.getItem(chiave);
+            const campo = document.getElementById(id);
+            if (salvato && campo) campo.value = salvato;
         }
-        const savedDash = localStorage.getItem('dash_admin_token');
-        if (savedDash && document.getElementById('gt-token')) document.getElementById('gt-token').value = savedDash;
-        if (savedDash && document.getElementById('pr-token')) document.getElementById('pr-token').value = savedDash;
         window.setModoGestioneTurni('normale');
         window.initVarianti('multiple');
         window.initDateVarianti();
